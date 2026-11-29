@@ -7,6 +7,7 @@ import OrderTypeGate from "./components/OrderTypeGate";
 import { getOrderTypes } from "@/lib/orderTypes";
 import WarnBand from "./components/WarnBand";
 import ProteusLabColors from "./components/ProteusLabColors";
+import ProductModalBack from "./components/ProductModalBack";
 import { InlineScript } from "./components/InlineScript";
 
 /**
@@ -201,6 +202,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             badges, the THC/CBD chips on product cards), on every page. Makes no
             requests. */}
         <ProteusLabColors />
+        {/* A second "← Back" at the bottom of the product pop-up. No requests. */}
+        <ProductModalBack />
         <WarnBand />
       </body>
     </html>

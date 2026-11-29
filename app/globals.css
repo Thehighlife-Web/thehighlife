@@ -1110,6 +1110,17 @@
     border:1px solid rgba(62,207,122,.45)!important;border-radius:999px!important;transition:background .15s,color .15s}
   :where(html:not([data-proteus-stock])) #proteus-product-modal .proteus-modal-close::before{
     content:"← Back";font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  /* The matching "← Back" at the bottom of the pop-up (components/ProductModalBack.tsx),
+     for whoever has scrolled down. Bigger than the header one: it's the main
+     way out from down there. */
+  #proteus-product-modal .hl-modal-back{
+    display:flex;align-items:center;justify-content:center;width:min(320px,100%);margin:28px auto 8px;
+    padding:13px 22px;border-radius:999px;cursor:pointer;
+    font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:#3ecf7a;background:rgba(62,207,122,.10);border:1px solid rgba(62,207,122,.45);
+    transition:background .15s,color .15s}
+  #proteus-product-modal .hl-modal-back:hover,
+  #proteus-product-modal .hl-modal-back:focus-visible{background:#3ecf7a;color:#08120b}
   :where(html:not([data-proteus-stock])) #proteus-product-modal .proteus-modal-close:hover,
   :where(html:not([data-proteus-stock])) #proteus-product-modal .proteus-modal-close:focus-visible{
     background:#3ecf7a!important;color:#08120b!important}
