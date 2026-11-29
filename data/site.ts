@@ -498,7 +498,7 @@ export const categories: Category[] = [
   },
   {
     name: "CBD",
-    desc: "Low-THC and CBD-forward products for everyday relief",
+    desc: "CBD-forward products for everyday relief",
     image: "/images/categories/cbd-clouds.webp",
     slug: "cbd",
   },
