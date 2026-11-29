@@ -40,7 +40,7 @@ export default function Footer() {
           style={{
             marginTop: 28,
             color: "var(--muted)",
-            fontSize: 12,
+            fontSize: 14,
             maxWidth: "70ch",
             marginLeft: "auto",
             marginRight: "auto",
