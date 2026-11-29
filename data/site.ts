@@ -469,7 +469,7 @@ export const categories: Category[] = [
   {
     name: "Edibles",
     desc: "Gummies, chocolate & drinks, precisely dosed",
-    image: "/images/categories/edibles.webp",
+    image: "/images/categories/edibles-clouds.webp",
     slug: "edibles",
   },
   {
@@ -481,7 +481,7 @@ export const categories: Category[] = [
   {
     name: "Topicals",
     desc: "Balms, lotions & roll-ons for targeted relief",
-    image: "/images/categories/topicals.webp",
+    image: "/images/categories/topicals-clouds.webp",
     slug: "topicals",
   },
   {
@@ -490,17 +490,16 @@ export const categories: Category[] = [
     image: "/images/categories/accessories-clouds.webp",
     slug: "accessories",
   },
-  // ── no photo yet: these render an on-brand gradient tile until you add one ──
   {
     name: "Tinctures",
     desc: "Sublingual drops & oils, measured to the milligram",
-    image: "",
+    image: "/images/categories/tinctures-clouds.webp",
     slug: "tinctures",
   },
   {
     name: "CBD",
     desc: "Low-THC and CBD-forward products for everyday relief",
-    image: "",
+    image: "/images/categories/cbd-clouds.webp",
     slug: "cbd",
   },
 ];
