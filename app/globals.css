@@ -900,6 +900,86 @@
   #proteus_shop .proteus-tree-count{color:var(--hlc-muted)!important}
   #proteus_shop .proteus-tree-item:hover,#proteus_shop .proteus-tree-all:hover{background:var(--hlc-surf-hi)!important;color:var(--hlc-green)!important}
   #proteus_shop .proteus-tree-item.active,#proteus_shop .proteus-tree-item.selected{color:var(--hlc-green)!important}
+
+  /* ── Category list, restyled (look only: same categories, names and order) ──
+     JSCart draws a flat list: each row is
+       .proteus-tree-item.level-N[.has-children][.active]
+         > .proteus-tree-toggle(.expanded) <i fa-plus/minus-square>   (rows that open)
+         | .proteus-tree-bullet ●                                     (rows that don't)
+         > .proteus-tree-label > .proteus-tree-count "(243)"
+     and a subcategory row follows its parent only while the parent is open.
+     The ⊞ boxes and ● dots meant "opens / doesn't" and read as noise, so: no
+     dots, the toggle becomes a chevron on the right (▸ closed, ▾ open), counts
+     become quiet pills, an open category is tinted with its subcategories hung
+     off a guide line, and the selected one is a green-tinted row with a bar
+     instead of a solid green slab. The toggle keeps its own click (open/close)
+     separate from the row's (filter), exactly as JSCart wired it. */
+  #proteus_shop .proteus-category-tree{display:flex;flex-direction:column;gap:2px}
+  #proteus_shop .proteus-tree-divider{margin:12px 4px!important;background:var(--hlc-line)!important}
+  #proteus_shop .proteus-tree-item{
+    gap:8px;min-height:42px;padding-top:8px!important;padding-bottom:8px!important;padding-right:6px!important;
+    border-radius:10px!important;margin:0!important;transition:background .15s,color .15s}
+  #proteus_shop .proteus-tree-item.level-0{font-size:14px!important;font-weight:600!important;padding-left:14px!important}
+  #proteus_shop .proteus-tree-bullet{display:none!important}
+  /* Count: a small pill, pushed right. */
+  #proteus_shop .proteus-tree-count{
+    order:2;margin-left:auto!important;opacity:1!important;font-size:11.5px!important;font-weight:600;
+    font-variant-numeric:tabular-nums;padding:2px 8px;border-radius:999px;background:rgba(241,245,239,.07)}
+  /* Toggle: a chevron at the far right, in a comfortable 28px hit area. */
+  #proteus_shop .proteus-tree-toggle{
+    order:3;width:28px!important;height:28px!important;margin:0!important;border-radius:8px!important;
+    color:var(--hlc-ink)!important;background:transparent}
+  #proteus_shop .proteus-tree-toggle i{display:none}
+  #proteus_shop .proteus-tree-toggle::before{
+    content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+    transform:translateX(-1px) rotate(-45deg);transition:transform .2s}
+  #proteus_shop .proteus-tree-toggle.expanded::before{transform:translateY(-2px) rotate(45deg)}
+  #proteus_shop .proteus-tree-toggle:hover{background:rgba(241,245,239,.10)!important;color:var(--hlc-green)!important}
+  /* Rows that don't open get an empty slot where the chevron would be, so every
+     count pill lines up in one column. */
+  #proteus_shop .proteus-tree-item:not(.has-children)::after{content:"";order:3;flex:0 0 28px}
+  /* An open category: tinted, so it reads as one group with what hangs off it. */
+  #proteus_shop .proteus-tree-item:not(.active):not(.selected):has(> .proteus-tree-toggle.expanded){background:rgba(241,245,239,.05)!important}
+  /* Subcategories: smaller, indented off a guide line. */
+  #proteus_shop .proteus-tree-item.level-1,#proteus_shop .proteus-tree-item.level-2,
+  #proteus_shop .proteus-tree-item.level-3{
+    font-size:13px!important;font-weight:500!important;min-height:36px;padding-left:14px!important;
+    border-left:2px solid var(--hlc-line);border-radius:0 10px 10px 0!important}
+  #proteus_shop .proteus-tree-item.level-1{margin-left:16px!important}
+  #proteus_shop .proteus-tree-item.level-2{margin-left:30px!important}
+  #proteus_shop .proteus-tree-item.level-3{margin-left:44px!important}
+  /* Selected category (or subcategory): green-tinted with a bar, not a slab. */
+  #proteus_shop .proteus-tree-item.active,#proteus_shop .proteus-tree-item.selected{
+    background:rgba(62,207,122,.14)!important;box-shadow:inset 3px 0 0 var(--hlc-green)!important}
+  #proteus_shop .proteus-tree-item.level-1.active,#proteus_shop .proteus-tree-item.level-2.active,
+  #proteus_shop .proteus-tree-item.level-3.active{border-left-color:var(--hlc-green);box-shadow:none!important}
+  #proteus_shop .proteus-tree-item.active .proteus-tree-label{color:var(--hlc-green)!important}
+  #proteus_shop .proteus-tree-item.active .proteus-tree-count{color:var(--hlc-green)!important;background:rgba(62,207,122,.16)}
+  /* The shortcuts above the list: On Sale and What's New stand out. */
+  #proteus_shop .proteus-tree-all{
+    min-height:42px;gap:10px;padding:9px 14px!important;margin:0 0 4px!important;border-radius:10px!important;
+    font-size:14px!important;font-weight:600!important;border:1px solid transparent}
+  #proteus_shop .proteus-tree-all i{margin:0!important;width:16px;text-align:center;opacity:1!important}
+  /* Lines its count pill up with the category counts below (6px pad + 28px slot + 8px gap). */
+  #proteus_shop .proteus-tree-all .proteus-tree-count{margin-right:28px}
+  #proteus_shop .proteus-nav-onsale{background:rgba(62,207,122,.10)!important;border-color:rgba(62,207,122,.30)}
+  #proteus_shop .proteus-nav-onsale i{color:var(--hlc-green)}
+  #proteus_shop .proteus-nav-whatsnew{background:rgba(255,226,74,.07)!important;border-color:rgba(255,226,74,.24)}
+  #proteus_shop .proteus-nav-whatsnew i{color:var(--hlc-yellow)}
+  /* "4 in stock" — shown at 8 or fewer (components/ProteusStockLimit.tsx), under
+     the price on product cards and on the product page / pop-up. Amber: a nudge,
+     not an alarm. Not scoped to #proteus_shop: the pop-up lives on <body>. */
+  .hl-lowstock{
+    display:flex;align-items:center;gap:7px;width:fit-content;padding:4px 10px;border-radius:999px;
+    font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.3;
+    color:#ffb454;background:rgba(255,180,84,.12);border:1px solid rgba(255,180,84,.42)}
+  .hl-lowstock::before{content:"";flex:0 0 auto;width:7px;height:7px;border-radius:50%;
+    background:currentColor;box-shadow:0 0 8px currentColor}
+  .proteus-product-card .hl-lowstock{margin:-6px 0 12px}
+  .proteus-detail-price-section + .hl-lowstock{margin:10px 0 4px}
+  #proteus_shop .proteus-tree-all.active{
+    background:rgba(62,207,122,.16)!important;border-color:rgba(62,207,122,.45);
+    box-shadow:inset 3px 0 0 var(--hlc-green)!important;color:var(--hlc-green)!important}
   #proteus_shop .proteus-mobile-cat-chip{background:var(--hlc-surf)!important;color:var(--hlc-ink)!important;border:1px solid var(--hlc-line)!important}
   #proteus_shop .proteus-mobile-cat-chip.active{background:var(--hlc-green)!important;color:var(--hlc-onpill)!important}
 

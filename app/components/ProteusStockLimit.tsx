@@ -21,9 +21,17 @@ import { useEffect } from "react";
  * making its own requests. No extra network cost, and the cap cannot drift from
  * what the shop is showing.
  *
- * The cap is SILENT — no count is displayed on the card. Someone who tries to go
- * past the stock just finds the + button stops.
+ * The cap itself is silent: someone who tries to go past the stock just finds
+ * the + button stops.
+ *
+ * LOW STOCK: when we have LOW_STOCK or fewer, the count IS shown — "4 in stock" —
+ * under the price on the product card and on the product page / pop-up. Same
+ * numbers, same zero extra requests. Products sold by option ("View Options",
+ * "From $…") are skipped: their one number isn't any single option's stock.
  */
+
+/** Show "N in stock" at this many or fewer. */
+const LOW_STOCK = 8;
 
 /** Stock by product id, filled from whatever the widget fetches. */
 const stock = new Map<string, number>();
@@ -49,6 +57,51 @@ function collect(payload: ApiPayload): ApiProduct[] {
   if (payload?.product) return [payload.product];
   if (payload?.categories?.length) return payload.categories.flatMap((c) => c?.products ?? []);
   return [];
+}
+
+/**
+ * Puts "N in stock" right after `anchor`, or takes it away. Only touches the DOM
+ * when something actually changes, so the observer that calls this settles.
+ */
+function setLowStock(anchor: Element | null, qty: number | undefined) {
+  if (!anchor) return;
+  const next = anchor.nextElementSibling;
+  const existing = next?.classList.contains("hl-lowstock") ? next : null;
+  const n = qty === undefined ? 0 : Math.floor(qty);
+  if (n < 1 || n > LOW_STOCK) {
+    existing?.remove();
+    return;
+  }
+  const text = `${n} in stock`;
+  if (existing) {
+    if (existing.textContent !== text) existing.textContent = text;
+    return;
+  }
+  const badge = document.createElement("div");
+  badge.className = "hl-lowstock";
+  badge.textContent = text;
+  anchor.after(badge);
+}
+
+/** Product cards and the product page / pop-up, wherever they are on the page. */
+function applyLowStock() {
+  // Cards: the id is on the wishlist heart every card has.
+  for (const card of Array.from(document.querySelectorAll(".proteus-product-card"))) {
+    const price = card.querySelector(".proteus-product-price");
+    const pid = card.querySelector<HTMLElement>(".proteus-wishlist-btn[data-pid]")?.dataset.pid;
+    const byOption = !!card.querySelector(".proteus-price-view-options");
+    setLowStock(price, pid && !byOption ? stock.get(pid) : undefined);
+  }
+  // Product page and pop-up: the id is in the share button's onclick.
+  for (const share of Array.from(document.querySelectorAll(".proteus-detail-share-corner"))) {
+    const pid = /shareProduct\((\d+)/.exec(share.getAttribute("onclick") ?? "")?.[1];
+    let root = share.parentElement;
+    while (root && !root.querySelector(".proteus-detail-price-section")) root = root.parentElement;
+    if (!root) continue;
+    const price = root.querySelector(".proteus-detail-price-section");
+    const byOption = /^\s*From\b/.test(root.querySelector("#proteus-display-price")?.textContent ?? "");
+    setLowStock(price, pid && !byOption ? stock.get(pid) : undefined);
+  }
 }
 
 function remember(payload: unknown) {
@@ -79,6 +132,7 @@ export default function ProteusStockLimit() {
         // A re-render can restore a value from before the cap was known.
         if ((parseInt(input.value, 10) || 1) > qty) input.value = String(qty);
       }
+      applyLowStock();
     };
 
     // ── learn the stock numbers from the widget's own traffic ─────────────
@@ -152,9 +206,20 @@ export default function ProteusStockLimit() {
     };
     shop.addEventListener("input", onInput, true);
 
-    // The widget rebuilds its grid on every filter, sort and page change.
-    const obs = new MutationObserver(apply);
-    obs.observe(shop, { childList: true, subtree: true });
+    // The widget rebuilds its grid on every filter, sort and page change. Watch
+    // <body>, not just the shop: the product pop-up is appended to <body>.
+    // Coalesced to one pass per frame; apply() only writes on a real change, so
+    // its own badge inserts settle after one more pass.
+    let queued = false;
+    const obs = new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        apply();
+      });
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
     apply();
 
     return () => {
