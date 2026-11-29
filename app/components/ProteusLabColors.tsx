@@ -3,17 +3,19 @@
 import { useEffect } from "react";
 
 /**
- * Colour-codes the Cannabinoids box under "Lab Results" on every product.
+ * Colour-codes every cannabinoid the cart prints: the Cannabinoids box under
+ * "Lab Results", the lab badges, and the "THC: 8.5995mg" chips on product cards.
  *
- * Proteus builds that box on THEIR server (product.cannabinoidPanel) and ships it
- * with its own <style> written for a white page — #212529 / #333 / #6c757d text.
- * On our dark skin that came out dark grey on near-black. The readable colours
- * are plain CSS in globals.css (search "Lab Results").
+ * Proteus builds the Cannabinoids box on THEIR server (product.cannabinoidPanel)
+ * and ships it with its own <style> written for a white page — #212529 / #333 /
+ * #6c757d text. On our dark skin that came out dark grey on near-black. The
+ * readable colours are plain CSS in globals.css (search "Lab Results").
  *
- * CSS alone can't colour each cannabinoid differently, though: every line is the
- * same markup, with the name only in its text —
+ * CSS alone can't colour each cannabinoid differently, though: the name is only
+ * in the text, never in a class —
  *     <div class="cnp-row"><span>CBN</span><b>0.04%</b></div>
- * So this reads that name and tags the line data-cann="thc|cbd|cbg|…", and the
+ *     <span class="proteus-product-tag">THC: 8.5995mg</span>
+ * So this reads that name and tags the element data-cann="thc|cbd|cbg|…", and the
  * CSS colours by the tag. Names it doesn't know get "other" and keep the plain
  * readable colour.
  *
@@ -44,13 +46,34 @@ function kindOf(label: string): string {
   return "other";
 }
 
-/** Tags every untagged heading/line. Already-tagged ones are skipped. */
+/** Everywhere JSCart prints a cannabinoid, and where its name sits in that markup. */
+const SOURCES: [selector: string, label: (el: HTMLElement) => string][] = [
+  // Lab Results → Cannabinoids box: <div class="cnp-row"><span>CBN</span><b>0.04%</b></div>
+  [".cnp .cnp-head", (el) => el.querySelector("span")?.textContent ?? ""],
+  [".cnp .cnp-row", (el) => el.querySelector("span")?.textContent ?? ""],
+  // Lab Results badges, shown when a product has no Cannabinoids box:
+  // <span class="proteus-lab-badge"><span class="proteus-lab-label">THC</span>…
+  [".proteus-lab-badge", (el) => el.querySelector(".proteus-lab-label")?.textContent ?? ""],
+  // Product-card chips: <span class="proteus-product-tag">THC: 8.5995mg</span>.
+  // Only "NAME: value" chips count — the strain chip shares the class, and a
+  // strain chip reading just "CBD" must not turn blue.
+  [
+    ".proteus-product-tag",
+    (el) => {
+      const text = el.textContent ?? "";
+      const colon = text.indexOf(":");
+      return colon > 0 ? text.slice(0, colon) : "";
+    },
+  ],
+];
+
+/** Tags everything not yet tagged. Already-tagged ones are skipped. */
 function tagAll(): void {
-  document
-    .querySelectorAll<HTMLElement>(".cnp .cnp-head:not([data-cann]), .cnp .cnp-row:not([data-cann])")
-    .forEach((el) => {
-      el.dataset.cann = kindOf(el.querySelector("span")?.textContent ?? "");
+  for (const [selector, label] of SOURCES) {
+    document.querySelectorAll<HTMLElement>(`${selector}:not([data-cann])`).forEach((el) => {
+      el.dataset.cann = kindOf(label(el));
     });
+  }
 }
 
 export default function ProteusLabColors() {

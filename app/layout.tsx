@@ -197,8 +197,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <OrderTypeGate options={await getOrderTypes()} />
         {/* The real cart/checkout is Proteus's JSCart, embedded on /menu. */}
         {children}
-        {/* Colour-codes the Cannabinoids box under Lab Results on every product,
-            wherever the cart shows one. Makes no requests. */}
+        {/* Colour-codes every cannabinoid the cart shows (Lab Results box, lab
+            badges, the THC/CBD chips on product cards), on every page. Makes no
+            requests. */}
         <ProteusLabColors />
         <WarnBand />
       </body>

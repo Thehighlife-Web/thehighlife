@@ -1017,16 +1017,18 @@
      the component adds. Keyed on Proteus's class names (.cnp / .tpp), so it covers
      every product, and not scoped to #proteus_shop because the product pop-up is
      appended to <body>. Off in stock-Proteus mode, whose light theme needs theirs. */
+  /* One palette for every place a cannabinoid shows: this box, the lab badges and
+     the product-card chips further down. */
+  :where(html:not([data-proteus-stock])) [data-cann]{--cann-ink:#f1f5ef;--cann-soft:#d3dccf;--cann:var(--cann-soft)}
+  :where(html:not([data-proteus-stock])) [data-cann="thc"]{--cann:#3ecf7a}  /* THC, THCa, Total THC — green */
+  :where(html:not([data-proteus-stock])) [data-cann="thcv"]{--cann:#2dd4bf} /* THCv — teal */
+  :where(html:not([data-proteus-stock])) [data-cann="cbd"]{--cann:#60a5fa}  /* CBD, CBDa — blue */
+  :where(html:not([data-proteus-stock])) [data-cann="cbdv"]{--cann:#a5b4fc} /* CBDv — periwinkle */
+  :where(html:not([data-proteus-stock])) [data-cann="cbg"]{--cann:#ffd84a}  /* CBG — gold */
+  :where(html:not([data-proteus-stock])) [data-cann="cbn"]{--cann:#c084fc}  /* CBN — purple */
+  :where(html:not([data-proteus-stock])) [data-cann="cbc"]{--cann:#fb7185}  /* CBC — pink */
+  :where(html:not([data-proteus-stock])) [data-cann="terp"]{--cann:#fb923c} /* Terpenes — orange */
   :where(html:not([data-proteus-stock])) .cnp{--cann-ink:#f1f5ef;--cann-soft:#d3dccf;color:var(--cann-ink)!important}
-  :where(html:not([data-proteus-stock])) .cnp [data-cann]{--cann:var(--cann-soft)}
-  :where(html:not([data-proteus-stock])) .cnp [data-cann="thc"]{--cann:#3ecf7a}  /* THC, THCa, Total THC — green */
-  :where(html:not([data-proteus-stock])) .cnp [data-cann="thcv"]{--cann:#2dd4bf} /* THCv — teal */
-  :where(html:not([data-proteus-stock])) .cnp [data-cann="cbd"]{--cann:#60a5fa}  /* CBD, CBDa — blue */
-  :where(html:not([data-proteus-stock])) .cnp [data-cann="cbdv"]{--cann:#a5b4fc} /* CBDv — periwinkle */
-  :where(html:not([data-proteus-stock])) .cnp [data-cann="cbg"]{--cann:#ffd84a}  /* CBG — gold */
-  :where(html:not([data-proteus-stock])) .cnp [data-cann="cbn"]{--cann:#c084fc}  /* CBN — purple */
-  :where(html:not([data-proteus-stock])) .cnp [data-cann="cbc"]{--cann:#fb7185}  /* CBC — pink */
-  :where(html:not([data-proteus-stock])) .cnp [data-cann="terp"]{--cann:#fb923c} /* Terpenes — orange */
   :where(html:not([data-proteus-stock])) .cnp .cnp-title{
     color:#c9d3c6!important;font-weight:700!important;letter-spacing:.14em!important;margin-bottom:10px!important}
   /* The big THC / CBD figures: a tinted pill in that cannabinoid's colour. */
@@ -1065,6 +1067,24 @@
   :where(html:not([data-proteus-stock])) .tpp .tpp-bar{background:rgba(241,245,239,.10)!important}
   :where(html:not([data-proteus-stock])) .tpp .tpp-more{color:#3ecf7a!important}
   :where(html:not([data-proteus-stock])) .tpp svg circle:first-child{stroke:rgba(241,245,239,.10)}
+  /* Lab badges (THC / CBD / CBN… label + value), shown under Lab Results when a
+     product has no Cannabinoids box: label in its colour, value in white. */
+  :where(html:not([data-proteus-stock])) .proteus-lab-badge[data-cann]{
+    border-color:color-mix(in srgb,var(--cann) 40%,transparent)!important}
+  :where(html:not([data-proteus-stock])) .proteus-lab-badge[data-cann] .proteus-lab-label{
+    color:var(--cann)!important;background:color-mix(in srgb,var(--cann) 14%,transparent)!important}
+  :where(html:not([data-proteus-stock])) .proteus-lab-badge[data-cann] .proteus-lab-value{color:var(--cann-ink)!important}
+  /* Product-card chips ("THC: 8.5995mg"): tinted in the cannabinoid's colour with
+     a dot, like the lines in the box. The :is(#proteus_shop,body) is only there
+     for weight — it matches everywhere, but counts as an id, so these outrank the
+     grey #proteus_shop .proteus-product-tag rule above on every page. "other"
+     (the strain chip, unknown names) keeps that grey. */
+  :where(html:not([data-proteus-stock])) :is(#proteus_shop,body) .proteus-product-tag[data-cann]:not([data-cann="other"]){
+    display:inline-flex;align-items:center;gap:5px;font-size:11px!important;font-weight:700!important;
+    color:var(--cann)!important;background:color-mix(in srgb,var(--cann) 13%,transparent)!important;
+    border:1px solid color-mix(in srgb,var(--cann) 45%,transparent)!important}
+  :where(html:not([data-proteus-stock])) :is(#proteus_shop,body) .proteus-product-tag[data-cann]:not([data-cann="other"])::before{
+    content:"";flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:currentColor}
 
   .reveal{opacity:0;transform:translateY(38px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
   .reveal.in{opacity:1;transform:none}
