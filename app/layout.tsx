@@ -6,6 +6,7 @@ import PromoPopup from "./components/PromoPopup";
 import OrderTypeGate from "./components/OrderTypeGate";
 import { getOrderTypes } from "@/lib/orderTypes";
 import WarnBand from "./components/WarnBand";
+import ProteusLabColors from "./components/ProteusLabColors";
 import { InlineScript } from "./components/InlineScript";
 
 /**
@@ -196,6 +197,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <OrderTypeGate options={await getOrderTypes()} />
         {/* The real cart/checkout is Proteus's JSCart, embedded on /menu. */}
         {children}
+        {/* Colour-codes the Cannabinoids box under Lab Results on every product,
+            wherever the cart shows one. Makes no requests. */}
+        <ProteusLabColors />
         <WarnBand />
       </body>
     </html>

@@ -1010,6 +1010,62 @@
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-login-footer a,
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-forgot-help a{color:#3ecf7a!important}
 
+  /* ── Lab Results: Cannabinoids + Terpenes boxes (components/ProteusLabColors.tsx) ──
+     Proteus builds these boxes on their server and ships their own <style> written
+     for a WHITE page (#212529 / #333 / #6c757d), which went dark-on-dark here.
+     Readable colours first, then one colour per cannabinoid from the data-cann tag
+     the component adds. Keyed on Proteus's class names (.cnp / .tpp), so it covers
+     every product, and not scoped to #proteus_shop because the product pop-up is
+     appended to <body>. Off in stock-Proteus mode, whose light theme needs theirs. */
+  :where(html:not([data-proteus-stock])) .cnp{--cann-ink:#f1f5ef;--cann-soft:#d3dccf;color:var(--cann-ink)!important}
+  :where(html:not([data-proteus-stock])) .cnp [data-cann]{--cann:var(--cann-soft)}
+  :where(html:not([data-proteus-stock])) .cnp [data-cann="thc"]{--cann:#3ecf7a}  /* THC, THCa, Total THC — green */
+  :where(html:not([data-proteus-stock])) .cnp [data-cann="thcv"]{--cann:#2dd4bf} /* THCv — teal */
+  :where(html:not([data-proteus-stock])) .cnp [data-cann="cbd"]{--cann:#60a5fa}  /* CBD, CBDa — blue */
+  :where(html:not([data-proteus-stock])) .cnp [data-cann="cbdv"]{--cann:#a5b4fc} /* CBDv — periwinkle */
+  :where(html:not([data-proteus-stock])) .cnp [data-cann="cbg"]{--cann:#ffd84a}  /* CBG — gold */
+  :where(html:not([data-proteus-stock])) .cnp [data-cann="cbn"]{--cann:#c084fc}  /* CBN — purple */
+  :where(html:not([data-proteus-stock])) .cnp [data-cann="cbc"]{--cann:#fb7185}  /* CBC — pink */
+  :where(html:not([data-proteus-stock])) .cnp [data-cann="terp"]{--cann:#fb923c} /* Terpenes — orange */
+  :where(html:not([data-proteus-stock])) .cnp .cnp-title{
+    color:#c9d3c6!important;font-weight:700!important;letter-spacing:.14em!important;margin-bottom:10px!important}
+  /* The big THC / CBD figures: a tinted pill in that cannabinoid's colour. */
+  :where(html:not([data-proteus-stock])) .cnp .cnp-head{
+    align-items:center!important;gap:10px!important;margin-bottom:6px!important;padding:8px 12px;border-radius:10px;
+    background:color-mix(in srgb,var(--cann,var(--cann-soft)) 13%,transparent);
+    border:1px solid color-mix(in srgb,var(--cann,var(--cann-soft)) 40%,transparent)}
+  :where(html:not([data-proteus-stock])) .cnp .cnp-head span{
+    color:var(--cann,var(--cann-ink))!important;font-weight:700!important;font-size:15px!important}
+  :where(html:not([data-proteus-stock])) .cnp .cnp-head b{color:var(--cann,var(--cann-ink))!important;font-size:22px!important}
+  /* "Other" is a subheading over the minor cannabinoids, not a figure. */
+  :where(html:not([data-proteus-stock])) .cnp .cnp-head--plain{background:none;border:0;padding:8px 0 2px}
+  :where(html:not([data-proteus-stock])) .cnp .cnp-head--plain span{
+    color:#c9d3c6!important;font-size:12px!important;letter-spacing:.12em;text-transform:uppercase}
+  /* Each line: coloured dot + coloured name, value in white. */
+  :where(html:not([data-proteus-stock])) .cnp .cnp-row{
+    color:var(--cann-soft)!important;border-top-color:rgba(241,245,239,.08)!important;align-items:center}
+  :where(html:not([data-proteus-stock])) .cnp .cnp-row span{
+    display:inline-flex;align-items:center;gap:8px;color:var(--cann,var(--cann-soft))!important;font-weight:600}
+  :where(html:not([data-proteus-stock])) .cnp .cnp-row span::before{
+    content:"";flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:currentColor}
+  :where(html:not([data-proteus-stock])) .cnp .cnp-row b{color:var(--cann-ink)!important}
+  :where(html:not([data-proteus-stock])) .cnp .cnp-sep{border-top-color:rgba(241,245,239,.16)!important}
+  /* Terpenes box: same white-page colours, made readable. Its own per-terpene
+     dot and chart colours are kept. */
+  :where(html:not([data-proteus-stock])) .tpp{
+    color:#f1f5ef!important;background:rgba(251,146,60,.06)!important;border-color:rgba(251,146,60,.35)!important}
+  :where(html:not([data-proteus-stock])) .tpp .tpp-head,
+  :where(html:not([data-proteus-stock])) .tpp .tpp-sum-label,
+  :where(html:not([data-proteus-stock])) .tpp .tpp-sum-right b{color:#fb923c!important}
+  :where(html:not([data-proteus-stock])) .tpp .tpp-chart-mid b,
+  :where(html:not([data-proteus-stock])) .tpp .tpp-sum-top{color:#f1f5ef!important}
+  :where(html:not([data-proteus-stock])) .tpp .tpp-chart-mid span,
+  :where(html:not([data-proteus-stock])) .tpp .tpp-desc,
+  :where(html:not([data-proteus-stock])) .tpp .tpp-note{color:#a9b4a6!important}
+  :where(html:not([data-proteus-stock])) .tpp .tpp-bar{background:rgba(241,245,239,.10)!important}
+  :where(html:not([data-proteus-stock])) .tpp .tpp-more{color:#3ecf7a!important}
+  :where(html:not([data-proteus-stock])) .tpp svg circle:first-child{stroke:rgba(241,245,239,.10)}
+
   .reveal{opacity:0;transform:translateY(38px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
   .reveal.in{opacity:1;transform:none}
 
