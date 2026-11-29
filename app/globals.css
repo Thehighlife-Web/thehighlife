@@ -9,7 +9,9 @@
     /* Brighter + warmer than the old #7C8A7F, which was dim enough to be the
        hardest text on the site to read on a phone. Kept sage-tinted rather than a
        neutral cool grey — cool grey is what makes a page read generic. */
-    --muted:#A9B0A0;
+    /* Secondary text. Was grey (#A9B0A0); solid white by request, 2026-11. Every use
+       is a text colour. Name kept so nothing else had to change. */
+    --muted:#FFFFFF;
     --line:rgba(243,247,241,.09);
     --line-2:rgba(243,247,241,.16);
     --glow:0 0 60px rgba(59,232,127,.4);
@@ -687,13 +689,13 @@
   .prod-stock{font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap}
   .menu-more{display:flex;justify-content:center;margin-top:34px}
 
-  /* dominance colour coding — sativa=red, indica=purple, hybrid=green (same as
+  /* dominance colour coding — sativa=red, indica=purple, hybrid=yellow (same as
      the cart's strain chips, further down) */
   .dom{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;
     padding:3px 8px;border-radius:100px;border:1px solid currentColor}
   .dom-sativa{color:#f87171}
   .dom-indica{color:#B07BD6}
-  .dom-hybrid{color:var(--green)}
+  .dom-hybrid{color:#ffe24a}
 
   /* ---------- clickable product card ---------- */
   .prod.is-clickable{padding:0;overflow:hidden}
@@ -830,7 +832,7 @@
 
   #proteus_shop{
     --hlc-bg:#0b0e0b;--hlc-surf:#141a14;--hlc-surf-hi:#1c261c;
-    --hlc-line:rgba(233,244,233,.10);--hlc-ink:#f1f5ef;--hlc-muted:#9aa89d;
+    --hlc-line:rgba(233,244,233,.10);--hlc-ink:#f1f5ef;--hlc-muted:#ffffff; /* was #9aa89d grey; white like --muted */
     --hlc-green:#3ecf7a;--hlc-yellow:#ffe24a;--hlc-onpill:#08120b;
     background:var(--hlc-bg)!important;color:var(--hlc-ink)!important;
     border:1px solid var(--hlc-line);border-radius:16px;overflow:clip}
@@ -875,7 +877,8 @@
   #proteus_shop .proteus-search-box,#proteus_shop .proteus-search-input,
   #proteus_shop .proteus-filter-select,#proteus_shop .proteus-mobile-filter-btn{
     background:var(--hlc-surf)!important;color:var(--hlc-ink)!important;border:1px solid var(--hlc-line)!important}
-  #proteus_shop .proteus-search-input::placeholder{color:var(--hlc-muted)!important}
+  /* Stays dim on purpose: a white placeholder reads as text already typed. */
+  #proteus_shop .proteus-search-input::placeholder{color:#7d8a80!important}
 
   /* Strain filter removed from the shop. JSCart has no config flag for it (only
      showBrandFilter / showSort / showLabs), and it renders whenever the store has
@@ -995,19 +998,19 @@
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-modal-header,
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-choice-title,
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay h2,:where(html:not([data-proteus-stock])) .proteus-modal-overlay h3{color:#f1f5ef!important}
-  :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-form-label{color:#9aa89d!important}
+  :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-form-label{color:#ffffff!important}
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-form-input{
     background:#0b0e0b!important;color:#f1f5ef!important;
     border:1px solid rgba(233,244,233,.14)!important;border-radius:10px!important}
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-form-input::placeholder{color:#67746c!important}
-  :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-auth-tab{color:#9aa89d!important}
+  :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-auth-tab{color:#ffffff!important}
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-auth-tab.active{color:#3ecf7a!important;border-bottom-color:#3ecf7a!important}
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-login-btn{
     background:#3ecf7a!important;color:#08120b!important;border:none!important;border-radius:10px!important;font-weight:700}
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-choice-btn{
     background:#1c261c!important;color:#f1f5ef!important;
     border:1px solid rgba(233,244,233,.12)!important;border-radius:12px!important}
-  :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-modal-close{color:#9aa89d!important}
+  :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-modal-close{color:#ffffff!important}
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-login-footer a,
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-forgot-help a{color:#3ecf7a!important}
 
@@ -1064,7 +1067,7 @@
   :where(html:not([data-proteus-stock])) .tpp .tpp-sum-top{color:#f1f5ef!important}
   :where(html:not([data-proteus-stock])) .tpp .tpp-chart-mid span,
   :where(html:not([data-proteus-stock])) .tpp .tpp-desc,
-  :where(html:not([data-proteus-stock])) .tpp .tpp-note{color:#a9b4a6!important}
+  :where(html:not([data-proteus-stock])) .tpp .tpp-note{color:#ffffff!important}
   :where(html:not([data-proteus-stock])) .tpp .tpp-bar{background:rgba(241,245,239,.10)!important}
   :where(html:not([data-proteus-stock])) .tpp .tpp-more{color:#3ecf7a!important}
   :where(html:not([data-proteus-stock])) .tpp svg circle:first-child{stroke:rgba(241,245,239,.10)}
@@ -1086,12 +1089,12 @@
     border:1px solid color-mix(in srgb,var(--cann) 45%,transparent)!important}
   :where(html:not([data-proteus-stock])) :is(#proteus_shop,body) .proteus-product-tag[data-cann]:not([data-cann="other"])::before{
     content:"";flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:currentColor}
-  /* Strain chips — Hybrid green, Sativa red, Indica purple, and CBD blue to match
+  /* Strain chips — Hybrid yellow, Sativa red, Indica purple, and CBD blue to match
      the CBD chips. JSCart already classes them dom-hybrid / dom-sativa / … (on the
      cards and on the product page/pop-up); the grey .proteus-product-tag rule above
      had flattened them, and the product page kept JSCart's pale white-page pills.
      :is(#proteus_shop,body) is for weight again — see the chips rule above. */
-  :where(html:not([data-proteus-stock])) :is(.proteus-product-tag,.proteus-detail-dominance).dom-hybrid{--strain:#3ecf7a}
+  :where(html:not([data-proteus-stock])) :is(.proteus-product-tag,.proteus-detail-dominance).dom-hybrid{--strain:#ffe24a}
   :where(html:not([data-proteus-stock])) :is(.proteus-product-tag,.proteus-detail-dominance).dom-sativa{--strain:#f87171}
   :where(html:not([data-proteus-stock])) :is(.proteus-product-tag,.proteus-detail-dominance).dom-indica{--strain:#c084fc}
   :where(html:not([data-proteus-stock])) :is(.proteus-product-tag,.proteus-detail-dominance).dom-cbd{--strain:#60a5fa}
@@ -1445,7 +1448,7 @@
     border-radius:10px;
     font-size:13px;line-height:1.5}
   .hl-pickup-hint strong{color:var(--hlc-ink,#f1f5ef);font-weight:650}
-  .hl-pickup-hint span{color:var(--hlc-muted,#9aa89d)}
+  .hl-pickup-hint span{color:var(--hlc-muted,#ffffff)}
 
 /* Kiosk sign-in: one screen, phone + birthday
      (app/components/KioskQuickAuth.tsx). */
