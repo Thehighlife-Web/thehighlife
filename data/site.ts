@@ -451,19 +451,19 @@ export const categories: Category[] = [
   {
     name: "Flower",
     desc: "Jarred eighths, ounces & singles from New York growers",
-    image: "/images/categories/flower.webp",
+    image: "/images/categories/flower-clouds.webp",
     slug: "flower",
   },
   {
     name: "Pre-Rolls",
     desc: "Singles, packs & infused — rolled and ready to spark",
-    image: "/images/categories/prerolls.webp",
+    image: "/images/categories/prerolls-clouds.webp",
     slug: "pre-rolls",
   },
   {
     name: "Vapes",
     desc: "510 carts, all-in-one disposables & live-resin pens",
-    image: "/images/categories/vapes.webp",
+    image: "/images/categories/vapes-clouds.webp",
     slug: "vapes",
   },
   {
@@ -475,7 +475,7 @@ export const categories: Category[] = [
   {
     name: "Concentrate",
     desc: "Rosin, badder, diamonds, sauce & sugar",
-    image: "/images/categories/concentrate.webp",
+    image: "/images/categories/concentrate-clouds.webp",
     slug: "concentrate",
   },
   {
@@ -484,13 +484,13 @@ export const categories: Category[] = [
     image: "/images/categories/topicals.webp",
     slug: "topicals",
   },
-  // ── no photo yet: these render an on-brand gradient tile until you add one ──
   {
     name: "Accessories",
     desc: "Batteries, grinders, papers, lighters & tips",
-    image: "",
+    image: "/images/categories/accessories-clouds.webp",
     slug: "accessories",
   },
+  // ── no photo yet: these render an on-brand gradient tile until you add one ──
   {
     name: "Tinctures",
     desc: "Sublingual drops & oils, measured to the milligram",
