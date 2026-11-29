@@ -35,6 +35,13 @@
      deals gallery, and stops programmatic scrolling working. `clip` stops the
      sideways scroll without creating that container. */
   body{margin:0;background:var(--bg);color:var(--white);font-family:var(--body);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+  /* Site background: dark clouds with a green glow (public/images/site-bg-clouds.webp).
+     Drawn on a fixed layer behind everything instead of background-attachment:fixed,
+     which iOS Safari ignores and other browsers repaint on every scroll. The flat
+     --bg underneath is the fallback while it loads. Sections that paint their own
+     background (the shop, cards, the homepage video band, /signage) stay solid. */
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:var(--bg) url("/images/site-bg-clouds.webp") center/cover no-repeat}
   a{color:inherit;text-decoration:none}
   ::selection{background:var(--green);color:#05130A}
 
