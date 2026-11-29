@@ -1098,6 +1098,21 @@
     background:#1c261c!important;color:#f1f5ef!important;
     border:1px solid rgba(233,244,233,.12)!important;border-radius:12px!important}
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-modal-close{color:#ffffff!important}
+  /* Product pop-up only: the small × becomes a green "← Back" pill on the left,
+     where a way back is looked for. Same button, same click (closeProductModal);
+     the × glyph is sized to 0 and the label drawn in its place. The sign-in and
+     other pop-ups keep their ×. */
+  :where(html:not([data-proteus-stock])) #proteus-product-modal .proteus-modal-header{justify-content:flex-start!important;gap:14px}
+  :where(html:not([data-proteus-stock])) #proteus-product-modal .proteus-modal-close{
+    order:-1;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+    font-size:0!important;line-height:1!important;padding:8px 14px 8px 11px!important;opacity:1!important;
+    color:#3ecf7a!important;background:rgba(62,207,122,.10)!important;
+    border:1px solid rgba(62,207,122,.45)!important;border-radius:999px!important;transition:background .15s,color .15s}
+  :where(html:not([data-proteus-stock])) #proteus-product-modal .proteus-modal-close::before{
+    content:"← Back";font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  :where(html:not([data-proteus-stock])) #proteus-product-modal .proteus-modal-close:hover,
+  :where(html:not([data-proteus-stock])) #proteus-product-modal .proteus-modal-close:focus-visible{
+    background:#3ecf7a!important;color:#08120b!important}
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-login-footer a,
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-forgot-help a{color:#3ecf7a!important}
 
