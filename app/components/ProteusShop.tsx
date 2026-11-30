@@ -137,6 +137,13 @@ export default function ProteusShop({
         showBrandFilter: true,
         showSort: true,
         theme: "dark", // brand skin lives in globals.css (#proteus_shop)
+        // Terpene levels on the product page / pop-up. JSCart only draws its
+        // Terpenes box (Proteus's server-built product.terpenePanel, already in
+        // the product response — no extra request) when this is on; it defaults
+        // to false. It also switches on package-level lab badges (shown only when
+        // a product has no Cannabinoids box) and an "All Lab Results" test table;
+        // that table is hidden in globals.css — only terpenes were asked for.
+        showPackageLabs: true,
         headerTitle: "Shop The High Life",
         logoImage: "",
         // WHERE CHECKOUT GOES — differs on purpose between the website and the kiosk.

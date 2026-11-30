@@ -1184,6 +1184,10 @@
   :where(html:not([data-proteus-stock])) .tpp .tpp-bar{background:rgba(241,245,239,.10)!important}
   :where(html:not([data-proteus-stock])) .tpp .tpp-more{color:#3ecf7a!important}
   :where(html:not([data-proteus-stock])) .tpp svg circle:first-child{stroke:rgba(241,245,239,.10)}
+  /* showPackageLabs (ProteusShop.tsx) also adds JSCart's folded "All Lab Results"
+     table — every test with passed/failed. Not asked for; hidden. Delete this
+     line to show it. */
+  :where(html:not([data-proteus-stock])) .proteus-all-labs-accordion{display:none!important}
   /* Lab badges (THC / CBD / CBN… label + value), shown under Lab Results when a
      product has no Cannabinoids box: label in its colour, value in white. */
   :where(html:not([data-proteus-stock])) .proteus-lab-badge[data-cann]{
