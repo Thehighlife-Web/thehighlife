@@ -1115,9 +1115,13 @@
      slab. Now: no slab; the quantity is a dark pill with round − / + inside it, and
      Add is a rounded green button with a faint top highlight (the bevel). Same
      markup and clicks as JSCart's; ProteusStockLimit still caps the + at stock. */
-  #proteus_shop .proteus-card-quickadd{background:transparent!important;gap:8px!important;align-items:center}
+  /* Wraps: on a narrow phone card there isn't room for the pill AND Add side by
+     side (Add was squeezed and clipped), so Add drops to its own full-width row.
+     Both grow, so on a wide card they share the row and on a narrow one each fills
+     its own. */
+  #proteus_shop .proteus-card-quickadd{background:transparent!important;gap:8px!important;align-items:center;flex-wrap:wrap}
   #proteus_shop .proteus-card-quickadd .proteus-qty-selector{
-    flex:0 0 auto;display:flex;align-items:center;gap:2px;height:42px;padding:0 4px;box-sizing:border-box;
+    flex:1 0 auto;justify-content:space-between;display:flex;align-items:center;gap:2px;height:42px;padding:0 4px;box-sizing:border-box;
     background:var(--hlc-surf)!important;border:1px solid var(--hlc-line)!important;border-radius:999px!important;overflow:visible!important}
   #proteus_shop .proteus-card-quickadd .proteus-qty-btn{
     width:32px!important;height:32px!important;padding:0!important;border-radius:50%!important;border:0!important;
@@ -1127,7 +1131,9 @@
   #proteus_shop .proteus-card-quickadd .proteus-qty-input{
     width:30px!important;height:32px;padding:0!important;border:0!important;background:transparent!important;
     font-size:15px!important;font-weight:700!important;text-align:center}
-  #proteus_shop .proteus-card-quickadd .proteus-add-btn{flex:1 1 auto!important;min-width:0}
+  #proteus_shop .proteus-card-quickadd .proteus-add-btn{flex:1 1 104px!important;min-width:104px;white-space:nowrap}
+  /* 16px stops iPhones zooming the page when the quantity box is tapped. */
+  @media(max-width:768px){#proteus_shop .proteus-card-quickadd .proteus-qty-input{font-size:16px!important}}
   #proteus_shop .proteus-card-quickadd .proteus-add-btn,
   #proteus_shop .proteus-product-card > .proteus-view-options-btn{
     height:42px;padding:0 16px!important;border-radius:999px!important;font-size:14px!important;font-weight:800!important;

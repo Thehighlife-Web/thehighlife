@@ -116,10 +116,57 @@ export default function SidebarFilters() {
     const onResize = () => place(shop);
     window.addEventListener("resize", onResize);
 
+    // ── Phones: opening a category's list must not close the "More" panel ──
+    // On phones the sidebar is JSCart's full-screen "More" panel (.mobile-open).
+    // Its ▸ toggle calls ProteusWidget.toggleCategory, which redraws the WHOLE shop
+    // — and the redrawn sidebar comes back without .mobile-open, so the panel shut
+    // every time someone opened a category's subcategories. Choosing a category
+    // (filterByCategory) closes it on purpose, and still does. So wrap
+    // toggleCategory: if the panel was open, reopen the redrawn one at the same
+    // scroll position. The toggle's inline onclick looks ProteusWidget up by name at
+    // click time, so it picks this up. The widget may load after us; keep trying.
+    type Widget = { toggleCategory?: ((id: number | string) => unknown) & { __hlKeepsOpen?: true } };
+    let restoreToggle: (() => void) | null = null;
+    const wrapToggle = () => {
+      const widget = window.ProteusWidget as Widget | undefined;
+      const original = widget?.toggleCategory;
+      if (!widget || !original) return false;
+      if (original.__hlKeepsOpen) return true;
+      const wrapped = Object.assign(
+        (id: number | string) => {
+          const before = document.getElementById("proteus-sidebar");
+          const wasOpen = !!before?.classList.contains("mobile-open");
+          const scroll = before?.scrollTop ?? 0;
+          const result = original.call(widget, id);
+          if (wasOpen) {
+            const after = document.getElementById("proteus-sidebar");
+            if (after && !after.classList.contains("mobile-open")) {
+              after.classList.add("mobile-open");
+              document.body.style.overflow = "hidden"; // what JSCart sets while it's open
+              after.scrollTop = scroll;
+            }
+          }
+          return result;
+        },
+        { __hlKeepsOpen: true as const },
+      );
+      widget.toggleCategory = wrapped;
+      restoreToggle = () => {
+        if (widget.toggleCategory === wrapped) widget.toggleCategory = original;
+      };
+      return true;
+    };
+    let tries = 0;
+    const timer = setInterval(() => {
+      if (wrapToggle() || tries++ > 80) clearInterval(timer);
+    }, 150);
+
     return () => {
       observer.disconnect();
       document.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", onResize);
+      clearInterval(timer);
+      restoreToggle?.();
     };
   }, []);
 
