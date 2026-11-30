@@ -88,8 +88,8 @@ export function pickFeaturedDeal(deals: ShopDeal[], now: number = Date.now()): S
 }
 
 /**
- * Every OTHER live deal with artwork, newest first — the small scrolling row
- * under the featured picture. Same skip rule as the featured deal.
+ * Every OTHER live deal with artwork, newest first — the slides after the
+ * featured one on the homepage deal slider. Same skip rule as the featured deal.
  */
 export function listOtherDeals(
   deals: ShopDeal[],

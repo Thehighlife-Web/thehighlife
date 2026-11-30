@@ -1406,36 +1406,43 @@
   @media(max-width:960px){
     .deals-band-grid{grid-template-columns:1fr}
   }
-  /* Right column: the featured deal, and a small row of the other deals under it. */
+  /* Right column: every deal on one full-size sliding line (components/DealSlider.tsx). */
   .dealfeature-col{display:flex;flex-direction:column;gap:14px;width:100%;max-width:600px;
     justify-self:end;min-width:0}
   @media(max-width:960px){.dealfeature-col{justify-self:start}}
-  /* The featured deal (Deals.tsx, pickFeaturedDeal in lib/deals.ts): one picture,
-     the deal's own 16:9 artwork from Proteus, linking to that deal's products.
-     position:relative because next/image's `fill` positions the img inside it. */
-  .dealfeature{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;
-    border-radius:20px;border:1px solid var(--line-2);background:var(--panel);
-    box-shadow:0 22px 56px rgba(0,0,0,.5);
-    transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .3s}
-  .dealfeature:hover{transform:translateY(-3px);border-color:var(--green-dim)}
-  .dealfeature img{object-fit:cover}
-  @media(prefers-reduced-motion:reduce){.dealfeature:hover{transform:none}}
-  /* The other deals (listOtherDeals): small 16:9 previews in one scrolling row.
-     overflow-x lives HERE so the page body never scrolls sideways. The scrollbar
-     is kept (thin, in brand green) on purpose: it's the only cue a mouse user gets
-     that the row scrolls; on phones the half-cut last preview says the same. */
-  .dealthumbs{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;min-width:0;
-    scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:8px;
-    scrollbar-width:thin;scrollbar-color:rgba(64,210,131,.5) transparent}
-  .dealthumbs::-webkit-scrollbar{height:6px}
-  .dealthumbs::-webkit-scrollbar-thumb{background:rgba(64,210,131,.5);border-radius:6px}
-  .dealthumbs::-webkit-scrollbar-track{background:transparent}
-  .dealthumb{position:relative;flex:0 0 auto;width:150px;aspect-ratio:16/9;scroll-snap-align:start;
-    overflow:hidden;border-radius:10px;border:1px solid var(--line-2);background:var(--panel);
-    transition:border-color .25s}
-  .dealthumb:hover,.dealthumb:focus-visible{border-color:var(--green)}
-  .dealthumb img{width:100%;height:100%;object-fit:cover;display:block}
-  @media(max-width:520px){.dealthumb{width:128px}}
+  /* The slider: a native scroll-snap row, one 16:9 picture (the deal's own Proteus
+     artwork) per screen. overflow-x lives on the track so the page never scrolls
+     sideways; the scrollbar is hidden because the ‹ › arrows and the "3 / 31"
+     counter say there's more. */
+  .dealslider{position:relative;width:100%;border-radius:20px;border:1px solid var(--line-2);
+    background:var(--panel);box-shadow:0 22px 56px rgba(0,0,0,.5);overflow:hidden}
+  .dealslider-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+  .dealslider-track::-webkit-scrollbar{display:none}
+  /* position:relative because next/image's `fill` positions the img inside it. */
+  .dealslide{position:relative;flex:0 0 100%;aspect-ratio:16/9;scroll-snap-align:start;
+    scroll-snap-stop:always;display:block;overflow:hidden}
+  .dealslide img{object-fit:cover}
+  .dealslide:focus-visible{outline:3px solid var(--green);outline-offset:-3px}
+  /* Arrows sit on the picture's edges; hidden at the ends (disabled). */
+  .dealslider-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;
+    width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    padding:0 0 3px;font-size:30px;line-height:1;font-weight:700;cursor:pointer;
+    color:var(--white);background:rgba(8,9,10,.62);border:1px solid rgba(243,247,241,.28);
+    backdrop-filter:blur(6px);transition:background .2s,color .2s,opacity .2s}
+  .dealslider-arrow.prev{left:10px}
+  .dealslider-arrow.next{right:10px}
+  .dealslider-arrow:hover,.dealslider-arrow:focus-visible{background:var(--green);color:#05130A;border-color:var(--green)}
+  .dealslider-arrow:disabled{opacity:0;pointer-events:none}
+  .dealslider-count{position:absolute;right:12px;bottom:12px;z-index:2;padding:4px 11px;border-radius:999px;
+    font-family:var(--mono);font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--white);
+    background:rgba(8,9,10,.66);border:1px solid rgba(243,247,241,.22);backdrop-filter:blur(6px);
+    font-variant-numeric:tabular-nums}
+  @media(max-width:520px){
+    .dealslider-arrow{width:38px;height:38px;font-size:26px}
+    .dealslider-arrow.prev{left:6px}
+    .dealslider-arrow.next{right:6px}
+  }
 
   /* ---------- homepage "on sale right now" rail ----------
      Real JSCart tiles (components/OnSaleShop.tsx); the heading block is ours. */
