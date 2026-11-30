@@ -981,6 +981,19 @@
     html:not(.proteus-kiosk-active):not(.proteus-collapse-nav) #proteus_shop .proteus-sidebar::-webkit-scrollbar-thumb{
       background:rgba(62,207,122,.45);border-radius:6px}
   }
+  /* Phones: "More" opens the sidebar as a full-screen panel. JSCart means it to be
+     position:fixed with its own scroll (its @media 768px rule), but its LATER base
+     rule — .proteus-sidebar{position:sticky;top:20px;height:fit-content} — wins the
+     cascade. So the panel opened in the middle of the page, taller than the screen,
+     while JSCart locks the page's scroll (body overflow:hidden): nothing could move.
+     Measured on an iPhone 13 viewport: sticky, 778px tall in a 664px screen, 0px
+     scrollable. Put it back to what JSCart intended. */
+  @media(max-width:768px){
+    html:not(.proteus-kiosk-active):not(.proteus-collapse-nav) #proteus_shop .proteus-sidebar.mobile-open{
+      position:fixed!important;inset:0!important;height:auto!important;max-height:none!important;
+      overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+      padding:64px 20px calc(28px + env(safe-area-inset-bottom))!important}
+  }
   /* The Filters, moved into the sidebar under All Products (SidebarFilters.tsx):
      full-width dropdowns stacked under a small FILTERS label. */
   #proteus_shop .hl-side-filters{display:flex;flex-direction:column;gap:8px;margin:10px 0 2px;
