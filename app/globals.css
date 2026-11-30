@@ -1037,6 +1037,8 @@
   @media(max-width:640px){
     html:not(.proteus-kiosk-active) #proteus_shop .proteus-products-grid{
       grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+    /* A little less padding inside a phone card: more room for the photo and text. */
+    html:not(.proteus-kiosk-active) #proteus_shop .proteus-product-card{padding:12px!important;min-width:0}
   }
 
   /* The coupon price (ProteusCouponPrice) deliberately has NO styling of its
@@ -1045,7 +1047,13 @@
      Style those classes if the look needs changing, not the coupon. */
 
   /* Square product image tiles (JSCart default is a short landscape rectangle) */
-  #proteus_shop .proteus-product-image-wrapper{aspect-ratio:1/1!important;height:auto!important}
+  /* ⚠️ min-height:0 matters. JSCart gives the wrapper min-height:160px, and on a
+     box with an aspect-ratio a minimum HEIGHT also becomes a minimum WIDTH — so the
+     square tile was never narrower than 160px. A phone card only has ~146px inside
+     it (180px card, 16px padding), so the photo stuck out past the card's right
+     edge. Measured on an iPhone 13 viewport. */
+  #proteus_shop .proteus-product-image-wrapper{aspect-ratio:1/1!important;height:auto!important;
+    min-height:0!important;width:100%;max-width:100%;overflow:hidden}
   #proteus_shop .proteus-product-image{width:100%!important;height:100%!important;object-fit:cover!important}
 
   /* /deals — embed the widget but show ONLY its native "Today's Deals" section */
