@@ -1184,6 +1184,15 @@
   :where(html:not([data-proteus-stock])) .tpp .tpp-bar{background:rgba(241,245,239,.10)!important}
   :where(html:not([data-proteus-stock])) .tpp .tpp-more{color:#3ecf7a!important}
   :where(html:not([data-proteus-stock])) .tpp svg circle:first-child{stroke:rgba(241,245,239,.10)}
+  /* Folded strip: Proteus packs donut · TERPENES · top terpenes · "% total / All N"
+     into ONE row, and each top terpene is nowrap. In a narrower pop-up (iPad) a
+     long one ("Beta-Caryophyllene 1.37%") overflowed its box and ran under
+     "% total / All N". Wrap the strip instead: donut, label and total/toggle on the
+     first row, the top terpenes on a full-width row of their own underneath,
+     indented to line up with the label (32px donut + 10px gap). */
+  :where(html:not([data-proteus-stock])) .tpp .tpp-sum{flex-wrap:wrap!important;row-gap:4px}
+  :where(html:not([data-proteus-stock])) .tpp .tpp-sum-top{order:3;flex:1 0 100%!important;padding-left:42px}
+  :where(html:not([data-proteus-stock])) .tpp .tpp-sum-item{max-width:100%;white-space:normal!important}
   /* showPackageLabs (ProteusShop.tsx) also adds JSCart's folded "All Lab Results"
      table — every test with passed/failed. Not asked for; hidden. Delete this
      line to show it. */
