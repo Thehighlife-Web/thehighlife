@@ -966,6 +966,29 @@
   #proteus_shop .proteus-nav-onsale i{color:var(--hlc-green)}
   #proteus_shop .proteus-nav-whatsnew{background:rgba(255,226,74,.07)!important;border-color:rgba(255,226,74,.24)}
   #proteus_shop .proteus-nav-whatsnew i{color:var(--hlc-yellow)}
+  /* Sidebar scrolls on its own (computer / tablet, where it sits beside the
+     products): it stays put just under the fixed header while the products scroll,
+     and its own list scrolls when it's taller than the screen. --hl-header is the
+     header's measured height (SidebarFilters mounts HeaderClearance). Not on phones,
+     where JSCart makes the sidebar a full-screen pop-up, and not on the kiosk,
+     whose sidebar is a drawer. */
+  @media(min-width:769px){
+    html:not(.proteus-kiosk-active):not(.proteus-collapse-nav) #proteus_shop .proteus-sidebar{
+      position:sticky!important;top:calc(var(--hl-header,161px) + 14px)!important;align-self:start;
+      max-height:calc(100vh - var(--hl-header,161px) - 28px);overflow-y:auto;overscroll-behavior:contain;
+      padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(62,207,122,.45) transparent}
+    html:not(.proteus-kiosk-active):not(.proteus-collapse-nav) #proteus_shop .proteus-sidebar::-webkit-scrollbar{width:6px}
+    html:not(.proteus-kiosk-active):not(.proteus-collapse-nav) #proteus_shop .proteus-sidebar::-webkit-scrollbar-thumb{
+      background:rgba(62,207,122,.45);border-radius:6px}
+  }
+  /* The Filters, moved into the sidebar under All Products (SidebarFilters.tsx):
+     full-width dropdowns stacked under a small FILTERS label. */
+  #proteus_shop .hl-side-filters{display:flex;flex-direction:column;gap:8px;margin:10px 0 2px;
+    padding-top:14px;border-top:1px solid var(--hlc-line)}
+  #proteus_shop .hl-side-filters .proteus-filters-label{flex-basis:auto;margin:0 4px 2px;font-size:11px;
+    letter-spacing:.14em;opacity:1;color:var(--hlc-ink)}
+  #proteus_shop .hl-side-filters .proteus-filter-select{width:100%!important;min-width:0!important;max-width:none!important;
+    height:44px;border-radius:10px!important;font-size:14px!important;padding-left:14px}
   /* "4 in stock" — shown at 8 or fewer (components/ProteusStockLimit.tsx), under
      the price on product cards and on the product page / pop-up. Amber: a nudge,
      not an alarm. Not scoped to #proteus_shop: the pop-up lives on <body>. */

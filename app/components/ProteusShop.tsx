@@ -10,6 +10,7 @@ import ProteusSearchFix from "./ProteusSearchFix";
 import ProteusSortFix from "./ProteusSortFix";
 import ProteusConfigFix from "./ProteusConfigFix";
 import PickupTimeHint from "./PickupTimeHint";
+import SidebarFilters from "./SidebarFilters";
 import ProteusStockLimit from "./ProteusStockLimit";
 import KioskQuickAuth from "./KioskQuickAuth";
 import KioskAuthTrace from "./KioskAuthTrace";
@@ -286,6 +287,9 @@ export default function ProteusShop({
           field — the only channel that carries one onto the real order. Off on the
           kiosk, where the shopper is already in the building. */}
       {!kiosk && <PickupTimeHint />}
+      {/* Filters (brands, sort) live in the sidebar under All Products, not above
+          the products. Website only; the kiosk's sidebar is a drawer. */}
+      {!kiosk && <SidebarFilters />}
       <div id="proteus_shop" className="proteus-full-container" />
     </>
   );
