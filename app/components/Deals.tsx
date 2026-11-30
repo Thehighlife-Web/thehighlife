@@ -71,10 +71,9 @@ export function Marquee() {
 const nameOf = (d: { name?: string; message?: string }) => d.name || d.message || "this deal";
 
 /**
- * The homepage deals moment: the heading, the two ways in, and every live deal's
- * picture at full size on ONE sliding line (DealSlider) — swipe, or ‹ › arrows.
- * It used to be one big featured picture with a row of small previews under it,
- * and customers didn't realise the small row was more deals.
+ * The homepage deals moment: the heading and the two ways in across the top, then
+ * every live deal's picture, big, on ONE full-width swiping line (DealSlider) —
+ * several visible at once so the next deals are always in view.
  *
  * Which deal comes FIRST is decided per request by pickFeaturedDeal (lib/deals):
  * the deal pinned in data/site.ts (`featuredDeal`) until its end time, then the
@@ -87,18 +86,22 @@ const nameOf = (d: { name?: string; message?: string }) => d.name || d.message |
  * size). Allow-listed in next.config.ts. Lazy by default, so only the slides
  * someone scrolls near are fetched.
  *
- * If Proteus can't be reached there are no pictures, and the band falls back to a
- * single column — heading and buttons — rather than showing broken images.
+ * If Proteus can't be reached there are no pictures, and the band shows just the
+ * heading and buttons rather than broken images.
  */
 export async function DealsBand() {
   const deals = await getShopDeals();
   const featured = pickFeaturedDeal(deals);
   const others = listOtherDeals(deals, featured);
 
+  const slides = (featured ? [featured, ...others] : others)
+    .filter((d) => d.image)
+    .map((d) => ({ id: String(d.id), image: d.image as string, name: nameOf(d) }));
+
   return (
     <section className="deals-band" id="deals">
-      <div className={`wrap${featured ? " deals-band-grid" : ""}`}>
-        <div className="deals-band-copy">
+      <div className="wrap">
+        <div className="deals-band-head">
           <h2 className="reveal">
             This Week&rsquo;s
             <br />
@@ -115,15 +118,7 @@ export async function DealsBand() {
           </div>
         </div>
 
-        {featured?.image && (
-          <div className="dealfeature-col">
-            <DealSlider
-              slides={[featured, ...others]
-                .filter((d) => d.image)
-                .map((d) => ({ id: String(d.id), image: d.image as string, name: nameOf(d) }))}
-            />
-          </div>
-        )}
+        {slides.length > 0 && <DealSlider slides={slides} />}
       </div>
     </section>
   );
