@@ -1181,6 +1181,9 @@
   :where(html:not([data-proteus-stock])) .tpp .tpp-chart-mid span,
   :where(html:not([data-proteus-stock])) .tpp .tpp-desc,
   :where(html:not([data-proteus-stock])) .tpp .tpp-note{color:#ffffff!important}
+  /* The "Aromas are commonly reported for each terpene, not lab results." footnote
+     under the open list — removed at the store's request. */
+  :where(html:not([data-proteus-stock])) .tpp .tpp-note{display:none!important}
   :where(html:not([data-proteus-stock])) .tpp .tpp-bar{background:rgba(241,245,239,.10)!important}
   :where(html:not([data-proteus-stock])) .tpp .tpp-more{color:#3ecf7a!important}
   :where(html:not([data-proteus-stock])) .tpp svg circle:first-child{stroke:rgba(241,245,239,.10)}
