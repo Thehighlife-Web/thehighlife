@@ -5,7 +5,7 @@ import HeaderClearance from "./HeaderClearance";
 
 /**
  * Puts the shop's Filters (All Brands, the sort order, any admin-defined filter
- * groups) in the SIDEBAR, under "All Products", instead of at the top of the
+ * groups) under a "FILTER BY" heading in the SIDEBAR, under "All Products", instead of at the top of the
  * product list — so changing them never means scrolling back up. Pairs with the
  * sidebar now scrolling on its own (globals.css, "Sidebar scrolls on its own").
  *
@@ -33,7 +33,16 @@ let sideScroll = 0;
 /** Scroll events until this time are our own restore, not the shopper's. */
 let restoringUntil = 0;
 
+/** What the small heading over the dropdowns says (JSCart's says "Filters"). */
+const LABEL = "Filter By";
+
 function place(shop: HTMLElement): void {
+  // Rename JSCart's "Filters" heading, wherever it is (sidebar, or the toolbar on
+  // phones). Only on a real change, so the observer settles.
+  for (const label of Array.from(shop.querySelectorAll(".proteus-filters-label"))) {
+    if (label.textContent !== LABEL) label.textContent = LABEL;
+  }
+
   const sidebar = shop.querySelector<HTMLElement>("#proteus-sidebar");
   const toolbar = shop.querySelector<HTMLElement>(".proteus-toolbar");
   const sideShown =
