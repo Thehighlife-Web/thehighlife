@@ -1144,7 +1144,7 @@
   :where(html:not([data-proteus-stock])) [data-cann="cbg"]{--cann:#ffd84a}  /* CBG — gold */
   :where(html:not([data-proteus-stock])) [data-cann="cbn"]{--cann:#c084fc}  /* CBN — purple */
   :where(html:not([data-proteus-stock])) [data-cann="cbc"]{--cann:#fb7185}  /* CBC — pink */
-  :where(html:not([data-proteus-stock])) [data-cann="terp"]{--cann:#fb923c} /* Terpenes — orange */
+  :where(html:not([data-proteus-stock])) [data-cann="terp"]{--cann:#38bdf8} /* Terpenes — sky blue (matches the Terpenes box) */
   :where(html:not([data-proteus-stock])) .cnp{--cann-ink:#f1f5ef;--cann-soft:#d3dccf;color:var(--cann-ink)!important}
   :where(html:not([data-proteus-stock])) .cnp .cnp-title{
     color:#c9d3c6!important;font-weight:700!important;letter-spacing:.14em!important;margin-bottom:10px!important}
@@ -1172,10 +1172,10 @@
   /* Terpenes box: same white-page colours, made readable. Its own per-terpene
      dot and chart colours are kept. */
   :where(html:not([data-proteus-stock])) .tpp{
-    color:#f1f5ef!important;background:rgba(251,146,60,.06)!important;border-color:rgba(251,146,60,.35)!important}
+    color:#f1f5ef!important;background:rgba(56,189,248,.07)!important;border-color:rgba(56,189,248,.45)!important}
   :where(html:not([data-proteus-stock])) .tpp .tpp-head,
   :where(html:not([data-proteus-stock])) .tpp .tpp-sum-label,
-  :where(html:not([data-proteus-stock])) .tpp .tpp-sum-right b{color:#fb923c!important}
+  :where(html:not([data-proteus-stock])) .tpp .tpp-sum-right b{color:#38bdf8!important}
   :where(html:not([data-proteus-stock])) .tpp .tpp-chart-mid b,
   :where(html:not([data-proteus-stock])) .tpp .tpp-sum-top{color:#f1f5ef!important}
   :where(html:not([data-proteus-stock])) .tpp .tpp-chart-mid span,
