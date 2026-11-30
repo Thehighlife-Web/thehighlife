@@ -6,6 +6,7 @@ import HeaderClearance from "./components/HeaderClearance";
 import { Marquee, DealsBand } from "./components/Deals";
 import LiveShelf from "./components/LiveShelf";
 import Categories from "./components/Categories";
+import Rewards from "./components/Rewards";
 import Stats from "./components/Stats";
 import Visit from "./components/Visit";
 import Footer from "./components/Footer";
@@ -47,6 +48,8 @@ export default function Page() {
       {/* live markdowns, straight from the register */}
       <LiveShelf />
       <Categories />
+      {/* point rewards: 1 point per $1, 100 points = $5 */}
+      <Rewards />
       <Stats />
       <Visit />
       <Footer />
