@@ -1475,19 +1475,31 @@
 
   @media(prefers-reduced-motion:reduce){.wall-track{animation:none}}
 
-  /* "You already have an in-store account" prompt, injected into JSCart's
-     registration panel when the email is already on file (see
-     app/components/AccountLinkPrompt.tsx). Scoped by its own class because the
-     auth modal is appended to <body>, outside #proteus_shop. */
-  .hl-account-link{margin:14px 0 4px;padding:16px 18px;border-radius:12px;
+  /* "You already have an account" box, injected into JSCart's sign-up panel with the
+     right next step for what Proteus answered (app/components/AccountLinkPrompt.tsx),
+     and the "Shopped with us in the store?" pointer on Sign In / Forgot Password.
+     Scoped by their own classes because the auth modal is appended to <body>,
+     outside #proteus_shop. */
+  .hl-account-link{margin:14px 0 4px;padding:16px 18px;border-radius:12px;text-align:left;
     background:rgba(64,210,131,.10);border:1px solid rgba(64,210,131,.42)}
   .hl-account-link-title{font-family:var(--groovy);font-weight:800;text-transform:uppercase;
     font-size:16px;letter-spacing:.02em;color:var(--green);margin-bottom:6px}
   .hl-account-link-body{font-size:14.5px;line-height:1.6;color:var(--white);margin:0 0 12px}
-  .hl-account-link-btn{font-family:var(--mono);font-size:13px;letter-spacing:.05em;
+  .hl-account-link-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .hl-account-link-btn{display:inline-flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:13px;letter-spacing:.05em;text-decoration:none;
     text-transform:uppercase;font-weight:800;color:#08120b;background:var(--green);
-    border:none;border-radius:10px;padding:12px 20px;min-height:44px;cursor:pointer}
+    border:1px solid var(--green);border-radius:10px;padding:12px 18px;min-height:44px;cursor:pointer}
+  .hl-account-link-btn--quiet{background:transparent;color:var(--green)}
   .hl-account-link-btn:active{transform:scale(.98)}
+  .hl-instore-hint{margin:18px 0 0;padding:14px 16px;border-radius:12px;text-align:left;
+    border:1px dashed rgba(64,210,131,.45);background:rgba(64,210,131,.06)}
+  .hl-instore-hint-title{font-weight:800;font-size:14.5px;color:var(--green);margin-bottom:4px}
+  .hl-instore-hint-body{font-size:13.5px;line-height:1.55;color:var(--white);margin:0 0 10px}
+  .hl-instore-hint-btn{font-family:var(--mono);font-size:12.5px;font-weight:800;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--green);background:transparent;border:1px solid var(--green);
+    border-radius:10px;padding:10px 14px;min-height:40px;cursor:pointer}
+  .hl-instore-hint-btn:hover{background:var(--green);color:#08120b}
 
   /* ---------- kiosk idle attract screen (app/components/KioskAttract.tsx) ----------
      Sits above the shop, cart bar and deals panel, but BELOW JSCart's own overlays
