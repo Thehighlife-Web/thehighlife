@@ -34,11 +34,10 @@ import { store } from "@/data/site";
  *       id        the phone or ID is on an online account under another email —
  *                 sign in with that, reset it, or ask us.
  *       generic   we saw "already" but couldn't tell which — both routes.
- * (b) On Sign In and Forgot Password, a phone box for in-store shoppers who
- *     never signed up online: they type the number they gave us at the store,
- *     Create Account opens with it filled in, and Proteus texts a code when they
- *     submit. Forgot Password can't help a profile with no email, and Sign In
- *     has no phone field, which is where people were getting stuck.
+ * (b) On Sign In and Forgot Password, a pointer for in-store shoppers who never
+ *     signed up online: Create Account with the phone number you gave us and
+ *     we'll text a code. Forgot Password can't help a profile with no email,
+ *     and that's where people were getting stuck.
  *
  * Kiosk: phone + birthday (Quick Checkout) signs into the same account on the
  * spot, so on /kiosk every "already have an account" case points there, and
@@ -54,7 +53,6 @@ const EXISTS = /(already|exists|registered|in use|duplicate|on file)/i;
 const REG_CALL = /\/webservices\/registration\/(validate|register)\.cfm/i;
 const MARK = "hl-account-link";
 const HINT = "hl-instore-hint";
-const NOTE = "hl-reg-note";
 
 type RegAnswer = {
   success?: boolean;
@@ -267,100 +265,28 @@ export default function AccountLinkPrompt() {
       else where.parentElement?.insertBefore(box, where.nextSibling);
     };
 
-    // ── (b) the phone box on Sign In and Forgot Password (website only) ──────
-    // Sign In only has email + password, so "use the phone number you gave us"
-    // had nowhere to go. The box takes the number right here, opens Create
-    // Account with it filled in, and leaves the rest to Proteus: when they tap
-    // Create Account, its own text-a-code check finds the store profile. Nothing
-    // is submitted for the customer.
-    const formatPhone = (raw: string): string | null => {
-      let d = raw.replace(/\D/g, "");
-      if (d.length === 11 && d.startsWith("1")) d = d.slice(1);
-      if (d.length !== 10) return null;
-      return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
-    };
-
-    const prefillRegister = (phone: string) => {
-      window.ProteusWidget?.switchAuthTab?.("register");
-      // The form loads its settings from Proteus first, so wait for the field.
-      let tries = 0;
-      const fill = () => {
-        const input = document.getElementById("proteus-reg-phone") as HTMLInputElement | null;
-        const content = document.getElementById("proteus-reg-content");
-        if (!input || !content) {
-          if (tries++ < 50) setTimeout(fill, 200);
-          return;
-        }
-        input.value = phone;
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-        input.dispatchEvent(new Event("change", { bubbles: true }));
-        input.closest(".proteus-form-group")?.classList.add("hl-prefilled");
-        content.querySelector(`.${NOTE}`)?.remove();
-        const note = document.createElement("div");
-        note.className = NOTE;
-        note.textContent = `We'll use ${phone} to find your store account. Fill in the rest and tap Create Account. We'll text you a code to connect it.`;
-        content.prepend(note);
-        const first = document.getElementById("proteus-reg-fname") as HTMLInputElement | null;
-        (first && !first.value ? first : input).focus();
-      };
-      setTimeout(fill, 120);
-    };
-
-    const buildHint = () => {
-      const hint = document.createElement("div");
-      hint.className = HINT;
-      const title = document.createElement("div");
-      title.className = `${HINT}-title`;
-      title.textContent = "Shopped with us in the store?";
-      const body = document.createElement("p");
-      body.className = `${HINT}-body`;
-      body.textContent =
-        "Enter the phone number you gave us at the store and we'll connect your account online, with your points and order history.";
-      const row = document.createElement("div");
-      row.className = `${HINT}-row`;
-      const input = document.createElement("input");
-      input.type = "tel";
-      input.inputMode = "tel";
-      input.autocomplete = "tel";
-      input.placeholder = "(631) 555-0123";
-      input.className = `${HINT}-input`;
-      input.setAttribute("aria-label", "Phone number you gave us at the store");
-      const go = document.createElement("button");
-      go.type = "button";
-      go.className = `${HINT}-btn`;
-      go.textContent = "Continue →";
-      const error = document.createElement("div");
-      error.className = `${HINT}-error`;
-      error.setAttribute("role", "alert");
-      const submit = () => {
-        const phone = formatPhone(input.value);
-        if (!phone) {
-          error.textContent = "Enter your 10-digit phone number.";
-          input.focus();
-          return;
-        }
-        error.textContent = "";
-        prefillRegister(phone);
-      };
-      go.addEventListener("click", submit);
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          submit();
-        }
-      });
-      input.addEventListener("input", () => (error.textContent = ""));
-      row.append(input, go);
-      hint.append(title, body, row, error);
-      return hint;
-    };
-
+    // ── (b) the pointer on Sign In and Forgot Password (website only) ────────
     const checkHints = () => {
       if (onKiosk) return;
       for (const id of ["proteus-login-panel", "proteus-forgot-panel"]) {
         const panel = document.getElementById(id);
         if (!panel || panel.querySelector(`.${HINT}`)) continue;
-        panel.append(buildHint());
+        const hint = document.createElement("div");
+        hint.className = HINT;
+        const title = document.createElement("div");
+        title.className = `${HINT}-title`;
+        title.textContent = "Shopped with us in the store?";
+        const body = document.createElement("p");
+        body.className = `${HINT}-body`;
+        body.textContent =
+          "If you've never signed up online, tap Create Account and use the phone number you gave us at the store. We'll text you a code to connect your account, with your points and order history.";
+        const go = document.createElement("button");
+        go.type = "button";
+        go.className = `${HINT}-btn`;
+        go.textContent = "Create account →";
+        go.addEventListener("click", () => window.ProteusWidget?.switchAuthTab?.("register"));
+        hint.append(title, body, go);
+        panel.append(hint);
       }
     };
 
