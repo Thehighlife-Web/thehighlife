@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
+import { store } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Terms of Use | The High Life Dispensary",
@@ -199,9 +200,9 @@ export default function TermsPage() {
                 <br />
                 1300 Wellwood Ave, West Babylon, NY 11704
                 <br />
-                Email: <a href="mailto:info@thehighlife.shop">info@thehighlife.shop</a>
+                Email: <a href={`mailto:${store.email}`}>{store.email}</a>
                 <br />
-                Phone: <a href="tel:+16312704989">(631) 270-4989</a>
+                Phone: <a href={`tel:${store.phoneTel}`}>{store.phone}</a>
               </p>
             </section>
           </div>

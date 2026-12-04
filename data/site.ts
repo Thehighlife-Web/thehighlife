@@ -32,7 +32,7 @@ export const store = {
   mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${ADDRESS_1}, ${ADDRESS_2}`,
   )}`,
-  email: "info@thehighlife.shop",
+  email: "customerservice@thehighlifeny.com",
   /** Shown big in the footer of every page. Tapping it on a phone dials the store. */
   phone: "(631) 270-4989",
   phoneTel: "+16312704989",
