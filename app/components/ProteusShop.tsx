@@ -15,6 +15,7 @@ import ProteusStockLimit from "./ProteusStockLimit";
 import KioskQuickAuth from "./KioskQuickAuth";
 import KioskAuthTrace from "./KioskAuthTrace";
 import { PROTEUS_STOCK_KIOSK, PROTEUS_STOCK_WEBSITE } from "@/data/proteus-stock";
+import { installCheckoutTracking, onCartUpdate, primeCartTracking } from "@/lib/analytics";
 
 /**
  * Embeds Proteus's JSCart widget (the store's real cart / checkout / delivery /
@@ -73,6 +74,9 @@ export default function ProteusShop({
     };
   }, []);
 
+  // Google Analytics begin_checkout when the cart is posted to Proteus's checkout.
+  useEffect(() => installCheckoutTracking(() => window.ProteusWidget?.getCart?.()), []);
+
   useEffect(() => {
     if (started.current) return; // guard React 18/19 StrictMode double-run
     started.current = true;
@@ -125,7 +129,9 @@ export default function ProteusShop({
           client: "highlife",
           mode: "full",
           containerId: STOCK_CONTAINER_ID,
+          onCartUpdate, // GA add_to_cart (lib/analytics.ts)
         });
+        primeCartTracking(() => window.ProteusWidget?.getCart?.());
         maybeOpenAction(); // keeps the site nav's Sign In / Cart buttons working
         return;
       }
@@ -133,6 +139,9 @@ export default function ProteusShop({
         client: "highlife",
         mode: "full",
         containerId: "proteus_shop",
+        // Google Analytics add_to_cart: JSCart calls this on every cart save
+        // (lib/analytics.ts reports only what went up). No-op where GA isn't loaded.
+        onCartUpdate,
         showCategories: true,
         showSearch: true,
         showBrandFilter: true,
@@ -221,6 +230,8 @@ export default function ProteusShop({
             }
           : {}),
       });
+      // The cart JSCart just restored is the starting point, not an add.
+      primeCartTracking(() => window.ProteusWidget?.getCart?.());
       maybeOpenAction();
     };
 
