@@ -87,6 +87,7 @@ const sections: Section[] = [
     blocks: [
       "We and our service providers use cookies, local storage, and similar technologies to run the site, remember your age confirmation and cart, understand how the site is used, and improve it. Most browsers let you control or block cookies, though some features may not work without them.",
       "We use Microsoft Clarity to understand how visitors use the site, for example which buttons are clicked and how far pages are scrolled, through heatmaps and session recordings. Clarity masks what you type into forms. Microsoft processes this data under its privacy statement (privacy.microsoft.com).",
+      "We use Google Analytics to measure visits, for example how many people visit, how they found us, and which pages and devices they use. Google processes this data under its privacy policy (policies.google.com/privacy).",
       "We do not sell your personal information. Where analytics or advertising technologies are used, we aim to configure them in a privacy-conscious way, and we will update this Policy if our practices change.",
     ],
   },

@@ -9,6 +9,7 @@ import WarnBand from "./components/WarnBand";
 import ProteusLabColors from "./components/ProteusLabColors";
 import ProductModalBack from "./components/ProductModalBack";
 import ClarityScript from "./components/ClarityScript";
+import GoogleAnalytics from "./components/GoogleAnalytics";
 import { InlineScript } from "./components/InlineScript";
 
 /**
@@ -207,6 +208,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ProductModalBack />
         {/* Microsoft Clarity heatmaps + session recordings (not on /kiosk or /signage). */}
         <ClarityScript />
+        {/* Google Analytics 4: traffic, sources, pages (not on /kiosk or /signage). */}
+        <GoogleAnalytics />
         <WarnBand />
       </body>
     </html>

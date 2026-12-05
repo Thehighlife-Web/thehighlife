@@ -17,6 +17,13 @@
  */
 export const clarityId = "zoj21txk5e";
 
+/**
+ * Google Analytics 4 Measurement ID (traffic: visitors, sources, pages; dashboard
+ * at analytics.google.com). Public, not a secret. Set to "" to switch GA off.
+ * See app/components/GoogleAnalytics.tsx.
+ */
+export const gaId = "G-RDJHHLR663";
+
 const ADDRESS_1 = "1300 Wellwood Ave";
 const ADDRESS_2 = "West Babylon, NY 11704";
 
