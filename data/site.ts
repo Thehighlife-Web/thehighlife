@@ -22,7 +22,7 @@ export const clarityId = "zoj21txk5e";
  * at analytics.google.com). Public, not a secret. Set to "" to switch GA off.
  * See app/components/GoogleAnalytics.tsx.
  */
-export const gaId = "G-RDJHHLR663";
+export const gaId = "G-PH4NLJ1L7X";
 
 const ADDRESS_1 = "1300 Wellwood Ave";
 const ADDRESS_2 = "West Babylon, NY 11704";
