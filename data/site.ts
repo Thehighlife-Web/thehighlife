@@ -10,6 +10,13 @@
  * ─────────────────────────────────────────────────────────────
  */
 
+/**
+ * Microsoft Clarity project id (click heatmaps + session recordings; dashboard at
+ * clarity.microsoft.com). Public, not a secret: it's in every page's source.
+ * Set to "" to switch Clarity off. See app/components/ClarityScript.tsx.
+ */
+export const clarityId = "zoj21txk5e";
+
 const ADDRESS_1 = "1300 Wellwood Ave";
 const ADDRESS_2 = "West Babylon, NY 11704";
 

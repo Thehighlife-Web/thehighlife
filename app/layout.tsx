@@ -8,6 +8,7 @@ import { getOrderTypes } from "@/lib/orderTypes";
 import WarnBand from "./components/WarnBand";
 import ProteusLabColors from "./components/ProteusLabColors";
 import ProductModalBack from "./components/ProductModalBack";
+import ClarityScript from "./components/ClarityScript";
 import { InlineScript } from "./components/InlineScript";
 
 /**
@@ -204,6 +205,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ProteusLabColors />
         {/* A second "← Back" at the bottom of the product pop-up. No requests. */}
         <ProductModalBack />
+        {/* Microsoft Clarity heatmaps + session recordings (not on /kiosk or /signage). */}
+        <ClarityScript />
         <WarnBand />
       </body>
     </html>
