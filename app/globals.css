@@ -1063,7 +1063,7 @@
      left, the Filters button pushed right. Hidden (store's call): JSCart's
      category and subcategory chips (redundant with the green category bar and
      the category list in the Filters panel) and the "Flower > … - 18 products"
-     count line. The kiosk keeps its chips. A green line sets the row off from
+     count line. The kiosk hides them too (below). A green line sets the row off from
      Recently Viewed / Today's Deals above it (only when it was moved below them). */
   @media(max-width:768px){
     html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar{
@@ -1115,12 +1115,14 @@
   }
   /* Kiosk, at any width: the same "Sort by ▾ … Filters (n)" row and Filters panel
      (its sidebar is always JSCart's drawer behind "More"), sized for a touchscreen
-     used standing up. Unlike the website it KEEPS the category and subcategory
-     chips: JSCart gives both rows order:-1, so they stay first, full width, above
-     the Sort by / Filters row. The whole toolbar sits above the products
-     (SidebarFilters.tsx moves it after Today's Deals / Recently Viewed). */
+     used standing up. The category and subcategory chip rows are hidden, as on
+     phones: shoppers browse categories through the Filters button only (store's
+     call). Beats JSCart's own html.proteus-collapse-nav "show the chips" rule on
+     specificity. The toolbar sits above the products (SidebarFilters.tsx moves it
+     after Today's Deals / Recently Viewed). */
   html.proteus-kiosk-active #proteus_shop .proteus-toolbar{
-    display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px 12px!important}
+    display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px 12px!important}
+  html.proteus-kiosk-active #proteus_shop .proteus-toolbar > .proteus-mobile-categories{display:none!important}
   html.proteus-kiosk-active #proteus_shop .proteus-toolbar > .hl-sort-label{
     order:1;flex:0 0 auto;font-size:17px;color:var(--hlc-ink);opacity:.8;white-space:nowrap}
   /* Sized to the option showing (fitSort, as on phones), so the ▾ sits right

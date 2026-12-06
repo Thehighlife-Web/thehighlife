@@ -26,7 +26,7 @@ import HeaderClearance from "./HeaderClearance";
  *
  * On the kiosk the sidebar is always a drawer behind "More" (JSCart's
  * collapseCategories, html.proteus-collapse-nav), so the kiosk gets the phone
- * treatment below at every width — keeping its category chips. No requests.
+ * treatment below at every width. No requests.
  */
 const BOX = "hl-side-filters";
 
