@@ -25,18 +25,11 @@ export const clarityId = "zoj21txk5e";
 export const gaId = "G-PH4NLJ1L7X";
 
 /**
- * Google reviews on the homepage (lib/googleReviews.ts, app/components/Reviews.tsx).
- * Needs GOOGLE_PLACES_API_KEY in Netlify's environment variables; without it the
- * section just doesn't show.
- *
- * googlePlaceId: the store's Google place id. Leave "" and it's looked up once by
- * googleReviewsQuery (name + address).
- * hiddenReviewNames: reviewer names whose review should NOT appear on the site
- * (e.g. one making health claims, which NY's advertising rules restrict).
+ * Elfsight Google Reviews widget id for the homepage reviews section
+ * (app/components/Reviews.tsx). Layout, theme, which stars show and any hidden
+ * reviews are set in the Elfsight dashboard. Set to "" to hide the section.
  */
-export const googlePlaceId = "";
-export const googleReviewsQuery = "The High Life Dispensary, 1300 Wellwood Ave, West Babylon, NY 11704";
-export const hiddenReviewNames: string[] = [];
+export const elfsightReviewsId = "b3f076b7-5481-4b9b-8c8b-8305fa726f10";
 
 const ADDRESS_1 = "1300 Wellwood Ave";
 const ADDRESS_2 = "West Babylon, NY 11704";

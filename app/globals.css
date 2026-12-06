@@ -450,43 +450,12 @@
     .rewards-x2{width:min(240px,62vw);justify-self:center;order:-1}
   }
 
-  /* ---------- homepage Google reviews (components/Reviews.tsx) ---------- */
+  /* ---------- homepage reviews (components/Reviews.tsx, Elfsight widget) ----------
+     The widget draws its own cards; this is the section around it. min-height holds
+     the space while it loads so the page below doesn't jump. */
   .reviews{border-top:1px solid var(--line)}
-  .reviews-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 48px}
-  .reviews-head h2{margin:0}
-  .reviews-summary{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
-  .reviews-score{display:flex;align-items:center;gap:16px}
-  .reviews-rating{font-family:var(--groovy);font-weight:800;font-size:clamp(52px,6vw,72px);line-height:1;
-    color:var(--white);text-shadow:var(--ol-md)}
-  .reviews-count{margin-top:6px;font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:var(--white)}
-  .reviews-actions{display:flex;flex-wrap:wrap;gap:10px}
-  .rv-stars{color:#ffd84a;letter-spacing:2px;font-size:16px;line-height:1;white-space:nowrap}
-  .rv-stars--lg{font-size:24px}
-  .rv-stars-off{color:rgba(243,247,241,.18)}
-  /* One swipeable line: 3 across on a computer, 2 on a tablet, 1 + a peek on phones. */
-  .reviews-row{list-style:none;margin:clamp(28px,4vw,44px) 0 0;padding:4px 0 10px;
-    display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px) / 3);gap:16px;
-    overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
-    scrollbar-width:thin;scrollbar-color:rgba(64,210,131,.5) transparent}
-  .reviews-row::-webkit-scrollbar{height:6px}
-  .reviews-row::-webkit-scrollbar-thumb{background:rgba(64,210,131,.5);border-radius:6px}
-  @media(max-width:1100px){.reviews-row{grid-auto-columns:calc((100% - 16px) / 2)}}
-  @media(max-width:700px){.reviews-row{grid-auto-columns:86%;gap:12px}}
-  .rv-card{scroll-snap-align:start;display:flex;flex-direction:column;gap:12px;padding:22px 22px 20px;
-    border-radius:18px;border:1px solid var(--line-2);background:linear-gradient(180deg,var(--panel),#0A0D0B)}
-  .rv-text{margin:0;font-size:15px;line-height:1.6;color:var(--white);
-    display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
-  .rv-more{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-    color:var(--green);text-decoration:none}
-  .rv-more:hover{text-decoration:underline}
-  .rv-author{margin-top:auto;display:flex;align-items:center;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
-  .rv-avatar{width:40px;height:40px;border-radius:50%;flex:0 0 auto;object-fit:cover;background:var(--forest)}
-  .rv-avatar--letter{display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--green)}
-  .rv-name{font-weight:700;font-size:14.5px;color:var(--white);text-decoration:none}
-  a.rv-name:hover{color:var(--green)}
-  .rv-when{font-family:var(--mono);font-size:12px;color:var(--white);opacity:.75;margin-top:2px}
-  .reviews-credit{margin:14px 0 0;font-size:12.5px;color:var(--white);opacity:.8}
-  .reviews-credit a{color:var(--white)}
+  .reviews h2{margin:0}
+  .reviews-widget{margin-top:clamp(28px,4vw,44px);min-height:320px}
 
   /* stats */
   .stats{border-top:1px solid var(--line)}

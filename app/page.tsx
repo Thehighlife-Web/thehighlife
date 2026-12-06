@@ -51,7 +51,7 @@ export default function Page() {
       <Categories />
       {/* point rewards: 1 point per $1, 100 points = $5 */}
       <Rewards />
-      {/* live Google rating + 4–5 star reviews (hidden until GOOGLE_PLACES_API_KEY is set) */}
+      {/* Google reviews via the Elfsight widget (data/site.ts elfsightReviewsId) */}
       <Reviews />
       <Stats />
       <Visit />
