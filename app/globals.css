@@ -1059,12 +1059,15 @@
       padding:64px 20px calc(28px + env(safe-area-inset-bottom))!important}
   }
   /* Phones: the "Sort by ▾ … Filters (n)" row and the Filters panel
-     (SidebarFilters.tsx, placePhone). Toolbar rows by `order`: category chips and
-     subcategory chips (JSCart gives them order:-1), then Sort by + sort dropdown on
-     the left and the Filters button pushed right, then the product count. */
+     (SidebarFilters.tsx, placePhone). Toolbar rows by `order`: Sort by + sort
+     dropdown on the left and the Filters button pushed right, then the product
+     count. JSCart's category chips and subcategory chips are hidden: redundant
+     with the green category bar and the category list in the Filters panel
+     (store's call). The kiosk keeps its chips. */
   @media(max-width:768px){
     html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar{
       display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px 8px!important}
+    html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar > .proteus-mobile-categories{display:none!important}
     html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar > .hl-sort-label{
       order:1;font-size:14px;color:var(--hlc-ink);opacity:.8;white-space:nowrap}
     /* The dropdown takes only the room left beside the label and the Filters button
