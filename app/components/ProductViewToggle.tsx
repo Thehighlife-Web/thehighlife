@@ -13,8 +13,9 @@ import { useEffect } from "react";
  * each redraw. Only where a grid follows the heading: the "All Products" landing
  * (sideways category rows), Today's Deals and Recently Viewed stay as cards.
  *
- * Website: the choice is remembered on the device. Kiosk: kept in memory only;
- * JSCart reloads the kiosk after each shopper, so each one starts on Cards.
+ * Website: starts on Cards; the choice is remembered on the device. Kiosk: List
+ * is the standard view (store's call); a switch is kept in memory only, and
+ * JSCart reloads the kiosk after each shopper, so each one starts on List.
  *
  * No requests: switching only changes the class.
  */
@@ -105,7 +106,7 @@ export default function ProductViewToggle({ kiosk = false }: { kiosk?: boolean }
     if (!shop) return;
     const root = document.documentElement;
 
-    current = "cards";
+    current = kiosk ? "list" : "cards";
     if (!kiosk) {
       try {
         if (localStorage.getItem(KEY) === "list") current = "list";
