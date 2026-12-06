@@ -48,6 +48,8 @@ const LABEL = "Filter By";
 // the panel on the results.
 const PHONE_BOX = "hl-phone-filters";
 const SORT_LABEL = "hl-sort-label";
+/** On a toolbar we moved down above the products (phones). */
+const MOVED = "data-hl-moved";
 
 type FilterWidget = {
   getFilters?: () => { brand?: string | number; websiteFilters?: unknown[] };
@@ -140,6 +142,19 @@ function placePhone(sidebar: HTMLElement, toolbar: HTMLElement): void {
     sort.before(label);
   }
 
+  // The whole toolbar (category chips, Sort by / Filters, product count) sits
+  // right above the products: after Today's Deals and Recently Viewed, before the
+  // category heading. JSCart draws it at the top of .proteus-main, above both.
+  const main = toolbar.parentElement;
+  if (main?.classList.contains("proteus-main")) {
+    const above = main.querySelectorAll(":scope > .proteus-deals-section, :scope > .proteus-recent-section");
+    const anchor = above[above.length - 1];
+    if (anchor && toolbar.previousElementSibling !== anchor) {
+      anchor.after(toolbar);
+      toolbar.setAttribute(MOVED, "");
+    }
+  }
+
   // "More" → "Filters", with a count badge. Writes only on a real change.
   const btn = toolbar.querySelector<HTMLElement>(":scope > .proteus-mobile-filter-btn");
   if (btn) {
@@ -192,6 +207,11 @@ function place(shop: HTMLElement): void {
     phoneBox.remove();
   }
   toolbar?.querySelector(`:scope > .${SORT_LABEL}`)?.remove();
+  // …and the toolbar goes back to the top, where JSCart puts it.
+  if (toolbar?.hasAttribute(MOVED)) {
+    toolbar.removeAttribute(MOVED);
+    if (toolbar.parentElement?.firstElementChild !== toolbar) toolbar.parentElement?.prepend(toolbar);
+  }
 
   if (sideShown && sidebar) {
     // Fresh dropdowns sit loose in the toolbar after a rebuild.
