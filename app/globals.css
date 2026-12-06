@@ -1112,6 +1112,55 @@
     html:not(.proteus-kiosk-active) #proteus_shop .hl-pf-fields .proteus-filter-select{
       width:100%!important;max-width:none!important;min-width:0!important;height:48px;font-size:16px!important}
   }
+  /* Kiosk, at any width: the same "Sort by ▾ … Filters (n)" row and Filters panel
+     (its sidebar is always JSCart's drawer behind "More"), sized for a touchscreen
+     used standing up. Unlike the website it KEEPS the category and subcategory
+     chips: JSCart gives both rows order:-1, so they stay first, full width, above
+     the Sort by / Filters row. The whole toolbar sits above the products
+     (SidebarFilters.tsx moves it after Today's Deals / Recently Viewed). */
+  html.proteus-kiosk-active #proteus_shop .proteus-toolbar{
+    display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px 12px!important}
+  html.proteus-kiosk-active #proteus_shop .proteus-toolbar > .hl-sort-label{
+    order:1;flex:0 0 auto;font-size:17px;color:var(--hlc-ink);opacity:.8;white-space:nowrap}
+  /* Sized to its own text (on a wide screen a stretched dropdown would put its ▾
+     far from the words), capped so Filters always fits on the row. */
+  html.proteus-kiosk-active #proteus_shop .proteus-toolbar > #proteus-sort{
+    order:2;flex:0 1 auto!important;min-width:0!important;max-width:60%!important;width:auto!important;
+    -webkit-appearance:none;appearance:none;border:0!important;box-shadow:none!important;cursor:pointer;
+    background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f1f5ef' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 6px center / 14px 9px!important;
+    font-size:20px!important;font-weight:700!important;color:var(--hlc-ink)!important;
+    padding:10px 30px 10px 2px!important;text-overflow:ellipsis}
+  html.proteus-kiosk-active #proteus_shop .proteus-toolbar > .proteus-mobile-filter-btn{
+    order:3;flex:0 0 auto;margin-left:auto!important;border-radius:999px!important;padding:13px 24px!important;
+    font-size:17px!important;font-weight:700!important;gap:10px!important}
+  html.proteus-kiosk-active #proteus_shop .hl-filter-count{
+    display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;
+    border-radius:999px;background:var(--hlc-green);color:var(--hlc-onpill);font-size:14px;font-weight:800}
+  html.proteus-kiosk-active #proteus_shop .proteus-toolbar > .proteus-product-count{
+    order:4;flex:1 0 100%;margin:0!important;padding:0 2px!important;background:none!important;
+    border:0!important;font-size:14px!important;font-weight:600!important;color:var(--hlc-ink)!important;opacity:.75}
+  /* The drawer: title beside JSCart's ✕ (drawer padding-top 60px, ✕ at 15px),
+     a Show results / Clear all bar that stays put while the list scrolls, then Brand. */
+  html.proteus-kiosk-active #proteus_shop .hl-phone-filters{margin:-45px 0 20px}
+  html.proteus-kiosk-active #proteus_shop .hl-pf-title{
+    font-family:var(--groovy);font-weight:800;font-size:28px;line-height:44px;
+    text-transform:uppercase;color:var(--hlc-ink);padding-right:56px}
+  html.proteus-kiosk-active #proteus_shop .hl-pf-actions{
+    position:sticky;top:0;z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:8px;
+    margin:14px -20px 20px;padding:14px 20px;background:var(--hlc-bg);border-bottom:1px solid var(--hlc-line)}
+  html.proteus-kiosk-active #proteus_shop .hl-pf-apply{
+    height:58px;border:0;border-radius:999px;cursor:pointer;background:var(--hlc-green);color:var(--hlc-onpill);
+    font-family:var(--mono);font-size:17px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+  html.proteus-kiosk-active #proteus_shop .hl-pf-clear{
+    background:none;border:0;cursor:pointer;padding:12px;color:var(--hlc-green);font-size:17px;font-weight:700}
+  html.proteus-kiosk-active #proteus_shop .hl-pf-section{padding-bottom:20px;border-bottom:1px solid var(--hlc-line)}
+  html.proteus-kiosk-active #proteus_shop .hl-pf-heading{
+    margin:0 0 12px;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--hlc-ink)}
+  html.proteus-kiosk-active #proteus_shop .hl-pf-fields{display:flex;flex-direction:column;gap:12px}
+  html.proteus-kiosk-active #proteus_shop .hl-pf-fields .proteus-filters-label{display:none!important}
+  html.proteus-kiosk-active #proteus_shop .hl-pf-fields .proteus-filter-select{
+    width:100%!important;max-width:none!important;min-width:0!important;height:58px;font-size:18px!important}
   /* The Filters, moved into the sidebar under All Products (SidebarFilters.tsx):
      full-width dropdowns stacked under a small FILTERS label. */
   #proteus_shop .hl-side-filters{display:flex;flex-direction:column;gap:8px;margin:10px 0 2px;

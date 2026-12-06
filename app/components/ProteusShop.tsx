@@ -299,8 +299,9 @@ export default function ProteusShop({
           kiosk, where the shopper is already in the building. */}
       {!kiosk && <PickupTimeHint />}
       {/* Filters (brands, sort) live in the sidebar under All Products, not above
-          the products. Website only; the kiosk's sidebar is a drawer. */}
-      {!kiosk && <SidebarFilters />}
+          the products. On phones and the kiosk (sidebar is a drawer): the
+          "Sort by ▾ … Filters" row above the products, Brand in the Filters panel. */}
+      <SidebarFilters />
       <div id="proteus_shop" className="proteus-full-container" />
     </>
   );
