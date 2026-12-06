@@ -116,13 +116,14 @@
 
   /* ── Shop search in the header (components/NavSearch.tsx) ── */
   .navsearch{display:flex;align-items:center;gap:4px;padding:0 4px 0 12px;
-    background:rgba(243,247,241,.06);border:1px solid var(--line-2);border-radius:100px;
-    transition:border-color .2s,background .2s}
-  .navsearch:focus-within{border-color:var(--green);background:rgba(243,247,241,.09)}
+    background:rgba(243,247,241,.06);border:1px solid var(--green);border-radius:100px;
+    transition:border-color .2s,background .2s,box-shadow .2s}
+  /* Green outline always (store's call); focus adds a soft green glow. */
+  .navsearch:focus-within{background:rgba(243,247,241,.09);box-shadow:0 0 0 3px rgba(59,232,127,.22)}
   .navsearch-input{width:150px;background:transparent;border:0;outline:none;color:var(--white);
     font-family:var(--mono);font-size:12px;letter-spacing:.04em;padding:9px 0}
-  /* Dim on purpose: --muted is white now, and a white hint reads as typed text. */
-  .navsearch-input::placeholder{color:#7d8a80}
+  /* Solid white hint (store's call). opacity:1: Firefox fades placeholders by default. */
+  .navsearch-input::placeholder{color:#fff;opacity:1}
   /* Safari draws its own clear button on type=search; it fights the layout. */
   .navsearch-input::-webkit-search-decoration,
   .navsearch-input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
