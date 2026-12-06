@@ -36,6 +36,132 @@ let restoringUntil = 0;
 /** What the small heading over the dropdowns says (JSCart's says "Filters"). */
 const LABEL = "Filter By";
 
+// ── Phones (≤768px): the "Sort by ▾ … Filters" row and the Filters panel ───────
+// The layout other dispensary menus use on phones: category chips, subcategory
+// chips, then ONE row — "Sort by ▾" on the left, "Filters (n)" on the right — and
+// Filters opens a full-screen panel. JSCart already has the panel: its "More"
+// button opens the sidebar full-screen (#proteus-sidebar.mobile-open). So on
+// phones: the sort dropdown stays in the toolbar with a "Sort by" label, the brand
+// dropdown moves to the top of that panel under a title and a Show results /
+// Clear all bar, and "More" becomes "Filters" with a count of active filters.
+// Picking a brand applies at once — JSCart refetches and redraws, which closes
+// the panel on the results.
+const PHONE_BOX = "hl-phone-filters";
+const SORT_LABEL = "hl-sort-label";
+
+type FilterWidget = {
+  getFilters?: () => { brand?: string | number; websiteFilters?: unknown[] };
+  filterByBrand?: (id: string) => unknown;
+  toggleMobileFilters?: () => void;
+};
+const filterWidget = () => window.ProteusWidget as FilterWidget | undefined;
+
+function activeFilterCount(): number {
+  const f = filterWidget()?.getFilters?.();
+  if (!f) return 0;
+  return (f.brand ? 1 : 0) + (Array.isArray(f.websiteFilters) ? f.websiteFilters.length : 0);
+}
+
+function buildPhoneBox(): HTMLElement {
+  const box = document.createElement("div");
+  box.className = PHONE_BOX;
+
+  const title = document.createElement("div");
+  title.className = "hl-pf-title";
+  title.textContent = "Filters";
+
+  const actions = document.createElement("div");
+  actions.className = "hl-pf-actions";
+  const apply = document.createElement("button");
+  apply.type = "button";
+  apply.className = "hl-pf-apply";
+  apply.textContent = "Show results";
+  apply.addEventListener("click", () => filterWidget()?.toggleMobileFilters?.());
+  const clear = document.createElement("button");
+  clear.type = "button";
+  clear.className = "hl-pf-clear";
+  clear.textContent = "Clear all";
+  clear.addEventListener("click", () => {
+    const w = filterWidget();
+    if (w?.getFilters?.()?.brand) {
+      document.body.style.overflow = ""; // the redraw closes the panel; JSCart doesn't unlock the page
+      w.filterByBrand?.("");
+    } else {
+      w?.toggleMobileFilters?.();
+    }
+  });
+  actions.append(apply, clear);
+
+  const section = document.createElement("div");
+  section.className = "hl-pf-section";
+  const heading = document.createElement("div");
+  heading.className = "hl-pf-heading";
+  heading.textContent = "Brand";
+  const fields = document.createElement("div");
+  fields.className = "hl-pf-fields";
+  section.append(heading, fields);
+
+  box.append(title, actions, section);
+  return box;
+}
+
+function placePhone(sidebar: HTMLElement, toolbar: HTMLElement): void {
+  // Anything a desktop pass put in the sidebar comes back first.
+  const desktopBox = sidebar.querySelector<HTMLElement>(`.${BOX}`);
+  if (desktopBox) {
+    const count = toolbar.querySelector(":scope > .proteus-product-count");
+    for (const el of Array.from(desktopBox.children)) toolbar.insertBefore(el, count);
+    desktopBox.remove();
+  }
+
+  // Brand (and any admin filter groups) + the label → the panel. Sort stays.
+  const loose = Array.from(
+    toolbar.querySelectorAll(":scope > .proteus-filters-label, :scope > .proteus-filter-select:not(#proteus-sort)"),
+  );
+  let box = sidebar.querySelector<HTMLElement>(`.${PHONE_BOX}`);
+  if (loose.length) {
+    if (!box) {
+      box = buildPhoneBox();
+      const close = sidebar.querySelector(":scope > .proteus-mobile-filter-close");
+      if (close) close.after(box);
+      else sidebar.prepend(box);
+    }
+    box.querySelector(".hl-pf-fields")?.replaceChildren(...loose);
+  }
+
+  // "Sort by" label in front of the sort dropdown.
+  const sort = toolbar.querySelector<HTMLElement>(":scope > #proteus-sort");
+  if (sort && !(sort.previousElementSibling?.classList.contains(SORT_LABEL))) {
+    toolbar.querySelector(`:scope > .${SORT_LABEL}`)?.remove();
+    const label = document.createElement("label");
+    label.className = SORT_LABEL;
+    label.htmlFor = "proteus-sort";
+    label.textContent = "Sort by";
+    sort.before(label);
+  }
+
+  // "More" → "Filters", with a count badge. Writes only on a real change.
+  const btn = toolbar.querySelector<HTMLElement>(":scope > .proteus-mobile-filter-btn");
+  if (btn) {
+    const text = Array.from(btn.childNodes).find(
+      (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim() !== "",
+    );
+    if (text && text.textContent?.trim() !== "Filters") text.textContent = " Filters ";
+    const n = activeFilterCount();
+    let badge = btn.querySelector<HTMLElement>(".hl-filter-count");
+    if (n > 0) {
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "hl-filter-count";
+        btn.append(badge);
+      }
+      if (badge.textContent !== String(n)) badge.textContent = String(n);
+    } else if (badge) {
+      badge.remove();
+    }
+  }
+}
+
 function place(shop: HTMLElement): void {
   // Rename JSCart's "Filters" heading, wherever it is (sidebar, or the toolbar on
   // phones). Only on a real change, so the observer settles.
@@ -49,6 +175,23 @@ function place(shop: HTMLElement): void {
     !!sidebar &&
     window.matchMedia("(min-width: 769px)").matches &&
     getComputedStyle(sidebar).display !== "none";
+  const phoneBox = sidebar?.querySelector<HTMLElement>(`.${PHONE_BOX}`) ?? null;
+
+  // ── Phones: Sort by stays in the toolbar; Brand goes into the Filters panel ──
+  if (!sideShown && sidebar && toolbar && window.matchMedia("(max-width: 768px)").matches) {
+    placePhone(sidebar, toolbar);
+    return;
+  }
+  // Not on a phone any more (e.g. rotated / resized): take the Filters-panel
+  // pieces back out so the desktop or fallback branch below finds them.
+  if (phoneBox && toolbar) {
+    const count = toolbar.querySelector(":scope > .proteus-product-count");
+    for (const el of Array.from(phoneBox.querySelectorAll(".proteus-filters-label, .proteus-filter-select"))) {
+      toolbar.insertBefore(el, count);
+    }
+    phoneBox.remove();
+  }
+  toolbar?.querySelector(`:scope > .${SORT_LABEL}`)?.remove();
 
   if (sideShown && sidebar) {
     // Fresh dropdowns sit loose in the toolbar after a rebuild.
@@ -116,6 +259,15 @@ export default function SidebarFilters() {
     const onResize = () => place(shop);
     window.addEventListener("resize", onResize);
 
+    // Phones: choosing a brand in the Filters panel makes JSCart refetch and redraw,
+    // which drops the open panel — but JSCart only unlocks page scrolling when the
+    // panel is closed by its own button, so the page would stay frozen in place.
+    // Capture phase: runs before the dropdown's own onchange.
+    const onChange = (e: Event) => {
+      if ((e.target as HTMLElement | null)?.closest?.(`.${PHONE_BOX}`)) document.body.style.overflow = "";
+    };
+    document.addEventListener("change", onChange, true);
+
     // ── Phones: opening a category's list must not close the "More" panel ──
     // On phones the sidebar is JSCart's full-screen "More" panel (.mobile-open).
     // Its ▸ toggle calls ProteusWidget.toggleCategory, which redraws the WHOLE shop
@@ -165,6 +317,7 @@ export default function SidebarFilters() {
       observer.disconnect();
       document.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", onResize);
+      document.removeEventListener("change", onChange, true);
       clearInterval(timer);
       restoreToggle?.();
     };
