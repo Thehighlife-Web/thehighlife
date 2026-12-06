@@ -117,6 +117,22 @@ function buildPhoneBox(): HTMLElement {
   return box;
 }
 
+// A <select> is as wide as its LONGEST option ("Weight: High to Low"), so with
+// "Name A-Z" showing, its ▾ sat far off to the right. Size it to the option that
+// is showing instead, so the ▾ sits right after the words.
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+function fitSort(sort: HTMLSelectElement): void {
+  const text = sort.options[sort.selectedIndex]?.text ?? "";
+  if (measureCtx === undefined) measureCtx = document.createElement("canvas").getContext("2d");
+  if (!measureCtx || !text) return;
+  const cs = getComputedStyle(sort);
+  measureCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+  const width = `${Math.ceil(measureCtx.measureText(text).width + pad + 4)}px`;
+  // !important: the toolbar CSS sets width:auto!important. Write only on a change.
+  if (sort.style.getPropertyValue("width") !== width) sort.style.setProperty("width", width, "important");
+}
+
 function placePhone(sidebar: HTMLElement, toolbar: HTMLElement): void {
   // Anything a desktop pass put in the sidebar comes back first.
   const desktopBox = sidebar.querySelector<HTMLElement>(`.${BOX}`);
@@ -142,7 +158,7 @@ function placePhone(sidebar: HTMLElement, toolbar: HTMLElement): void {
   }
 
   // "Sort by" label in front of the sort dropdown.
-  const sort = toolbar.querySelector<HTMLElement>(":scope > #proteus-sort");
+  const sort = toolbar.querySelector<HTMLSelectElement>(":scope > #proteus-sort");
   if (sort && !(sort.previousElementSibling?.classList.contains(SORT_LABEL))) {
     toolbar.querySelector(`:scope > .${SORT_LABEL}`)?.remove();
     const label = document.createElement("label");
@@ -151,6 +167,7 @@ function placePhone(sidebar: HTMLElement, toolbar: HTMLElement): void {
     label.textContent = "Sort by";
     sort.before(label);
   }
+  if (sort) fitSort(sort);
 
   // The whole toolbar (category chips, Sort by / Filters, product count) sits
   // right above the products: after Today's Deals and Recently Viewed, before the
@@ -279,6 +296,9 @@ function place(shop: HTMLElement): void {
     phoneBox.remove();
   }
   toolbar?.querySelector(`:scope > .${SORT_LABEL}`)?.remove();
+  // The phone width (fitSort) would squeeze the full-width sidebar dropdown.
+  const sortSel = shop.querySelector<HTMLElement>("#proteus-sort");
+  if (sortSel?.style.getPropertyValue("width")) sortSel.style.removeProperty("width");
   // …and the toolbar goes back to the top, where JSCart puts it.
   if (toolbar?.hasAttribute(MOVED)) {
     toolbar.removeAttribute(MOVED);
@@ -355,8 +375,11 @@ export default function SidebarFilters() {
     // which drops the open panel — but JSCart only unlocks page scrolling when the
     // panel is closed by its own button, so the page would stay frozen in place.
     // Capture phase: runs before the dropdown's own onchange.
+    // Also: a new sort choice re-fits the dropdown at once, before JSCart redraws.
     const onChange = (e: Event) => {
-      if ((e.target as HTMLElement | null)?.closest?.(`.${PHONE_BOX}`)) document.body.style.overflow = "";
+      const target = e.target as HTMLElement | null;
+      if (target?.closest?.(`.${PHONE_BOX}`)) document.body.style.overflow = "";
+      if (target?.id === "proteus-sort" && drawerMode()) fitSort(target as HTMLSelectElement);
     };
     document.addEventListener("change", onChange, true);
 

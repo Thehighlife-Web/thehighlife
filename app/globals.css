@@ -1059,23 +1059,26 @@
       padding:64px 20px calc(28px + env(safe-area-inset-bottom))!important}
   }
   /* Phones: the "Sort by ▾ … Filters (n)" row and the Filters panel
-     (SidebarFilters.tsx, placePhone). Toolbar rows by `order`: Sort by + sort
-     dropdown on the left and the Filters button pushed right, then the product
-     count. JSCart's category chips and subcategory chips are hidden: redundant
-     with the green category bar and the category list in the Filters panel
-     (store's call). The kiosk keeps its chips. */
+     (SidebarFilters.tsx, placePhone). One row: Sort by + sort dropdown on the
+     left, the Filters button pushed right. Hidden (store's call): JSCart's
+     category and subcategory chips (redundant with the green category bar and
+     the category list in the Filters panel) and the "Flower > … - 18 products"
+     count line. The kiosk keeps its chips. A green line sets the row off from
+     Recently Viewed / Today's Deals above it (only when it was moved below them). */
   @media(max-width:768px){
     html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar{
-      display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px 8px!important}
+      display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px 8px!important}
+    html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar[data-hl-moved]{
+      border-top:2px solid var(--hlc-green)!important;padding-top:16px!important;margin-top:18px!important}
     html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar > .proteus-mobile-categories{display:none!important}
     html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar > .hl-sort-label{
       order:1;font-size:14px;color:var(--hlc-ink);opacity:.8;white-space:nowrap}
-    /* The dropdown takes only the room left beside the label and the Filters button
-       (a <select> otherwise sizes itself to its LONGEST option and pushes Filters
-       onto the next line), with its own ▾. */
+    /* The dropdown is as wide as the option showing (fitSort in SidebarFilters
+       sets the width), so its own ▾ sits right after the words. If the row is
+       short of room it shrinks with "…" rather than pushing Filters off. */
     html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar > .hl-sort-label{flex:0 0 auto}
     html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar > #proteus-sort{
-      order:2;flex:1 1 0!important;min-width:0!important;max-width:none!important;width:auto!important;
+      order:2;flex:0 1 auto!important;min-width:0!important;max-width:none!important;width:auto!important;
       -webkit-appearance:none;appearance:none;border:0!important;box-shadow:none!important;
       background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f1f5ef' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 4px center / 12px 8px!important;
       font-size:16px!important;font-weight:700!important;color:var(--hlc-ink)!important;
@@ -1086,9 +1089,7 @@
     html:not(.proteus-kiosk-active) #proteus_shop .hl-filter-count{
       display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;
       border-radius:999px;background:var(--hlc-green);color:var(--hlc-onpill);font-size:12px;font-weight:800}
-    html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar > .proteus-product-count{
-      order:4;flex:1 0 100%;margin:0!important;padding:0 2px!important;background:none!important;
-      border:0!important;font-size:12.5px!important;font-weight:600!important;color:var(--hlc-ink)!important;opacity:.75}
+    html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar > .proteus-product-count{display:none!important}
     /* The panel: title beside JSCart's ✕, a Show results / Clear all bar that stays
        at the top while the category list scrolls, then Brand. */
     html:not(.proteus-kiosk-active) #proteus_shop .hl-phone-filters{margin:-48px 0 18px}
@@ -1122,8 +1123,8 @@
     display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px 12px!important}
   html.proteus-kiosk-active #proteus_shop .proteus-toolbar > .hl-sort-label{
     order:1;flex:0 0 auto;font-size:17px;color:var(--hlc-ink);opacity:.8;white-space:nowrap}
-  /* Sized to its own text (on a wide screen a stretched dropdown would put its ▾
-     far from the words), capped so Filters always fits on the row. */
+  /* Sized to the option showing (fitSort, as on phones), so the ▾ sits right
+     after the words; capped so Filters always fits on the row. */
   html.proteus-kiosk-active #proteus_shop .proteus-toolbar > #proteus-sort{
     order:2;flex:0 1 auto!important;min-width:0!important;max-width:60%!important;width:auto!important;
     -webkit-appearance:none;appearance:none;border:0!important;box-shadow:none!important;cursor:pointer;
@@ -1136,9 +1137,10 @@
   html.proteus-kiosk-active #proteus_shop .hl-filter-count{
     display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;
     border-radius:999px;background:var(--hlc-green);color:var(--hlc-onpill);font-size:14px;font-weight:800}
-  html.proteus-kiosk-active #proteus_shop .proteus-toolbar > .proteus-product-count{
-    order:4;flex:1 0 100%;margin:0!important;padding:0 2px!important;background:none!important;
-    border:0!important;font-size:14px!important;font-weight:600!important;color:var(--hlc-ink)!important;opacity:.75}
+  /* Same as phones: no count line; a green line under Recently Viewed / Today's Deals. */
+  html.proteus-kiosk-active #proteus_shop .proteus-toolbar > .proteus-product-count{display:none!important}
+  html.proteus-kiosk-active #proteus_shop .proteus-toolbar[data-hl-moved]{
+    border-top:2px solid var(--hlc-green)!important;padding-top:18px!important;margin-top:20px!important}
   /* The drawer: title beside JSCart's ✕ (drawer padding-top 60px, ✕ at 15px),
      a Show results / Clear all bar that stays put while the list scrolls, then Brand. */
   html.proteus-kiosk-active #proteus_shop .hl-phone-filters{margin:-45px 0 20px}
