@@ -27,7 +27,7 @@ export default function MenuPage() {
         <div className="wrap order-wrap">
           {/* Our "View All Deals" button — off while running stock Proteus. */}
           {!PROTEUS_STOCK_WEBSITE && <MenuDealsMore />}
-          <ProteusShop />
+          <ProteusShop viewToggle />
         </div>
       </section>
 

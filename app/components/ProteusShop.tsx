@@ -11,6 +11,7 @@ import ProteusSortFix from "./ProteusSortFix";
 import ProteusConfigFix from "./ProteusConfigFix";
 import PickupTimeHint from "./PickupTimeHint";
 import SidebarFilters from "./SidebarFilters";
+import ProductViewToggle from "./ProductViewToggle";
 import ProteusStockLimit from "./ProteusStockLimit";
 import KioskQuickAuth from "./KioskQuickAuth";
 import KioskAuthTrace from "./KioskAuthTrace";
@@ -48,13 +49,18 @@ declare global {
  * staff exit, bigger touch targets, and orders flagged `kiosk` in Proteus.
  * Used by /kiosk for the in-store tablets. Requires mode "full", which we
  * already pass. `kioskTimeout` is in MINUTES.
+ *
+ * `viewToggle` adds the Cards / List switch above the product grid (/menu and
+ * /kiosk; not the homepage shelf or /deals).
  */
 export default function ProteusShop({
   kiosk = false,
   kioskTimeout = 3,
+  viewToggle = false,
 }: {
   kiosk?: boolean;
   kioskTimeout?: number;
+  viewToggle?: boolean;
 } = {}) {
   const started = useRef(false);
   // The kiosk and the website have separate switches (data/proteus-stock.ts).
@@ -302,6 +308,8 @@ export default function ProteusShop({
           the products. On phones and the kiosk (sidebar is a drawer): the
           "Sort by ▾ … Filters" row above the products, Brand in the Filters panel. */}
       <SidebarFilters />
+      {/* Cards / List switch at the right of the heading above the products. */}
+      {viewToggle && <ProductViewToggle kiosk={kiosk} />}
       <div id="proteus_shop" className="proteus-full-container" />
     </>
   );

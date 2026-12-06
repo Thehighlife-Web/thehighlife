@@ -1322,6 +1322,119 @@
   #proteus_shop .proteus-product-card > .proteus-view-options-btn:active{transform:scale(.98)}
   #proteus_shop .proteus-wishlist-btn{color:var(--hlc-muted)!important}
 
+  /* ══ Cards / List view (components/ProductViewToggle.tsx) ══════════════════════
+     The switch: "Cards ⊞ ▾" at the right end of the heading above the products;
+     it opens a small menu (List ☰ / Cards ⊞). */
+  #proteus_shop .proteus-featured-header:has(> .hl-view){
+    display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:nowrap!important}
+  #proteus_shop .proteus-featured-header > :first-child:not(.hl-view){min-width:0}
+  #proteus_shop .hl-view{position:relative;flex:0 0 auto;margin-left:auto;
+    font-family:var(--body);text-transform:none;letter-spacing:normal;line-height:1}
+  #proteus_shop .hl-view + .proteus-clear-filters{margin-left:0!important}
+  #proteus_shop .hl-view-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 6px;
+    background:none;border:0;border-radius:10px;cursor:pointer;color:var(--hlc-ink);font:700 15px/1 var(--body)}
+  #proteus_shop .hl-view-btn:hover{background:var(--hlc-surf)}
+  #proteus_shop .hl-view-icon{display:inline-flex}
+  #proteus_shop .hl-view-chev{display:inline-flex;opacity:.75;transition:transform .15s}
+  #proteus_shop .hl-view-btn[aria-expanded="true"] .hl-view-chev{transform:rotate(180deg)}
+  #proteus_shop .hl-view-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:180px;padding:6px;
+    display:flex;flex-direction:column;gap:2px;background:var(--hlc-surf);border:1px solid var(--hlc-line);
+    border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+  #proteus_shop .hl-view-menu[hidden]{display:none!important}
+  #proteus_shop .hl-view-opt{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;
+    min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;cursor:pointer;
+    color:var(--hlc-ink);font:600 15px/1 var(--body);text-align:left}
+  #proteus_shop .hl-view-opt:hover,#proteus_shop .hl-view-opt:focus-visible{background:var(--hlc-surf-hi);outline:none}
+  #proteus_shop .hl-view-opt[aria-checked="true"]{color:var(--hlc-green)}
+  html.proteus-kiosk-active #proteus_shop .hl-view-btn{min-height:52px;padding:8px 10px;font-size:18px;gap:10px}
+  html.proteus-kiosk-active #proteus_shop .hl-view-icon svg{width:22px;height:22px}
+  html.proteus-kiosk-active #proteus_shop .hl-view-menu{min-width:220px}
+  html.proteus-kiosk-active #proteus_shop .hl-view-opt{min-height:56px;font-size:18px}
+
+  /* List view: one product per row — photo | name, brand, tags | price, then Add.
+     Pure CSS on JSCart's own card markup, so everything on a card (our coupon
+     prices, "N in stock", the ♥, quick-add) works the same. The link's price box
+     becomes display:contents (a plain div) so the price and the brand can go to
+     different columns; the link itself stays a real box. Only the main grid:
+     Today's Deals, Recently Viewed and the sideways category rows stay cards.
+     After the grid/card rules above on purpose (same specificity, later wins). */
+  html.hl-view-list #proteus_shop .proteus-products-grid{
+    grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-product-card:not(.proteus-skeleton-card){
+    display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:20px;row-gap:10px;
+    padding:12px 16px!important;min-width:0}
+  html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-product-card:hover{transform:none!important}
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-clickable{
+    display:grid!important;flex:none!important;min-width:0;column-gap:16px;
+    grid-template-columns:96px minmax(0,1fr) auto;
+    grid-template-rows:1fr repeat(6,auto) 1fr;
+    grid-template-areas:"img . price" "img cat price" "img name price" "img brand price" "img meta price" "img stock price" "img xref price" "img . price"}
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-image-wrapper{
+    grid-area:img;align-self:center;width:96px!important;margin:0!important;border-radius:10px!important}
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-category{grid-area:cat;margin:0 0 3px!important}
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-name{
+    grid-area:name;margin:0!important;font-size:16px!important;line-height:1.3!important;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-price{display:contents!important}
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-brand{
+    grid-area:brand;max-width:none!important;margin-top:4px;font-size:11.5px}
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-meta{grid-area:meta;margin:8px 0 0!important}
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-card .hl-lowstock{grid-area:stock;margin:8px 0 0}
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-xref-match{grid-area:xref;margin-top:6px}
+  /* Price: right-aligned, the struck-through original above the deal/sale price. */
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-price-value{
+    grid-area:price;align-self:center;display:flex!important;flex-direction:column;align-items:flex-end;gap:2px;
+    text-align:right;white-space:nowrap;font-size:19px;font-weight:800}
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-price-value .proteus-price-original{margin:0!important;font-size:13px}
+  /* Photo overlays, shrunk for a 96px photo: the deal banner becomes a one-line
+     strip along the top, the ♥ moves to the bottom corner, the sale ribbon shrinks. */
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-coupon-banner{
+    padding:3px 4px!important;font-size:9px!important;letter-spacing:.2px;border-radius:10px 10px 0 0!important}
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-coupon-banner-text{
+    font-size:9px!important;line-height:1.25;letter-spacing:.2px;-webkit-line-clamp:1!important}
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-coupon-banner-img{max-height:14px!important}
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-wishlist-btn{
+    top:auto!important;bottom:4px!important;right:4px!important;width:26px!important;height:26px!important;font-size:11px!important}
+  html.hl-view-list #proteus_shop .proteus-products-grid .proteus-sale-ribbon{transform:scale(.6);transform-origin:top left}
+  /* Add controls on the right (quick-add − 1 + Add, Add to Cart, View Options,
+     Out of Stock). "Added!" takes the same spot while quick-add is hidden. */
+  html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-product-card > :is(.proteus-card-quickadd,.proteus-add-btn,.proteus-card-quickadd-success){
+    grid-column:2;grid-row:1;width:236px;margin:0!important;align-self:center}
+  /* Loading placeholders as rows too (photo on the left, bars beside it). */
+  html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-skeleton-card{
+    display:grid!important;grid-template-columns:96px minmax(0,1fr) 236px;grid-template-rows:auto auto;
+    column-gap:16px;row-gap:10px;align-items:center;padding:12px 16px!important}
+  html.hl-view-list #proteus_shop .proteus-skeleton-card > .proteus-skeleton-image{
+    grid-row:1 / span 2;width:96px!important;height:96px!important;min-height:0!important;margin:0!important}
+  html.hl-view-list #proteus_shop .proteus-skeleton-card > .proteus-skeleton-title,
+  html.hl-view-list #proteus_shop .proteus-skeleton-card > .proteus-skeleton-price{grid-column:2;margin:0!important}
+  html.hl-view-list #proteus_shop .proteus-skeleton-card > .proteus-skeleton-button{grid-column:3;grid-row:1 / span 2;margin:0!important}
+  /* Phones: smaller photo; the Add row drops under the text, lined up with it. */
+  @media(max-width:640px){
+    html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-product-card:not(.proteus-skeleton-card){
+      grid-template-columns:minmax(0,1fr);padding:12px!important}
+    html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-clickable{
+      grid-template-columns:72px minmax(0,1fr) auto;column-gap:12px}
+    html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-image-wrapper{width:72px!important}
+    html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-name{font-size:15px!important}
+    html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-price-value{font-size:16px}
+    html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-price-value .proteus-price-original{font-size:12px}
+    html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-product-card > :is(.proteus-card-quickadd,.proteus-add-btn,.proteus-card-quickadd-success){
+      grid-column:1;grid-row:2;width:auto;margin:0 0 0 84px!important}
+    html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-skeleton-card{grid-template-columns:72px minmax(0,1fr);padding:12px!important}
+    html.hl-view-list #proteus_shop .proteus-skeleton-card > .proteus-skeleton-image{width:72px!important;height:72px!important}
+    html.hl-view-list #proteus_shop .proteus-skeleton-card > .proteus-skeleton-button{display:none}
+  }
+  /* Kiosk: bigger photo, text and Add for the touchscreen. */
+  html.hl-view-list.proteus-kiosk-active #proteus_shop .proteus-products-grid .proteus-product-clickable{
+    grid-template-columns:120px minmax(0,1fr) auto;column-gap:20px}
+  html.hl-view-list.proteus-kiosk-active #proteus_shop .proteus-products-grid .proteus-product-image-wrapper{width:120px!important}
+  html.hl-view-list.proteus-kiosk-active #proteus_shop .proteus-products-grid .proteus-product-name{font-size:19px!important}
+  html.hl-view-list.proteus-kiosk-active #proteus_shop .proteus-products-grid .proteus-product-brand{font-size:13px}
+  html.hl-view-list.proteus-kiosk-active #proteus_shop .proteus-products-grid .proteus-product-price-value{font-size:23px}
+  html.hl-view-list.proteus-kiosk-active #proteus_shop .proteus-products-grid > .proteus-product-card > :is(.proteus-card-quickadd,.proteus-add-btn,.proteus-card-quickadd-success){width:280px}
+  html.hl-view-list.proteus-kiosk-active #proteus_shop .proteus-products-grid > .proteus-product-card:not(.proteus-skeleton-card){padding:14px 18px!important}
+
   /* JSCart auth/login modal — renders on <body>, so skinned outside #proteus_shop */
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-modal,
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-auth-panel,

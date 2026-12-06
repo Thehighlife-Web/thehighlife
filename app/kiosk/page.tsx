@@ -46,7 +46,7 @@ export default function KioskPage() {
       <KioskPreload />
       <KioskInputHints />
       <MenuDealsMore kiosk />
-      <ProteusShop kiosk kioskTimeout={3} />
+      <ProteusShop kiosk kioskTimeout={3} viewToggle />
       <KioskCartBar />
       <KioskDealsPanel />
       <KioskAttract />
