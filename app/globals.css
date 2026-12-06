@@ -906,9 +906,10 @@
   #proteus_shop h2,#proteus_shop h3,#proteus_shop .proteus-nav-browsetitle,
   #proteus_shop .proteus-deals-title,#proteus_shop .proteus-featured-header{color:var(--hlc-ink)!important}
   /* No "Clear" button beside a category's heading (e.g. "ALL PREROLLS  × Clear"):
-     unneeded — the "All" chip and the category list already go back. Only the
-     category heading; search results keep theirs (it clears the search). */
-  html:not(.proteus-kiosk-active) #proteus_shop .proteus-featured-header:has(> .proteus-category-heading) > .proteus-clear-filters{display:none!important}
+     unneeded — the category list (Filters / sidebar) already goes back. Website
+     and kiosk. Only the category heading; search results keep theirs (it clears
+     the search). */
+  html #proteus_shop .proteus-featured-header:has(> .proteus-category-heading) > .proteus-clear-filters{display:none!important}
   /* No search box inside the shop on the website: the one in the site header
      (NavSearch) is the search. Hidden, not removed — NavSearch types into this
      box's #proteus-search and submits it, so it must stay in the page. The kiosk
