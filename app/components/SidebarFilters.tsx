@@ -60,8 +60,6 @@ type FilterWidget = {
 };
 const filterWidget = () => window.ProteusWidget as FilterWidget | undefined;
 
-/** The kiosk (JSCart sets this class itself). */
-const isKiosk = () => document.documentElement.classList.contains("proteus-kiosk-active");
 /** The sidebar is a pop-up drawer behind "More": phones, and the kiosk at any
  *  width (JSCart's collapseCategories). */
 const drawerMode = () =>
@@ -207,8 +205,8 @@ function placePhone(sidebar: HTMLElement, toolbar: HTMLElement): void {
 // ── Category list: the name opens the dropdown; "View all …" is inside it ──────
 // JSCart's list does two things depending on where you tap a row: the NAME jumps
 // to that category's products, only the small chevron opens its subcategories.
-// Customers tap the name expecting the dropdown. So (website, every screen size;
-// not the kiosk, which keeps JSCart's own behaviour):
+// Customers tap the name expecting the dropdown. So (website at every screen
+// size, and the kiosk's Filters drawer):
 // tapping a category that HAS subcategories opens/closes it (onTreeClick in the
 // component below), and every open dropdown starts with a "View all …" row that
 // shows the whole category. Categories without subcategories still open on tap.
@@ -269,7 +267,7 @@ function place(shop: HTMLElement): void {
     if (label.textContent !== LABEL) label.textContent = LABEL;
   }
 
-  if (!isKiosk()) viewAllRows(shop);
+  viewAllRows(shop);
 
   const sidebar = shop.querySelector<HTMLElement>("#proteus-sidebar");
   const toolbar = shop.querySelector<HTMLElement>(".proteus-toolbar");
@@ -390,7 +388,7 @@ export default function SidebarFilters() {
     const onTreeClick = (e: MouseEvent) => {
       const target = e.target as Element | null;
       const row = target?.closest?.<HTMLElement>("#proteus_shop .proteus-tree-item.has-children");
-      if (!row || target?.closest(".proteus-tree-toggle") || isKiosk()) return;
+      if (!row || target?.closest(".proteus-tree-toggle")) return;
       const id = row.dataset.id;
       const widget = window.ProteusWidget as { toggleCategory?: (id: number | string) => unknown } | undefined;
       if (!id || !widget?.toggleCategory) return;
