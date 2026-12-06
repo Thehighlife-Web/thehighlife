@@ -44,8 +44,7 @@ export default function DealsPage() {
               almost nobody reads it before they've picked something. */}
           <p className="deals-note">Deals are subject to change</p>
           <p className="page-lead">
-            Our current deals, straight from the shop — always up to date. Tap <b>Shop Now</b> on any
-            deal to see what qualifies. Prices exclude tax, while supplies last.
+            Our current deals. <b>Click the tiles</b> to view the items on each deal.
           </p>
 
           <div className="deals-only">
