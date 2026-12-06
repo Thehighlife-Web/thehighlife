@@ -177,12 +177,71 @@ function placePhone(sidebar: HTMLElement, toolbar: HTMLElement): void {
   }
 }
 
+// ── Category list: the name opens the dropdown; "View all …" is inside it ──────
+// JSCart's list does two things depending on where you tap a row: the NAME jumps
+// to that category's products, only the small chevron opens its subcategories.
+// Customers tap the name expecting the dropdown. So (website, every screen size):
+// tapping a category that HAS subcategories opens/closes it (onTreeClick in the
+// component below), and every open dropdown starts with a "View all …" row that
+// shows the whole category. Categories without subcategories still open on tap.
+const VIEW_ALL = "hl-tree-viewall";
+
+function viewAllRows(shop: HTMLElement): void {
+  for (const row of Array.from(shop.querySelectorAll<HTMLElement>(".proteus-tree-item.has-children"))) {
+    const id = row.dataset.id ?? "";
+    const next = row.nextElementSibling as HTMLElement | null;
+    const ours = next?.classList.contains(VIEW_ALL) ? next : null;
+    const open = !!row.querySelector(":scope > .proteus-tree-toggle.expanded");
+    if (!open || !id) {
+      ours?.remove();
+      continue;
+    }
+
+    // The selected category shows as selected on its View-all row, not on the
+    // open parent (whose own tint already marks the open group).
+    const selected = row.classList.contains("active") || ours?.classList.contains("active") === true;
+    if (row.classList.contains("active")) row.classList.remove("active");
+
+    if (ours && ours.dataset.for === id) {
+      if (ours.classList.contains("active") !== selected) ours.classList.toggle("active", selected);
+      continue;
+    }
+    ours?.remove();
+
+    const level = Number(row.className.match(/\blevel-(\d+)\b/)?.[1] ?? 0);
+    const name = (row.querySelector(".proteus-tree-label")?.textContent ?? "").trim().replace(/^all\s+/i, "");
+    const count = row.querySelector(".proteus-tree-count")?.textContent ?? "";
+
+    const item = document.createElement("div");
+    item.className = `proteus-tree-item level-${level + 1} ${VIEW_ALL}${selected ? " active" : ""}`;
+    item.dataset.for = id;
+    item.setAttribute("role", "button");
+    const label = document.createElement("span");
+    label.className = "proteus-tree-label";
+    label.textContent = `View all ${name}`;
+    item.append(label);
+    if (count) {
+      const pill = document.createElement("span");
+      pill.className = "proteus-tree-count";
+      pill.textContent = count;
+      item.append(pill);
+    }
+    item.addEventListener("click", (e) => {
+      e.stopPropagation();
+      (window.ProteusWidget as { filterByCategory?: (id: string) => unknown } | undefined)?.filterByCategory?.(id);
+    });
+    row.after(item);
+  }
+}
+
 function place(shop: HTMLElement): void {
   // Rename JSCart's "Filters" heading, wherever it is (sidebar, or the toolbar on
   // phones). Only on a real change, so the observer settles.
   for (const label of Array.from(shop.querySelectorAll(".proteus-filters-label"))) {
     if (label.textContent !== LABEL) label.textContent = LABEL;
   }
+
+  viewAllRows(shop);
 
   const sidebar = shop.querySelector<HTMLElement>("#proteus-sidebar");
   const toolbar = shop.querySelector<HTMLElement>(".proteus-toolbar");
@@ -288,6 +347,23 @@ export default function SidebarFilters() {
     };
     document.addEventListener("change", onChange, true);
 
+    // Category list: tapping the NAME of a category that has subcategories opens
+    // or closes it instead of jumping to its products (see viewAllRows). Capture
+    // phase, so it runs before the row's own inline onclick and can stop it. The
+    // chevron keeps its own handler; our View-all rows aren't .has-children.
+    const onTreeClick = (e: MouseEvent) => {
+      const target = e.target as Element | null;
+      const row = target?.closest?.<HTMLElement>("#proteus_shop .proteus-tree-item.has-children");
+      if (!row || target?.closest(".proteus-tree-toggle")) return;
+      const id = row.dataset.id;
+      const widget = window.ProteusWidget as { toggleCategory?: (id: number | string) => unknown } | undefined;
+      if (!id || !widget?.toggleCategory) return;
+      e.stopPropagation();
+      e.preventDefault();
+      widget.toggleCategory(id);
+    };
+    document.addEventListener("click", onTreeClick, true);
+
     // ── Phones: opening a category's list must not close the "More" panel ──
     // On phones the sidebar is JSCart's full-screen "More" panel (.mobile-open).
     // Its ▸ toggle calls ProteusWidget.toggleCategory, which redraws the WHOLE shop
@@ -338,6 +414,7 @@ export default function SidebarFilters() {
       document.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("change", onChange, true);
+      document.removeEventListener("click", onTreeClick, true);
       clearInterval(timer);
       restoreToggle?.();
     };

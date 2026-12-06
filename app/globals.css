@@ -1007,6 +1007,11 @@
   #proteus_shop .proteus-tree-item.level-3.active{border-left-color:var(--hlc-green);box-shadow:none!important}
   #proteus_shop .proteus-tree-item.active .proteus-tree-label{color:var(--hlc-green)!important}
   #proteus_shop .proteus-tree-item.active .proteus-tree-count{color:var(--hlc-green)!important;background:rgba(62,207,122,.16)}
+  /* "View all …": the first row of an open dropdown (SidebarFilters.tsx,
+     viewAllRows). A subcategory-style row whose label reads as an action. */
+  #proteus_shop .hl-tree-viewall{cursor:pointer}
+  #proteus_shop .hl-tree-viewall .proteus-tree-label{color:var(--hlc-green)!important;font-weight:600!important}
+  #proteus_shop .hl-tree-viewall .proteus-tree-label::after{content:" \2192"}
   /* The shortcuts above the list: On Sale and What's New stand out. */
   #proteus_shop .proteus-tree-all{
     min-height:42px;gap:10px;padding:9px 14px!important;margin:0 0 4px!important;border-radius:10px!important;
