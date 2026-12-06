@@ -908,6 +908,11 @@
      unneeded — the "All" chip and the category list already go back. Only the
      category heading; search results keep theirs (it clears the search). */
   html:not(.proteus-kiosk-active) #proteus_shop .proteus-featured-header:has(> .proteus-category-heading) > .proteus-clear-filters{display:none!important}
+  /* No search box inside the shop on the website: the one in the site header
+     (NavSearch) is the search. Hidden, not removed — NavSearch types into this
+     box's #proteus-search and submits it, so it must stay in the page. The kiosk
+     has no site header, so it keeps its own. */
+  html:not(.proteus-kiosk-active) #proteus_shop .proteus-search-panel{display:none!important}
   #proteus_shop .proteus-sidebar-title,#proteus_shop .proteus-filters-label,
   #proteus_shop .proteus-product-count,#proteus_shop .proteus-powered-by{color:var(--hlc-muted)!important}
 
