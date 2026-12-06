@@ -389,9 +389,19 @@ export default function SidebarFilters() {
           if (wasOpen) {
             const after = document.getElementById("proteus-sidebar");
             if (after && !after.classList.contains("mobile-open")) {
-              after.classList.add("mobile-open");
+              // Put our Filters box and the View-all rows back BEFORE restoring
+              // the scroll. Left to the observer (which runs after this), they'd
+              // go in above the list after the scroll was set and shove it down
+              // by the box's height — the panel visibly jumped on every tap.
+              place(shop);
+              // hl-reopened: no slide-up animation replay (globals.css) — this is
+              // the same panel staying open, not the panel opening.
+              after.classList.add("hl-reopened", "mobile-open");
               document.body.style.overflow = "hidden"; // what JSCart sets while it's open
               after.scrollTop = scroll;
+              requestAnimationFrame(() => {
+                if (after.isConnected && Math.abs(after.scrollTop - scroll) > 1) after.scrollTop = scroll;
+              });
             }
           }
           return result;

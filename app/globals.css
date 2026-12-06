@@ -1010,6 +1010,9 @@
   /* "View all …": the first row of an open dropdown (SidebarFilters.tsx,
      viewAllRows). A subcategory-style row whose label reads as an action. */
   #proteus_shop .hl-tree-viewall{cursor:pointer}
+  /* Phone Filters panel redrawn while open (a category opened/closed): it's the
+     same panel staying put, so don't replay JSCart's slide-up open animation. */
+  #proteus_shop .proteus-sidebar.hl-reopened{animation:none!important}
   #proteus_shop .hl-tree-viewall .proteus-tree-label{color:var(--hlc-green)!important;font-weight:600!important}
   #proteus_shop .hl-tree-viewall .proteus-tree-label::after{content:" \2192"}
   /* The shortcuts above the list: On Sale and What's New stand out. */
