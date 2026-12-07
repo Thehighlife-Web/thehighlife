@@ -15,6 +15,7 @@ import ProductViewToggle from "./ProductViewToggle";
 import ProteusStockLimit from "./ProteusStockLimit";
 import KioskQuickAuth from "./KioskQuickAuth";
 import KioskAuthTrace from "./KioskAuthTrace";
+import LicenseExpiryGuard from "./LicenseExpiryGuard";
 import { PROTEUS_STOCK_KIOSK, PROTEUS_STOCK_WEBSITE } from "@/data/proteus-stock";
 import { installCheckoutTracking, onCartUpdate, primeCartTracking } from "@/lib/analytics";
 
@@ -300,6 +301,9 @@ export default function ProteusShop({
       {/* Offers a way forward when someone registers an email that already exists in
           Proteus from an in-store visit. */}
       <AccountLinkPrompt />
+      {/* Sign-up (and profile edit) with an expired driver's license is stopped
+          before JSCart sends anything to Proteus. Website and kiosk. */}
+      <LicenseExpiryGuard />
       {/* Asks online shoppers to put their pickup time in Proteus's checkout Notes
           field — the only channel that carries one onto the real order. Off on the
           kiosk, where the shopper is already in the building. */}
