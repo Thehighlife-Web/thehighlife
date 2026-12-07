@@ -577,19 +577,24 @@
      starting just below it instead of at the very top. Above the shop
      (z 2147483000); below the Filters drawer and pop-ups (…3200), the cart bar
      (…3300), the deals panel (…3400) and the idle screen (…3500), which cover it.
-     Buttons, not links: the kiosk can't navigate. Bigger touch targets than the
-     website's bar. */
-  .kiosk-catbar{position:fixed;top:0;left:0;right:0;z-index:2147483100;height:58px;
-    align-items:stretch;border-top:0;box-shadow:0 6px 18px rgba(0,0,0,.35);
-    /* Centered when it fits; when it's wider than the screen it starts at the left
-       and scrolls sideways (plain centering would cut off both ends for good). */
+     Buttons, not links: the kiosk can't navigate. */
+  /* Sized from the screen, so it fits whatever display the kiosk runs on (the
+     store's is 1229×786): height from the screen height (≈42px there), text from
+     the width (≈13px there), and the buttons share the full width, so all eleven
+     sit edge to edge with no swiping. On a screen too narrow even at the smallest
+     size, it starts at the left and scrolls sideways. --kiosk-catbar-h also moves
+     the shop down by exactly the bar's height. */
+  :root{--kiosk-catbar-h:clamp(36px,5.4vh,56px)}
+  .kiosk-catbar{position:fixed;top:0;left:0;right:0;z-index:2147483100;height:var(--kiosk-catbar-h);
+    align-items:stretch;border-top:0;box-shadow:0 4px 14px rgba(0,0,0,.35);
     justify-content:flex-start;justify-content:safe center}
-  .kiosk-catbar button{flex:0 0 auto;display:flex;align-items:center;padding:0 18px;border:0;background:transparent;
-    font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:.05em;text-transform:uppercase;
+  .kiosk-catbar button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;
+    padding:0 clamp(6px,.9vw,18px);border:0;background:transparent;
+    font-family:var(--mono);font-weight:700;font-size:clamp(11px,1.05vw,15px);letter-spacing:.05em;text-transform:uppercase;
     color:#fff;white-space:nowrap;cursor:pointer;transition:background .15s}
   .kiosk-catbar button:active{background:rgba(0,0,0,.24)}
-  .kiosk-catbar button.is-active{background:rgba(0,0,0,.30);box-shadow:inset 0 -4px 0 #fff}
-  html.proteus-kiosk-active body:has(.kiosk-catbar) #proteus_shop{top:58px!important;height:auto!important}
+  .kiosk-catbar button.is-active{background:rgba(0,0,0,.30);box-shadow:inset 0 -3px 0 #fff}
+  html.proteus-kiosk-active body:has(.kiosk-catbar) #proteus_shop{top:var(--kiosk-catbar-h)!important;height:auto!important}
 
   /* Kiosk "View All Deals" panel — the same enlarged 16:9 picture tiles as /deals,
      rendered in place because the kiosk can't navigate away. Above the shop and the
