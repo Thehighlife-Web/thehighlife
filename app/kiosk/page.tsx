@@ -4,6 +4,7 @@ import KioskInputHints from "../components/KioskInputHints";
 import KioskCartBar from "../components/KioskCartBar";
 import MenuDealsMore from "../components/MenuDealsMore";
 import KioskPreload from "../components/KioskPreload";
+import KioskCategoryBar from "../components/KioskCategoryBar";
 import dynamic from "next/dynamic";
 
 /**
@@ -45,6 +46,8 @@ export default function KioskPage() {
       {/* Starts the 560KB JSCart download during HTML parse, not after hydration. */}
       <KioskPreload />
       <KioskInputHints />
+      {/* The website's green category bar, pinned along the top; switches the shop in place. */}
+      <KioskCategoryBar />
       <MenuDealsMore kiosk />
       <ProteusShop kiosk kioskTimeout={3} viewToggle />
       <KioskCartBar />
