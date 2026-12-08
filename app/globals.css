@@ -1406,7 +1406,7 @@
     grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
   html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-product-card:not(.proteus-skeleton-card){
     display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:20px;row-gap:10px;
-    padding:12px 16px!important;min-width:0}
+    padding:12px 16px!important;min-width:0;container:hl-row / inline-size}
   /* No lift on hover. translate(0,0) rather than none: the row must keep a
      transform so it anchors the ♥ (see "♥ at the top right of the row" below). */
   html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-product-card,
@@ -1464,6 +1464,19 @@
   html.hl-view-list #proteus_shop .proteus-skeleton-card > .proteus-skeleton-title,
   html.hl-view-list #proteus_shop .proteus-skeleton-card > .proteus-skeleton-price{grid-column:2;margin:0!important}
   html.hl-view-list #proteus_shop .proteus-skeleton-card > .proteus-skeleton-button{grid-column:3;grid-row:1 / span 2;margin:0!important}
+  /* Narrow rows on wider screens — the sidebar showing on an iPad (834px), a
+     split screen, a small window: photo + name + price + the 236px Add controls
+     don't fit side by side, and the name column was squeezed to nothing (the
+     price then sat on top of the tags). So the Add controls drop under the text,
+     as on phones, whenever the ROW is under ~620px wide, measured on the row
+     itself (container query) rather than the screen. The ♥ stays top right;
+     the price moves down to clear it. */
+  @container hl-row (max-width:619px){
+    html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-product-card > .proteus-product-clickable{grid-column:1 / -1}
+    html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-product-card > :is(.proteus-card-quickadd,.proteus-add-btn,.proteus-card-quickadd-success){
+      grid-column:1 / -1;grid-row:2;width:auto;margin:0 0 0 112px!important}
+    html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-price-value{align-self:end;margin-top:40px}
+  }
   /* Phones: smaller photo; the Add row drops under the text, lined up with it. */
   @media(max-width:640px){
     html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-product-card:not(.proteus-skeleton-card){
