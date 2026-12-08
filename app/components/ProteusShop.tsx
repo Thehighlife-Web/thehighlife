@@ -16,6 +16,7 @@ import ProteusStockLimit from "./ProteusStockLimit";
 import KioskQuickAuth from "./KioskQuickAuth";
 import KioskAuthTrace from "./KioskAuthTrace";
 import LicenseExpiryGuard from "./LicenseExpiryGuard";
+import FavoritesNav from "./FavoritesNav";
 import { PROTEUS_STOCK_KIOSK, PROTEUS_STOCK_WEBSITE } from "@/data/proteus-stock";
 import { installCheckoutTracking, onCartUpdate, primeCartTracking } from "@/lib/analytics";
 
@@ -312,6 +313,9 @@ export default function ProteusShop({
           the products. On phones and the kiosk (sidebar is a drawer): the
           "Sort by ▾ … Filters" row above the products, Brand in the Filters panel. */}
       <SidebarFilters />
+      {/* "♥ My Favorites" in the sidebar's Browse list; opens JSCart's favorites
+          page. Kiosk: cleared for each new shopper. */}
+      <FavoritesNav kiosk={kiosk} />
       {/* Cards / List switch at the right of the heading above the products. */}
       {viewToggle && <ProductViewToggle kiosk={kiosk} />}
       <div id="proteus_shop" className="proteus-full-container" />

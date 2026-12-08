@@ -1061,6 +1061,11 @@
   #proteus_shop .proteus-nav-onsale i{color:var(--hlc-green)}
   #proteus_shop .proteus-nav-whatsnew{background:rgba(255,226,74,.07)!important;border-color:rgba(255,226,74,.24)}
   #proteus_shop .proteus-nav-whatsnew i{color:var(--hlc-yellow)}
+  /* "♥ My Favorites" (components/FavoritesNav.tsx), red like the ♥ on the cards. */
+  #proteus_shop .hl-nav-favorites{
+    background:rgba(229,57,53,.09)!important;border-color:rgba(229,57,53,.32);color:var(--hlc-ink)!important;cursor:pointer}
+  #proteus_shop .hl-nav-favorites i{color:#ff5a52}
+  #proteus_shop .hl-nav-favorites:focus-visible{outline:2px solid #ff5a52;outline-offset:2px}
   /* Sidebar scrolls on its own (computer / tablet, where it sits beside the
      products): it stays put just under the fixed header while the products scroll,
      and its own list scrolls when it's taller than the screen. --hl-header is the
