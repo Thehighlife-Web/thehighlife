@@ -1355,7 +1355,16 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 20px rgba(62,207,122,.28)}
   #proteus_shop .proteus-card-quickadd .proteus-add-btn:active,
   #proteus_shop .proteus-product-card > .proteus-view-options-btn:active{transform:scale(.98)}
-  #proteus_shop .proteus-wishlist-btn{color:var(--hlc-muted)!important}
+  /* ♥ Favourite, on every product photo. It was a white heart on a white button
+     (--hlc-muted is white), so it didn't show: now a red outline heart, a bit
+     bigger, with a firmer shadow so the button stands off white photos. Saved:
+     solid red with a white heart (JSCart's own look). */
+  #proteus_shop .proteus-wishlist-btn{
+    width:36px!important;height:36px!important;font-size:17px!important;
+    background:#fff!important;color:#e53935!important;border:1px solid rgba(0,0,0,.12)!important;
+    box-shadow:0 2px 8px rgba(0,0,0,.30)!important}
+  #proteus_shop .proteus-wishlist-btn.active{background:#e53935!important;color:#fff!important;border-color:#c62828!important}
+  html.proteus-kiosk-active #proteus_shop .proteus-wishlist-btn{width:44px!important;height:44px!important;font-size:21px!important}
 
   /* ══ Cards / List view (components/ProductViewToggle.tsx) ══════════════════════
      The switch: "Cards ⊞ ▾" at the right end of the heading above the products;
@@ -1398,7 +1407,10 @@
   html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-product-card:not(.proteus-skeleton-card){
     display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:20px;row-gap:10px;
     padding:12px 16px!important;min-width:0}
-  html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-product-card:hover{transform:none!important}
+  /* No lift on hover. translate(0,0) rather than none: the row must keep a
+     transform so it anchors the ♥ (see "♥ at the top right of the row" below). */
+  html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-product-card,
+  html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-product-card:hover{transform:translate(0,0)!important}
   html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-clickable{
     display:grid!important;flex:none!important;min-width:0;column-gap:16px;
     grid-template-columns:96px minmax(0,1fr) auto;
@@ -1422,19 +1434,27 @@
     text-align:right;white-space:nowrap;font-size:19px;font-weight:800}
   html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-price-value .proteus-price-original{margin:0!important;font-size:13px}
   /* Photo overlays, shrunk for a 96px photo: the deal banner becomes a one-line
-     strip along the top, the ♥ moves to the bottom corner, the sale ribbon shrinks. */
+     strip along the top, the sale ribbon shrinks. */
   html.hl-view-list #proteus_shop .proteus-products-grid .proteus-coupon-banner{
     padding:3px 4px!important;font-size:9px!important;letter-spacing:.2px;border-radius:10px 10px 0 0!important}
   html.hl-view-list #proteus_shop .proteus-products-grid .proteus-coupon-banner-text{
     font-size:9px!important;line-height:1.25;letter-spacing:.2px;-webkit-line-clamp:1!important}
   html.hl-view-list #proteus_shop .proteus-products-grid .proteus-coupon-banner-img{max-height:14px!important}
+  /* ♥ at the top right of the row, above Add (store's call), not on the small
+     photo. JSCart puts it inside the photo box, which has to stay the anchor for
+     the deal banner and sale ribbon, so it can't be absolutely placed against the
+     row. Instead the row keeps a no-op transform (above), which makes it the
+     containing block for position:fixed, and the ♥ is fixed against the row: it
+     scrolls with it like anything else. The Add controls below leave room for it. */
   html.hl-view-list #proteus_shop .proteus-products-grid .proteus-wishlist-btn{
-    top:auto!important;bottom:4px!important;right:4px!important;width:26px!important;height:26px!important;font-size:11px!important}
+    position:fixed!important;top:12px!important;right:16px!important;bottom:auto!important;left:auto!important}
   html.hl-view-list #proteus_shop .proteus-products-grid .proteus-sale-ribbon{transform:scale(.6);transform-origin:top left}
   /* Add controls on the right (quick-add − 1 + Add, Add to Cart, View Options,
-     Out of Stock). "Added!" takes the same spot while quick-add is hidden. */
+     Out of Stock). "Added!" takes the same spot while quick-add is hidden. The
+     44px on top is room for the ♥ above them (36px + 8px; its top:12px matches
+     the row's 12px top padding). */
   html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-product-card > :is(.proteus-card-quickadd,.proteus-add-btn,.proteus-card-quickadd-success){
-    grid-column:2;grid-row:1;width:236px;margin:0!important;align-self:center}
+    grid-column:2;grid-row:1;width:236px;margin:44px 0 0!important;align-self:center}
   /* Loading placeholders as rows too (photo on the left, bars beside it). */
   html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-skeleton-card{
     display:grid!important;grid-template-columns:96px minmax(0,1fr) 236px;grid-template-rows:auto auto;
@@ -1459,6 +1479,9 @@
     html.hl-view-list #proteus_shop .proteus-products-grid > .proteus-skeleton-card{grid-template-columns:72px minmax(0,1fr);padding:12px!important}
     html.hl-view-list #proteus_shop .proteus-skeleton-card > .proteus-skeleton-image{width:72px!important;height:72px!important}
     html.hl-view-list #proteus_shop .proteus-skeleton-card > .proteus-skeleton-button{display:none}
+    html.hl-view-list #proteus_shop .proteus-products-grid .proteus-wishlist-btn{
+      top:10px!important;right:12px!important;width:32px!important;height:32px!important;font-size:15px!important}
+    html.hl-view-list #proteus_shop .proteus-products-grid .proteus-product-price-value{align-self:end;margin-top:34px}
   }
   /* Kiosk: bigger photo, text and Add for the touchscreen. */
   html.hl-view-list.proteus-kiosk-active #proteus_shop .proteus-products-grid .proteus-product-clickable{
@@ -1469,6 +1492,9 @@
   html.hl-view-list.proteus-kiosk-active #proteus_shop .proteus-products-grid .proteus-product-price-value{font-size:23px}
   html.hl-view-list.proteus-kiosk-active #proteus_shop .proteus-products-grid > .proteus-product-card > :is(.proteus-card-quickadd,.proteus-add-btn,.proteus-card-quickadd-success){width:280px}
   html.hl-view-list.proteus-kiosk-active #proteus_shop .proteus-products-grid > .proteus-product-card:not(.proteus-skeleton-card){padding:14px 18px!important}
+  html.hl-view-list.proteus-kiosk-active #proteus_shop .proteus-products-grid .proteus-wishlist-btn{top:14px!important;right:18px!important}
+  html.hl-view-list.proteus-kiosk-active #proteus_shop .proteus-products-grid > .proteus-product-card > :is(.proteus-card-quickadd,.proteus-add-btn,.proteus-card-quickadd-success){
+    margin-top:52px!important}
 
   /* JSCart auth/login modal — renders on <body>, so skinned outside #proteus_shop */
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-modal,
