@@ -25,7 +25,7 @@ export function bundleSize(n: number): boolean {
 }
 
 /** The line under the button, on both. */
-export const BUNDLE_NOTE = "Bundle price is applied at checkout.";
+export const BUNDLE_NOTE = "Bundle price with tax is applied at checkout.";
 
 export function resultText(added: number, total: number): string {
   if (added >= total) return `✓ All ${total} added to your cart.`;
