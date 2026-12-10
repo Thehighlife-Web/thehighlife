@@ -235,7 +235,8 @@ export const announceBar: { text: string; href: string } | null = {
  * Never shown on /kiosk or /signage — those screens are in the shop, they skip
  * the age gate, and nobody is there to close a pop-up.
  */
-export const promoPopup: {
+export type TextPromo = {
+  kind?: "text";
   title: string;
   body: string;
   tagline: string;
@@ -244,17 +245,44 @@ export const promoPopup: {
   href: string;
   cta: string;
   endsAt: string;
-} | null = {
-  title: "Grand Opening Is Now Live",
-  body: "Come down to High Life, meet your favorite brands, and get exclusive one-time deals, raffles, goodie bags and much more.",
-  tagline: "Escape to The High Life",
-  dates: "Oct 3rd – Oct 4th",
-  address: "1300 Wellwood Ave, West Babylon",
-  href: "/deals",
-  cta: "See the deals",
-  // Sunday 4 October 2026, 8:00 PM Eastern — Sunday closing time.
-  endsAt: "2026-10-04T20:00:00-04:00",
 };
+
+/**
+ * A flyer: the artwork fills the pop-up and the whole picture is the link.
+ * Square artwork fits best (1080×1080 or bigger). Put the file in
+ * public/images/ and give its real width/height. `alt` is the flyer's words,
+ * for anyone who can't see it.
+ */
+export type ImagePromo = {
+  kind: "image";
+  image: string;
+  width: number;
+  height: number;
+  alt: string;
+  href: string;
+  cta: string;
+  endsAt: string;
+};
+
+export const promoPopup: TextPromo | ImagePromo | null = {
+  kind: "image",
+  // "Dime Day Luxury Vape Showcase (1).webp" from the Proteus CMS
+  image: "/images/dime-day.webp",
+  width: 1254,
+  height: 1254,
+  alt: "Dime Day, December 10th, one day only: buy 1 get 1 for a dollar on all Dime vapes, 2 gram all-in-one.",
+  // Proteus deal 351, "DIME DAY BUY 1 GET 1 FOR A DOLLAR"
+  href: "/menu#view=products&coupon=351",
+  cta: "Shop Dime Day",
+  // Midnight at the end of Thursday 10 December 2026, Eastern.
+  endsAt: "2026-12-11T00:00:00-05:00",
+};
+// The last text one, for reference (ended 4 Oct 2026):
+// { title: "Grand Opening Is Now Live", body: "Come down to High Life, meet your
+//   favorite brands, and get exclusive one-time deals, raffles, goodie bags and
+//   much more.", tagline: "Escape to The High Life", dates: "Oct 3rd – Oct 4th",
+//   address: "1300 Wellwood Ave, West Babylon", href: "/deals", cta: "See the deals",
+//   endsAt: "2026-10-04T20:00:00-04:00" }
 
 /**
  * ── HOMEPAGE LIVE ROW TABS ──

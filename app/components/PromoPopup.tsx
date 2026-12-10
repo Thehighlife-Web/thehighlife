@@ -1,11 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { MouseEvent } from "react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { promoPopup, store } from "@/data/site";
 
 /**
- * The promo pop-up — right now, the Grand Opening (see promoPopup in data/site.ts).
+ * The promo pop-up — right now, Dime Day (see promoPopup in data/site.ts). Two
+ * kinds: a flyer (kind "image": the picture is the link) or typeset words.
+ *
+ * ── AFTER THE ORDER-TYPE QUESTION TOO ────────────────────────────────────────
+ * OrderTypeGate asks "pickup, curbside or delivery?" right after the 21+ gate,
+ * and marks <html data-hl-shoptype-pending> while it's open. This waits for that
+ * to be answered, so the two never stack. If the question isn't asked (already
+ * answered in this tab), the pop-up comes up as before.
  *
  * ── WHEN IT SHOWS ────────────────────────────────────────────────────────────
  * After the 21+ gate, never over it: the gate is the legal control and must be
@@ -24,12 +33,11 @@ import { promoPopup, store } from "@/data/site";
  * Not on /kiosk or /signage: those are in-store screens that skip the gate, and a
  * pop-up on a shop tablet is in the way of a customer with nobody to close it.
  *
- * ── WORDS, NOT A PICTURE ─────────────────────────────────────────────────────
- * This used to be the Grand Opening flyer as an image. It's typeset from
- * promoPopup (data/site.ts) now, which costs nothing to download, stays sharp at
- * any size, reflows on a narrow phone instead of shrinking the small print to
- * nothing, and can actually be read aloud. The flyer is still in the repo at
- * public/images/grand-opening.webp if it's ever wanted back.
+ * ── PICTURE OR WORDS ─────────────────────────────────────────────────────────
+ * A flyer (kind "image") is the whole message, so the picture is the link and its
+ * alt text carries the offer for screen readers. Typeset words (the Grand Opening
+ * used them) cost nothing to download, stay sharp at any size and reflow on a
+ * narrow phone — worth it when there's no finished artwork.
  *
  * Reuses the product modal's backdrop, close button and scroll lock
  * (.modal-back / .modal-x / html.modal-open in globals.css).
@@ -39,6 +47,9 @@ const END = promoPopup ? new Date(promoPopup.endsAt).getTime() : 0;
 
 /** Remembers the Eastern date it was last shown on this device. */
 const SEEN_KEY = "hl_promo_seen";
+
+/** Set on <html> by OrderTypeGate while "how would you like to shop?" is open. */
+const ORDER_PENDING = "data-hl-shoptype-pending";
 
 const easternDate = () =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
@@ -62,6 +73,17 @@ export default function PromoPopup() {
 
     const html = document.documentElement;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let mo: MutationObserver | undefined;
+    let waitMo: MutationObserver | undefined;
+
+    const reveal = () => {
+      try {
+        localStorage.setItem(SEEN_KEY, easternDate());
+      } catch {
+        /* ignore */
+      }
+      setOpen(true);
+    };
 
     // A beat after the page settles, so it doesn't slam up mid-paint.
     //
@@ -70,31 +92,38 @@ export default function PromoPopup() {
     // come back on iOS). Marking it seen at decision time meant the reload threw
     // away the pending pop-up and the fresh page then skipped it as already seen —
     // so it never appeared on the visit it was meant for.
+    //
+    // The order-type question opens 450ms after the gate (OrderTypeGate), so by
+    // 700ms it's either up — wait for the answer — or isn't coming.
     const show = () => {
       timer = setTimeout(() => {
-        try {
-          localStorage.setItem(SEEN_KEY, easternDate());
-        } catch {
-          /* ignore */
+        if (!html.hasAttribute(ORDER_PENDING)) {
+          reveal();
+          return;
         }
-        setOpen(true);
+        waitMo = new MutationObserver(() => {
+          if (html.hasAttribute(ORDER_PENDING)) return;
+          waitMo?.disconnect();
+          timer = setTimeout(reveal, 400);
+        });
+        waitMo.observe(html, { attributes: true, attributeFilter: [ORDER_PENDING] });
       }, 700);
     };
 
     if (html.getAttribute("data-age") === "ok") {
       show();
-      return () => clearTimeout(timer);
+    } else {
+      mo = new MutationObserver(() => {
+        if (html.getAttribute("data-age") === "ok") {
+          mo?.disconnect();
+          show();
+        }
+      });
+      mo.observe(html, { attributes: true, attributeFilter: ["data-age"] });
     }
-
-    const mo = new MutationObserver(() => {
-      if (html.getAttribute("data-age") === "ok") {
-        mo.disconnect();
-        show();
-      }
-    });
-    mo.observe(html, { attributes: true, attributeFilter: ["data-age"] });
     return () => {
-      mo.disconnect();
+      mo?.disconnect();
+      waitMo?.disconnect();
       clearTimeout(timer);
     };
   }, [path]);
@@ -118,6 +147,56 @@ export default function PromoPopup() {
   }, [open, close]);
 
   if (!open || !promoPopup) return null;
+
+  if (promoPopup.kind === "image") {
+    const p = promoPopup;
+    // Already on the shop page the deal link would only change the address, so
+    // open the deal in place the way JSCart's own deal tiles do. Anywhere else
+    // it's a plain link: /menu opens on the deal from the #coupon= in the address.
+    const go = (e: MouseEvent<HTMLAnchorElement>) => {
+      close();
+      const [hrefPath, hash = ""] = p.href.split("#");
+      const coupon = Number(new URLSearchParams(hash).get("coupon"));
+      const w = window.ProteusWidget;
+      if (path === hrefPath && coupon && typeof w?._filterByCoupon === "function") {
+        e.preventDefault();
+        w._filterByCoupon(coupon);
+      }
+    };
+    return (
+      <div className="modal-back" role="presentation" onClick={close}>
+        <div
+          className="promo promo--image"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Today's special"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button ref={closeRef} className="modal-x" type="button" onClick={close} aria-label="Close">
+            ✕
+          </button>
+          <a className="promo-art" href={p.href} onClick={go}>
+            <Image
+              src={p.image}
+              width={p.width}
+              height={p.height}
+              alt={p.alt}
+              sizes="(max-width: 600px) 92vw, 520px"
+              priority
+            />
+          </a>
+          <div className="promo-actions">
+            <a className="btn primary" href={p.href} onClick={go}>
+              {p.cta} →
+            </a>
+            <button className="btn ghost" type="button" onClick={close}>
+              Keep browsing
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="modal-back" role="presentation" onClick={close}>
