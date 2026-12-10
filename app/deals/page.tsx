@@ -3,6 +3,7 @@ import Nav from "../components/Nav";
 import Footer from "../components/Footer";
 import ProteusShop from "../components/ProteusShop";
 import DealsLinkBridge from "../components/DealsLinkBridge";
+import BundleDeals from "../components/BundleDeals";
 import { PROTEUS_STOCK_WEBSITE } from "@/data/proteus-stock";
 
 export const metadata: Metadata = {
@@ -46,6 +47,9 @@ export default function DealsPage() {
           <p className="page-lead">
             Our current deals. <b>Click the tiles</b> to view the items on each deal.
           </p>
+
+          {/* Bundle deals ("… BUNDLE …" in Proteus): one tap adds the whole bundle. */}
+          <BundleDeals />
 
           <div className="deals-only">
             {!PROTEUS_STOCK_WEBSITE && <DealsLinkBridge />}

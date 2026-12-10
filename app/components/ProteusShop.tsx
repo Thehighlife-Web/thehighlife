@@ -17,6 +17,7 @@ import KioskQuickAuth from "./KioskQuickAuth";
 import KioskAuthTrace from "./KioskAuthTrace";
 import LicenseExpiryGuard from "./LicenseExpiryGuard";
 import FavoritesNav from "./FavoritesNav";
+import BundleAddAll from "./BundleAddAll";
 import { PROTEUS_STOCK_KIOSK, PROTEUS_STOCK_WEBSITE } from "@/data/proteus-stock";
 import { installCheckoutTracking, onCartUpdate, primeCartTracking } from "@/lib/analytics";
 
@@ -316,6 +317,9 @@ export default function ProteusShop({
       {/* "♥ My Favorites" in the sidebar's Browse list; opens JSCart's favorites
           page. Kiosk: cleared for each new shopper. */}
       <FavoritesNav kiosk={kiosk} />
+      {/* "Add whole bundle to cart" on a bundle deal's own page (deal named
+          "… BUNDLE …" in Proteus, 2–8 products): one tap adds every item. */}
+      <BundleAddAll />
       {/* Cards / List switch at the right of the heading above the products. */}
       {viewToggle && <ProductViewToggle kiosk={kiosk} />}
       <div id="proteus_shop" className="proteus-full-container" />
