@@ -815,6 +815,26 @@
   /* Kept for the flyer version of the pop-up — see PromoPopup.tsx. */
   .promo-art{display:block;line-height:0}
   .promo-art img{width:100%;height:auto;border-radius:19px 19px 0 0}
+  /* Flyer pop-up: square artwork, as wide as fits — but never taller than the
+     screen leaves room for with the buttons under it, so the whole flyer and its
+     buttons are visible without scrolling on a phone, tablet or laptop. */
+  .promo--image{width:min(520px,100%,calc(90vh - 90px))}
+  .promo--image .promo-art img{display:block}
+  .promo--image .promo-art:focus-visible{outline:3px solid var(--green);outline-offset:-3px}
+  /* Tucked into the corner, smaller, so it doesn't sit on the artwork's badge. */
+  .promo--image .modal-x{top:6px;right:6px;width:30px;height:30px;font-size:12px;
+    background:rgba(8,9,10,.82);border-color:rgba(255,255,255,.4)}
+  /* A phone turned sideways has no height to spare: flyer on the left at the
+     full height, buttons stacked beside it. */
+  @media(orientation:landscape) and (max-height:520px){
+    .promo--image{display:flex;width:auto;max-width:100%}
+    .promo--image .promo-art{flex:0 1 auto;min-width:0}
+    .promo--image .promo-art img{width:auto;max-width:100%;height:calc(90vh - 2px);object-fit:contain;
+      border-radius:19px 0 0 19px}
+    .promo--image .promo-actions{flex:0 0 200px;flex-direction:column;justify-content:center;
+      flex-wrap:nowrap;padding:14px}
+    .promo--image .promo-actions .btn{flex:0 0 auto}
+  }
   /* The typeset promo message. A green wash at the top so the card still reads as
      an announcement rather than a form, without any artwork to carry it. */
   .promo-msg{padding:34px 28px 6px;text-align:center;
