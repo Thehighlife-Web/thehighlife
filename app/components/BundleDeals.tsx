@@ -20,7 +20,19 @@ export default async function BundleDeals() {
           <article key={b.id} className="bundle">
             <header className="bundle-head">
               <h4 className="bundle-title">{b.title}</h4>
-              {b.badge && <span className="bundle-badge">{b.badge}</span>}
+              {/* The price cut: the bundle's value crossed out, then its price. */}
+              <span className="bundle-price">
+                {b.was && (
+                  <s className="bundle-was">
+                    <span className="sr-only">Regular value </span>
+                    {b.was}
+                  </s>
+                )}
+                <span className="bundle-badge">
+                  <span className="sr-only">Bundle price </span>
+                  {b.price}
+                </span>
+              </span>
             </header>
             <ul className="bundle-items">
               {b.items.map((item) => (

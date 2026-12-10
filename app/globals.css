@@ -2161,6 +2161,10 @@
   .bundle-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
   .bundle-title{margin:0;min-width:0;font-size:16px;font-weight:800;line-height:1.3;letter-spacing:.01em;
     text-transform:uppercase;overflow-wrap:anywhere}
+  .bundle-price{flex:0 0 auto;display:flex;align-items:center;gap:8px}
+  /* "$85" with a red line through it, beside the green price */
+  .bundle-was{font-family:var(--mono);font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;
+    color:rgba(243,247,241,.78);text-decoration:line-through;text-decoration-color:#ff4d4d;text-decoration-thickness:2px}
   .bundle-badge{flex:0 0 auto;padding:5px 12px;border-radius:999px;background:var(--green);color:#08120b;
     font-family:var(--mono);font-size:15px;font-weight:800;line-height:1.2;white-space:nowrap}
   .bundle-items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
