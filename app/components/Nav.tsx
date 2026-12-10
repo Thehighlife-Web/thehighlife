@@ -7,6 +7,7 @@ import CategoryBar from "./CategoryBar";
 import DealBanner from "./DealBanner";
 import AnnounceBar from "./AnnounceBar";
 import NavSearch from "./NavSearch";
+import { openCart } from "@/lib/cart";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -75,16 +76,8 @@ export default function Nav() {
     window.location.href = "/menu?login=1";
   }
 
-  // Same idea for the cart: open it in place if the widget is here, else route
-  // to the shop and open it there (ProteusShop handles ?cart=1).
-  function openCart() {
-    const w = window.ProteusWidget;
-    if (w && w.showCart) {
-      w.showCart();
-      return;
-    }
-    window.location.href = "/menu?cart=1";
-  }
+  // The cart works the same way: in place if the widget is here, else on the
+  // shop (lib/cart.ts — shared with the bundle buttons).
 
   return (
     <nav id="nav">
