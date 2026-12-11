@@ -25,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/deals", "daily", 0.9], // this week's deals
     ["/shop", "weekly", 0.7], // browse by category
     ["/merch", "weekly", 0.5],
+    ["/loyalty", "monthly", 0.6], // points + 15% member discounts
     ["/about", "monthly", 0.5],
     ["/visit", "monthly", 0.6], // hours / directions — local SEO
     ["/faq", "monthly", 0.6], // long-tail local queries: ID rules, pickup, "dispensary near me"
