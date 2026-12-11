@@ -450,6 +450,36 @@
     .rewards-head{grid-template-columns:1fr}
     .rewards-x2{width:min(240px,62vw);justify-self:center;order:-1}
   }
+  /* Member discounts (15% off for first responders, medical staff, veterans,
+     seniors, teachers): words on the left, the six groups as tiles on the right;
+     stacked on a tablet, two tiles across on a phone. */
+  .member{margin-top:clamp(64px,8vw,104px);padding-top:clamp(52px,6vw,80px);border-top:1px solid var(--line);
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:40px 64px}
+  .member .eyebrow{margin-bottom:22px}
+  .member-title{margin:0;font-family:var(--groovy);font-weight:800;text-transform:uppercase;
+    font-size:clamp(28px,3.4vw,46px);line-height:1;color:var(--white);text-shadow:var(--ol-md);
+    text-wrap:balance;max-width:20ch}
+  .member-nobreak{white-space:nowrap}
+  .member-deal{margin:26px 0 0;font-size:clamp(17px,1.6vw,21px);line-height:1.55;color:var(--white)}
+  .member-pct{display:inline-block;margin-right:6px;padding:6px 16px;border-radius:999px;background:var(--green);
+    color:#05130A;font-family:var(--mono);font-weight:800;font-size:clamp(17px,1.7vw,22px);letter-spacing:.05em;
+    text-transform:uppercase;box-shadow:0 0 22px rgba(59,232,127,.35);vertical-align:.08em}
+  .member-how{position:relative;margin:16px 0 0;padding-left:18px;font-size:14px;line-height:1.5;color:var(--white);max-width:52ch}
+  .member-how::before{content:"*";position:absolute;left:2px;top:0;color:var(--green);font-weight:800}
+  .member-groups{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .mgroup{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;
+    min-height:128px;padding:22px 10px 18px;border-radius:18px;border:1px solid rgba(59,232,127,.3);
+    background:linear-gradient(180deg,rgba(59,232,127,.12),rgba(59,232,127,.03))}
+  .mgroup-icon{width:34px;height:34px;flex:none;fill:none;stroke:var(--green);stroke-width:1.7;
+    stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 10px rgba(59,232,127,.45))}
+  .mgroup-label{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--white);line-height:1.35}
+  @media(max-width:900px){.member{grid-template-columns:1fr}}
+  @media(max-width:560px){
+    .member-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .mgroup{min-height:112px}
+    .mgroup-label{letter-spacing:.1em}
+  }
 
   /* ---------- homepage reviews (components/Reviews.tsx, Elfsight widget) ----------
      The widget draws its own cards; this is the section around it. min-height holds
