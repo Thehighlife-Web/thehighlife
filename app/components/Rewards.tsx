@@ -85,9 +85,11 @@ export default function Rewards() {
             </li>
           ))}
           <li className="rtier rtier-more">
-            <span className="rtier-pts">+100</span>
-            <span className="rtier-unit">and so on</span>
-            <span className="rtier-off">+$5 more</span>
+            <span className="rtier-pts">400</span>
+            <span className="rtier-unit">
+              points, <span className="rtier-nobr">and so on</span>
+            </span>
+            <span className="rtier-off">$20 off</span>
           </li>
         </ol>
 
