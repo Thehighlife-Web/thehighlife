@@ -46,11 +46,26 @@ import { useEffect } from "react";
  *
  * Add-to-cart data is never touched — only what's printed.
  *
- * Requests: one `action=deals` from the browser (as before) and one call to OUR
- * /api/storewide-deal. No extra Proteus calls from the shopper's browser.
+ * ── THE MENU'S CATEGORY ROWS ─────────────────────────────────────────────────
+ * The menu's front page (a row per category) comes from
+ * `action=products_by_category`, and Proteus sends those products with EMPTY
+ * coupons. So which deal each one is in comes from OUR /api/deal-map instead
+ * (built every 15 minutes from the full category lists — see that route). A
+ * product's own coupons, when a response carries them, always win over the map.
+ *
+ * ── MULTI-BUY DEALS GET A TAG ────────────────────────────────────────────────
+ * B1G1 / "2 for $50" (type bogx) have no one price, so the card gets a small
+ * "DEAL" tag with the deal's name as the store typed it in Proteus (Proteus's own
+ * short label says "B1G1" even for "2 FOR $50", so it can't be used). Not drawn
+ * when JSCart's own coupon banner is on the card (the store's "show discounts on
+ * products" setting), so the two never double up.
+ *
+ * Requests: one `action=deals` from the browser (as before), and one call each
+ * to OUR /api/storewide-deal and /api/deal-map. No extra Proteus calls from the
+ * shopper's browser.
  */
 
-type Deal = { id: number; type?: string; amount?: number; name?: string };
+type Deal = { id: number; type?: string; amount?: number; name?: string; message?: string };
 type PriceDeal = { type: "percent" | "makeamount" | "dollar"; amount: number };
 type Row = { price: number; hasSale: boolean; member: boolean; couponIds: number[] };
 type PatchedFetch = typeof fetch & { __hlCouponPricePatched?: true };
@@ -64,6 +79,10 @@ const ORIGINAL_TEXT = "data-hl-cpn-text";
 const DEALS_URL =
   "https://cart.proteus420.com/highlife/api_cart_v2.cfm?action=deals&accountId=1204&locationId=1";
 const STOREWIDE_URL = "/api/storewide-deal";
+const DEALMAP_URL = "/api/deal-map";
+/** The multi-buy deal tag we add to a card, and the text it was drawn with. */
+const TAG = "hl-dealtag";
+const TAG_TEXT = "data-hl-dealtag";
 /** Size / weight / variant pickers in the pop-up: no single price to discount. */
 const TIERED = ".proteus-weight-btn, .proteus-option-btn, .proteus-variant-item, .proteus-variant-btn";
 
@@ -84,6 +103,25 @@ export default function ProteusCouponPrice() {
     const rows = new Map<number, Row>();
     /** the store-wide percent deal and the products in it */
     let storewide: { percent: number; ids: Set<number> } | null = null;
+    /** product id -> its coupon ids, from /api/deal-map (for the category rows) */
+    const dealMap = new Map<number, number[]>();
+    /** multi-buy (bogx) coupon id -> the deal's name, for the card tag */
+    const tagById = new Map<number, string>();
+
+    /** A product's coupons: its own when a response carried them, else the map's. */
+    const couponsOf = (id: number): number[] => {
+      const own = rows.get(id)?.couponIds;
+      return own && own.length > 0 ? own : (dealMap.get(id) ?? []);
+    };
+
+    /** The multi-buy deal to name on this product's card, if it has one. */
+    const tagFor = (id: number): string | null => {
+      for (const c of couponsOf(id)) {
+        const label = tagById.get(c);
+        if (label) return label;
+      }
+      return null;
+    };
 
     /** What one of this product costs after its deal, or null for "say nothing". */
     const priceFor = (id: number): number | null => {
@@ -91,7 +129,7 @@ export default function ProteusCouponPrice() {
       if (!row || row.hasSale || row.member || !(row.price > 0)) return null;
       let priced = false;
       let best: number | null = null;
-      for (const c of row.couponIds) {
+      for (const c of couponsOf(id)) {
         const d = priceById.get(c);
         if (!d) continue;
         priced = true;
@@ -121,6 +159,30 @@ export default function ProteusCouponPrice() {
       host.removeAttribute(DONE);
     };
 
+    /** The multi-buy tag under the card's price: drawn, updated or taken away. */
+    const paintTag = (card: Element, id: number | null) => {
+      const have = card.querySelector<HTMLElement>(`.${TAG}`);
+      // JSCart's own coupon banner already says it: don't double up.
+      const label = id === null || card.querySelector(".proteus-coupon-banner") ? null : tagFor(id);
+      if (!label) {
+        have?.remove();
+        return;
+      }
+      if (have?.getAttribute(TAG_TEXT) === label) return; // already drawn
+      const anchor = card.querySelector(".proteus-product-price");
+      if (!anchor) return;
+      const tag = have ?? document.createElement("span");
+      tag.className = TAG;
+      tag.setAttribute(TAG_TEXT, label);
+      tag.title = label;
+      // The inner span does the two-line cut; on the padded outer box a third
+      // line would peek through the padding.
+      const inner = document.createElement("span");
+      inner.append(Object.assign(document.createElement("b"), { textContent: "Deal" }), ` ${label}`);
+      tag.replaceChildren(inner);
+      if (!have) anchor.after(tag);
+    };
+
     const paintCards = () => {
       const shop = document.getElementById("proteus_shop");
       if (!shop) return;
@@ -129,6 +191,7 @@ export default function ProteusCouponPrice() {
         if (!host) return;
 
         const id = cardId(card);
+        paintTag(card, id);
         // "View Options" means there is no one price on the card.
         const tiered = !!host.querySelector(".proteus-price-view-options");
         const deal = id === null || tiered ? null : priceFor(id);
@@ -254,6 +317,11 @@ export default function ProteusCouponPrice() {
           if (type === "percent" && amount < 100) priceById.set(Number(d.id), { type, amount });
           else if (type === "makeamount" || type === "dollar") priceById.set(Number(d.id), { type, amount });
         }
+        // Multi-buy deals: no one price, so the card names the deal instead.
+        for (const d of list) {
+          const label = `${d?.message ?? ""}`.trim() || `${d?.name ?? ""}`.trim();
+          if (d?.type === "bogx" && label) tagById.set(Number(d.id), label);
+        }
         paint();
       })
       .catch(() => {
@@ -275,6 +343,31 @@ export default function ProteusCouponPrice() {
         /* B1G1 items just show no single-item price */
       });
 
+    // Which deal each product is in, for the category rows whose products arrive
+    // with no coupons (from our server, cached there for 15 minutes — see
+    // app/api/deal-map/route.ts).
+    fetch(DEALMAP_URL)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { coupons?: Record<string, unknown> } | null) => {
+        if (cancelled || !data?.coupons || typeof data.coupons !== "object") return;
+        for (const [cid, ids] of Object.entries(data.coupons)) {
+          const coupon = Number(cid);
+          if (!Number.isFinite(coupon) || !Array.isArray(ids)) continue;
+          for (const raw of ids) {
+            const pid = Number(raw);
+            if (!Number.isFinite(pid)) continue;
+            const list = dealMap.get(pid);
+            if (list) {
+              if (!list.includes(coupon)) list.push(coupon);
+            } else dealMap.set(pid, [coupon]);
+          }
+        }
+        paint();
+      })
+      .catch(() => {
+        /* no map: the rows simply show shelf prices, as before */
+      });
+
     // Watch the products responses for which product carries which coupon, and
     // for the two things that veto a claim: a sale price and member pricing.
     const original = window.fetch as PatchedFetch;
@@ -285,26 +378,36 @@ export default function ProteusCouponPrice() {
         try {
           const url =
             typeof input === "string" ? input : input instanceof Request ? input.url : String(input);
-          if (/api_cart_v2\.cfm/i.test(url) && /action=products?(&|$)/i.test(url)) {
+          if (/api_cart_v2\.cfm/i.test(url) && /action=(products?|products_by_category)(&|$)/i.test(url)) {
             out
               .then((res) => (res.ok ? res.clone().json() : null))
               .then((data) => {
+                // products / product, or the menu's category rows
+                // ({ categories: [{ products: [...] }] }).
                 const list = Array.isArray(data?.products)
                   ? data.products
                   : data?.product
                     ? [data.product]
-                    : [];
+                    : Array.isArray(data?.categories)
+                      ? data.categories.flatMap((c: { products?: unknown }) =>
+                          Array.isArray(c?.products) ? c.products : [],
+                        )
+                      : [];
                 for (const p of list) {
                   const id = Number(p?.id);
                   if (!Number.isFinite(id)) continue;
                   const sale = Number(p?.salePrice);
+                  const couponIds: number[] = Array.isArray(p?.coupons)
+                    ? p.coupons.map((c: { id?: number }) => Number(c?.id)).filter(Number.isFinite)
+                    : [];
+                  // The rows send no coupons: don't let them wipe out coupons a
+                  // products response already told us about.
+                  const known = rows.get(id);
                   rows.set(id, {
                     price: Number(p?.price),
                     hasSale: Number.isFinite(sale) && sale > 0,
                     member: p?.hasCustomerPrice === true,
-                    couponIds: Array.isArray(p?.coupons)
-                      ? p.coupons.map((c: { id?: number }) => Number(c?.id))
-                      : [],
+                    couponIds: couponIds.length > 0 ? couponIds : (known?.couponIds ?? []),
                   });
                 }
                 paint();
@@ -358,6 +461,7 @@ export default function ProteusCouponPrice() {
       bodyObserver.disconnect();
       if (patched && window.fetch === patched) window.fetch = original;
       document.querySelectorAll(`.proteus-product-price-value[${DONE}]`).forEach((el) => undoCard(el));
+      document.querySelectorAll(`.${TAG}`).forEach((el) => el.remove());
       document.querySelectorAll(`.proteus-detail-price-section[${DONE}]`).forEach((el) =>
         undoDetail(el, el.querySelector<HTMLElement>(".proteus-detail-price")),
       );

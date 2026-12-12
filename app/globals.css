@@ -1325,6 +1325,20 @@
      own: it is drawn with JSCart's own .proteus-price-original and
      .proteus-price-sale, so a coupon markdown looks exactly like a real one.
      Style those classes if the look needs changing, not the coupon. */
+  /* Multi-buy deal tag (B1G1, "2 for $50") ProteusCouponPrice adds under a card's
+     price: the deal's name, at most two lines, the whole name on hover. */
+  #proteus_shop .hl-dealtag{display:block;align-self:flex-start;max-width:100%;margin:6px 0 2px;padding:4px 9px;
+    border-radius:8px;border:1px solid rgba(59,232,127,.45);background:rgba(59,232,127,.1);color:#3BE87F;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;font-size:11px;font-weight:700;
+    line-height:1.4;letter-spacing:.02em;text-transform:uppercase;text-align:left}
+  /* The two-line cut lives on the inner span (no padding), so a third line can't
+     peek through the box's padding. */
+  #proteus_shop .hl-dealtag > span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+    overflow:hidden;overflow-wrap:anywhere}
+  #proteus_shop .hl-dealtag b{margin-right:4px;padding:0 5px;border-radius:4px;background:#3BE87F;color:#05130A;
+    font-weight:800;letter-spacing:.08em}
+  html.hl-view-list #proteus_shop .proteus-products-grid .hl-dealtag{margin:2px 0;padding:2px 7px;font-size:10px}
+  html.hl-view-list #proteus_shop .proteus-products-grid .hl-dealtag > span{-webkit-line-clamp:1}
 
   /* Square product image tiles (JSCart default is a short landscape rectangle) */
   /* ⚠️ min-height:0 matters. JSCart gives the wrapper min-height:160px, and on a
