@@ -1324,7 +1324,8 @@
   /* The coupon price (ProteusCouponPrice) deliberately has NO styling of its
      own: it is drawn with JSCart's own .proteus-price-original and
      .proteus-price-sale, so a coupon markdown looks exactly like a real one.
-     Style those classes if the look needs changing, not the coupon. */
+     Style those classes if the look needs changing, not the coupon. (Only the
+     "% OFF" badge beside it, .hl-pctoff below, is ours.) */
   /* Multi-buy deal tag (B1G1, "2 for $50") ProteusCouponPrice adds under a card's
      price: the deal's name, at most two lines, the whole name on hover. */
   #proteus_shop .hl-dealtag{display:block;align-self:flex-start;max-width:100%;margin:6px 0 2px;padding:4px 9px;
@@ -1339,6 +1340,16 @@
     font-weight:800;letter-spacing:.08em}
   html.hl-view-list #proteus_shop .proteus-products-grid .hl-dealtag{margin:2px 0;padding:2px 7px;font-size:10px}
   html.hl-view-list #proteus_shop .proteus-products-grid .hl-dealtag > span{-webkit-line-clamp:1}
+  /* "30% OFF" badge ProteusCouponPrice puts beside a percent-deal price, on the
+     card and in the product pop-up (which lives outside #proteus_shop, hence the
+     bare class). Red to go with JSCart's red sale price. */
+  .hl-pctoff{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:5px;background:#d32f2f;color:#fff;
+    font-family:var(--mono);font-size:11px;font-weight:800;line-height:1.35;letter-spacing:.04em;
+    white-space:nowrap;vertical-align:middle;text-decoration:none}
+  /* On a card there's no room beside the price, so it gets its own line under it. */
+  #proteus_shop .proteus-product-price-value .hl-pctoff{display:table;margin:5px 0 0}
+  .proteus-detail-price-section .hl-pctoff{margin-left:10px;padding:3px 8px;font-size:13px}
+  html.hl-view-list #proteus_shop .proteus-products-grid .hl-pctoff{margin:0;padding:1px 5px;font-size:10px}
 
   /* Square product image tiles (JSCart default is a short landscape rectangle) */
   /* ⚠️ min-height:0 matters. JSCart gives the wrapper min-height:160px, and on a
