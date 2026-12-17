@@ -46,6 +46,12 @@ import { useEffect } from "react";
  *
  * Add-to-cart data is never touched — only what's printed.
  *
+ * ── PERCENT DEALS SAY HOW MUCH ───────────────────────────────────────────────
+ * When the price shown comes from a PERCENT deal (the product's own, or the
+ * store-wide one), a small "30% OFF" badge goes beside it — on the card and in
+ * the pop-up — so the customer sees the actual percent, not just two prices.
+ * $-off and set-price deals show the price only.
+ *
  * ── THE MENU'S CATEGORY ROWS ─────────────────────────────────────────────────
  * The menu's front page (a row per category) comes from
  * `action=products_by_category`, and Proteus sends those products with EMPTY
@@ -69,10 +75,14 @@ type Deal = { id: number; type?: string; amount?: number; name?: string; message
 type PriceDeal = { type: "percent" | "makeamount" | "dollar"; amount: number };
 type Row = { price: number; hasSale: boolean; member: boolean; couponIds: number[] };
 type PatchedFetch = typeof fetch & { __hlCouponPricePatched?: true };
+/** The price one item comes to, and the percent off when a percent deal set it. */
+type Priced = { price: number; percent: number | null };
 
 const MARK = "hl-cpnprice";
 /** Marks a price block we have rewritten (value: the price we printed). */
 const DONE = "data-hl-cpn";
+/** The "30% OFF" badge beside a percent-deal price. */
+const PCT = "hl-pctoff";
 const WAS_PRICE = "data-hl-cpn-shelf";
 /** On a pop-up price we rewrote: the text JSCart had put there. */
 const ORIGINAL_TEXT = "data-hl-cpn-text";
@@ -87,6 +97,8 @@ const TAG_TEXT = "data-hl-dealtag";
 const TIERED = ".proteus-weight-btn, .proteus-option-btn, .proteus-variant-item, .proteus-variant-btn";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
+/** 30 -> "30% OFF", 12.5 -> "12.5% OFF". */
+const pctOff = (n: number) => `${Number.isInteger(n) ? n : Number(n.toFixed(1))}% OFF`;
 
 function dealPrice(price: number, d: PriceDeal): number | null {
   const raw =
@@ -123,24 +135,39 @@ export default function ProteusCouponPrice() {
       return null;
     };
 
-    /** What one of this product costs after its deal, or null for "say nothing". */
-    const priceFor = (id: number): number | null => {
+    /** What one of this product costs after its deal (and the % off, for a
+     *  percent deal), or null for "say nothing". */
+    const priceFor = (id: number): Priced | null => {
       const row = rows.get(id);
       if (!row || row.hasSale || row.member || !(row.price > 0)) return null;
       let priced = false;
-      let best: number | null = null;
+      let best: Priced | null = null;
       for (const c of couponsOf(id)) {
         const d = priceById.get(c);
         if (!d) continue;
         priced = true;
         const p = dealPrice(row.price, d);
-        if (p != null && (best == null || p < best)) best = p;
+        if (p != null && (best == null || p < best.price))
+          best = { price: p, percent: d.type === "percent" ? d.amount : null };
       }
       if (priced) return best;
       // Only a B1G1-type coupon (or none): one item alone gets the store-wide %.
-      if (storewide?.ids.has(id)) return dealPrice(row.price, { type: "percent", amount: storewide.percent });
+      if (storewide?.ids.has(id)) {
+        const p = dealPrice(row.price, { type: "percent", amount: storewide.percent });
+        return p == null ? null : { price: p, percent: storewide.percent };
+      }
       return null;
     };
+
+    /** The "30% OFF" badge. */
+    const pctBadge = (percent: number) => {
+      const b = document.createElement("span");
+      b.className = `${PCT} ${MARK}`;
+      b.textContent = pctOff(percent);
+      return b;
+    };
+    /** What DONE records: the price, plus the badge when there is one. */
+    const doneKey = (d: Priced) => (d.percent != null ? `${money(d.price)} ${pctOff(d.percent)}` : money(d.price));
 
     const cardId = (card: Element): number | null => {
       const nav = card.querySelector('[onclick*="_cardNav"]');
@@ -151,7 +178,7 @@ export default function ProteusCouponPrice() {
     // ── product cards ──────────────────────────────────────────────────────────
     /** Put a card back the way JSCart drew it. */
     const undoCard = (host: Element) => {
-      host.querySelector(`.${MARK}`)?.remove();
+      host.querySelectorAll(`.${MARK}`).forEach((el) => el.remove());
       host.querySelectorAll(`[${WAS_PRICE}]`).forEach((el) => {
         el.classList.remove("proteus-price-original");
         el.removeAttribute(WAS_PRICE);
@@ -200,8 +227,8 @@ export default function ProteusCouponPrice() {
           return;
         }
 
-        const text = money(deal);
-        if (host.getAttribute(DONE) === text) return; // already drawn
+        const key = doneKey(deal);
+        if (host.getAttribute(DONE) === key) return; // already drawn
         undoCard(host); // a different price: rebuild from clean
 
         // Strike the shelf price and put the deal price beside it, using JSCart's
@@ -216,9 +243,10 @@ export default function ProteusCouponPrice() {
 
         const sale = document.createElement("span");
         sale.className = `proteus-price-sale ${MARK}`;
-        sale.textContent = text;
+        sale.textContent = money(deal.price);
         host.appendChild(sale);
-        host.setAttribute(DONE, text);
+        if (deal.percent != null) host.appendChild(pctBadge(deal.percent));
+        host.setAttribute(DONE, key);
       });
     };
 
@@ -243,7 +271,7 @@ export default function ProteusCouponPrice() {
     };
 
     const undoDetail = (section: Element, price: HTMLElement | null) => {
-      section.querySelector(`.${MARK}`)?.remove();
+      section.querySelectorAll(`.${MARK}`).forEach((el) => el.remove());
       if (price) {
         const was = price.getAttribute(ORIGINAL_TEXT);
         if (was != null) {
@@ -279,12 +307,13 @@ export default function ProteusCouponPrice() {
           return;
         }
 
-        const text = money(deal);
-        if (section.getAttribute(DONE) === text) return; // already drawn
+        const text = money(deal.price);
+        const key = doneKey(deal);
+        if (section.getAttribute(DONE) === key) return; // already drawn
         const row = rows.get(id as number);
         if (!row) return;
 
-        section.querySelector(`.${MARK}`)?.remove();
+        section.querySelectorAll(`.${MARK}`).forEach((el) => el.remove());
         const was = document.createElement("span");
         was.className = `proteus-original-price ${MARK}`;
         was.textContent = money(row.price);
@@ -292,7 +321,8 @@ export default function ProteusCouponPrice() {
         if (!price.hasAttribute(ORIGINAL_TEXT)) price.setAttribute(ORIGINAL_TEXT, price.textContent ?? "");
         price.textContent = text;
         price.classList.add("proteus-sale-price");
-        section.setAttribute(DONE, text);
+        if (deal.percent != null) price.after(pctBadge(deal.percent));
+        section.setAttribute(DONE, key);
         setSticky(text);
       });
     };
