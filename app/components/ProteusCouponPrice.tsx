@@ -46,11 +46,17 @@ import { useEffect } from "react";
  *
  * Add-to-cart data is never touched — only what's printed.
  *
- * ── PERCENT DEALS SAY HOW MUCH ───────────────────────────────────────────────
- * When the price shown comes from a PERCENT deal (the product's own, or the
- * store-wide one), a small "30% OFF" badge goes beside it — on the card and in
- * the pop-up — so the customer sees the actual percent, not just two prices.
- * $-off and set-price deals show the price only.
+ * ── EVERY DISCOUNT SAYS HOW MUCH ─────────────────────────────────────────────
+ * Wherever a card or the pop-up shows one price struck through and a lower one
+ * beside it, a small "30% OFF" badge says how much that is — whatever made it:
+ *  - our coupon price from a PERCENT deal: the deal's own figure, exactly;
+ *  - our coupon price from a $-off or set-price deal, JSCart's own sale price
+ *    (a markdown on the SKU), or a member price: worked out from the two prices
+ *    shown, in whole percents, rounded DOWN (unless within 0.15 of the next
+ *    whole number — cents rounding), so it never claims more than the real cut.
+ * In the pop-up only for products with one price: on size / weight pickers
+ * JSCart changes the price but leaves the struck one as it was, so a percent
+ * between the two would be wrong.
  *
  * ── THE MENU'S CATEGORY ROWS ─────────────────────────────────────────────────
  * The menu's front page (a row per category) comes from
@@ -81,7 +87,7 @@ type Priced = { price: number; percent: number | null };
 const MARK = "hl-cpnprice";
 /** Marks a price block we have rewritten (value: the price we printed). */
 const DONE = "data-hl-cpn";
-/** The "30% OFF" badge beside a percent-deal price. */
+/** The "30% OFF" badge beside a discounted price. */
 const PCT = "hl-pctoff";
 const WAS_PRICE = "data-hl-cpn-shelf";
 /** On a pop-up price we rewrote: the text JSCart had put there. */
@@ -99,6 +105,26 @@ const TIERED = ".proteus-weight-btn, .proteus-option-btn, .proteus-variant-item,
 const money = (n: number) => `$${n.toFixed(2)}`;
 /** 30 -> "30% OFF", 12.5 -> "12.5% OFF". */
 const pctOff = (n: number) => `${Number.isInteger(n) ? n : Number(n.toFixed(1))}% OFF`;
+/** The first dollar figure in an element's text ("From $1,240.50" -> 1240.5). */
+const priceIn = (el: Element | null | undefined): number | null => {
+  const m = el?.textContent?.replace(/,/g, "").match(/\$\s*(\d+(?:\.\d+)?)/);
+  return m ? Number(m[1]) : null;
+};
+
+/** What the badge says for a struck price and the price now: the deal's own
+ *  percent when a percent deal set it, else worked out from the two — a whole
+ *  percent when within 0.15 of one (cents rounding), an exact half as such
+ *  ($40 -> $35 is 12.5%), otherwise rounded DOWN, so it never claims noticeably
+ *  more than the real cut. null: no badge. */
+function badgeText(was: number | null, now: number | null, exact: number | null): string | null {
+  if (exact != null) return pctOff(exact);
+  if (was == null || now == null || !(was > 0) || !(now >= 0) || !(now < was)) return null;
+  const p = ((was - now) / was) * 100;
+  const whole = Math.round(p);
+  const half = Math.round(p * 2) / 2;
+  const shown = Math.abs(p - whole) < 0.15 ? whole : Math.abs(p - half) < 0.02 ? half : Math.floor(p);
+  return shown >= 1 && shown < 100 ? pctOff(shown) : null;
+}
 
 function dealPrice(price: number, d: PriceDeal): number | null {
   const raw =
@@ -159,15 +185,24 @@ export default function ProteusCouponPrice() {
       return null;
     };
 
-    /** The "30% OFF" badge. */
-    const pctBadge = (percent: number) => {
+    /** The "% OFF" badge in a price block: drawn (by `place`), updated or taken
+     *  away. It carries MARK too, so undoing our price takes it with it and it
+     *  is redrawn after the new price, in the right place. */
+    const setBadge = (scope: Element, text: string | null, place: (b: HTMLElement) => void) => {
+      const have = scope.querySelector<HTMLElement>(`.${PCT}`);
+      if (!text) {
+        have?.remove();
+        return;
+      }
+      if (have) {
+        if (have.textContent !== text) have.textContent = text;
+        return;
+      }
       const b = document.createElement("span");
       b.className = `${PCT} ${MARK}`;
-      b.textContent = pctOff(percent);
-      return b;
+      b.textContent = text;
+      place(b);
     };
-    /** What DONE records: the price, plus the badge when there is one. */
-    const doneKey = (d: Priced) => (d.percent != null ? `${money(d.price)} ${pctOff(d.percent)}` : money(d.price));
 
     const cardId = (card: Element): number | null => {
       const nav = card.querySelector('[onclick*="_cardNav"]');
@@ -210,6 +245,39 @@ export default function ProteusCouponPrice() {
       if (!have) anchor.after(tag);
     };
 
+    /** Our coupon price on one card: drawn, kept or taken away. Returns the
+     *  deal when the card shows it. */
+    const paintCardPrice = (host: Element, id: number | null): Priced | null => {
+      // "View Options" means there is no one price on the card.
+      const tiered = !!host.querySelector(".proteus-price-view-options");
+      const deal = id === null || tiered ? null : priceFor(id);
+      if (deal == null) {
+        if (host.hasAttribute(DONE)) undoCard(host);
+        return null;
+      }
+
+      const text = money(deal.price);
+      if (host.getAttribute(DONE) === text) return deal; // already drawn
+      undoCard(host); // a different price: rebuild from clean
+
+      // Strike the shelf price and put the deal price beside it, using JSCart's
+      // OWN classes — .proteus-price-original and .proteus-price-sale — so this
+      // is identical to a real markdown rather than a lookalike.
+      const shelf = [...host.children].find(
+        (el) => !el.classList.contains(MARK) && /\$/.test(el.textContent ?? ""),
+      );
+      if (!shelf) return null;
+      shelf.classList.add("proteus-price-original");
+      shelf.setAttribute(WAS_PRICE, "");
+
+      const sale = document.createElement("span");
+      sale.className = `proteus-price-sale ${MARK}`;
+      sale.textContent = text;
+      host.appendChild(sale);
+      host.setAttribute(DONE, text);
+      return deal;
+    };
+
     const paintCards = () => {
       const shop = document.getElementById("proteus_shop");
       if (!shop) return;
@@ -219,34 +287,12 @@ export default function ProteusCouponPrice() {
 
         const id = cardId(card);
         paintTag(card, id);
-        // "View Options" means there is no one price on the card.
-        const tiered = !!host.querySelector(".proteus-price-view-options");
-        const deal = id === null || tiered ? null : priceFor(id);
-        if (deal == null) {
-          if (host.hasAttribute(DONE)) undoCard(host);
-          return;
-        }
-
-        const key = doneKey(deal);
-        if (host.getAttribute(DONE) === key) return; // already drawn
-        undoCard(host); // a different price: rebuild from clean
-
-        // Strike the shelf price and put the deal price beside it, using JSCart's
-        // OWN classes — .proteus-price-original and .proteus-price-sale — so this
-        // is identical to a real markdown rather than a lookalike.
-        const shelf = [...host.children].find(
-          (el) => !el.classList.contains(MARK) && /\$/.test(el.textContent ?? ""),
-        );
-        if (!shelf) return;
-        shelf.classList.add("proteus-price-original");
-        shelf.setAttribute(WAS_PRICE, "");
-
-        const sale = document.createElement("span");
-        sale.className = `proteus-price-sale ${MARK}`;
-        sale.textContent = money(deal.price);
-        host.appendChild(sale);
-        if (deal.percent != null) host.appendChild(pctBadge(deal.percent));
-        host.setAttribute(DONE, key);
+        const deal = paintCardPrice(host, id);
+        // Whatever discount the card now shows — our coupon price, JSCart's own
+        // sale price or a member price — says how much it is.
+        const was = priceIn(host.querySelector(".proteus-price-original"));
+        const now = priceIn(host.querySelector(".proteus-price-sale, .proteus-member-price-value"));
+        setBadge(host, badgeText(was, now, deal?.percent ?? null), (b) => host.appendChild(b));
       });
     };
 
@@ -284,6 +330,41 @@ export default function ProteusCouponPrice() {
       setSticky(null);
     };
 
+    /** Our coupon price in one pop-up: drawn, kept or taken away. Returns the
+     *  deal when the pop-up shows it. */
+    const paintDetailPrice = (
+      section: Element,
+      price: HTMLElement,
+      id: number | null,
+      tiered: boolean,
+    ): Priced | null => {
+      // JSCart's own sale price (an original-price span that isn't ours), size
+      // buttons, or a "From $…" price: leave it exactly as JSCart drew it.
+      const jscartSale = !!section.querySelector(`.proteus-original-price:not(.${MARK})`);
+      const deal = id === null || jscartSale || tiered ? null : priceFor(id);
+      if (deal == null) {
+        if (section.hasAttribute(DONE)) undoDetail(section, price);
+        return null;
+      }
+
+      const text = money(deal.price);
+      if (section.getAttribute(DONE) === text) return deal; // already drawn
+      const row = rows.get(id as number);
+      if (!row) return null;
+
+      section.querySelectorAll(`.${MARK}`).forEach((el) => el.remove());
+      const was = document.createElement("span");
+      was.className = `proteus-original-price ${MARK}`;
+      was.textContent = money(row.price);
+      price.before(was);
+      if (!price.hasAttribute(ORIGINAL_TEXT)) price.setAttribute(ORIGINAL_TEXT, price.textContent ?? "");
+      price.textContent = text;
+      price.classList.add("proteus-sale-price");
+      section.setAttribute(DONE, text);
+      setSticky(text);
+      return deal;
+    };
+
     const paintDetails = () => {
       document.querySelectorAll(".proteus-product-detail").forEach((detail) => {
         const section = detail.querySelector(".proteus-detail-price-section");
@@ -295,35 +376,17 @@ export default function ProteusCouponPrice() {
           ?.getAttribute("onclick")
           ?.match(/shareProduct\((\d+)/);
         const id = m ? Number(m[1]) : null;
-        // JSCart's own sale price (an original-price span that isn't ours), size
-        // buttons, or a "From $…" price: leave it exactly as JSCart drew it.
-        const jscartSale = !!section.querySelector(`.proteus-original-price:not(.${MARK})`);
         const tiered =
           !!detail.querySelector(TIERED) ||
           /^\s*from\b/i.test(price.getAttribute(ORIGINAL_TEXT) ?? price.textContent ?? "");
-        const deal = id === null || jscartSale || tiered ? null : priceFor(id);
-        if (deal == null) {
-          if (section.hasAttribute(DONE)) undoDetail(section, price);
-          return;
-        }
-
-        const text = money(deal.price);
-        const key = doneKey(deal);
-        if (section.getAttribute(DONE) === key) return; // already drawn
-        const row = rows.get(id as number);
-        if (!row) return;
-
-        section.querySelectorAll(`.${MARK}`).forEach((el) => el.remove());
-        const was = document.createElement("span");
-        was.className = `proteus-original-price ${MARK}`;
-        was.textContent = money(row.price);
-        price.before(was);
-        if (!price.hasAttribute(ORIGINAL_TEXT)) price.setAttribute(ORIGINAL_TEXT, price.textContent ?? "");
-        price.textContent = text;
-        price.classList.add("proteus-sale-price");
-        if (deal.percent != null) price.after(pctBadge(deal.percent));
-        section.setAttribute(DONE, key);
-        setSticky(text);
+        const deal = paintDetailPrice(section, price, id, tiered);
+        // Whatever discount the pop-up shows — our coupon price or JSCart's own
+        // sale price — says how much it is. Not with size pickers: JSCart changes
+        // the price on a pick but leaves the struck one as it was.
+        const text = tiered
+          ? null
+          : badgeText(priceIn(section.querySelector(".proteus-original-price")), priceIn(price), deal?.percent ?? null);
+        setBadge(section, text, (b) => price.after(b));
       });
     };
 
@@ -491,7 +554,7 @@ export default function ProteusCouponPrice() {
       bodyObserver.disconnect();
       if (patched && window.fetch === patched) window.fetch = original;
       document.querySelectorAll(`.proteus-product-price-value[${DONE}]`).forEach((el) => undoCard(el));
-      document.querySelectorAll(`.${TAG}`).forEach((el) => el.remove());
+      document.querySelectorAll(`.${TAG}, .${PCT}`).forEach((el) => el.remove());
       document.querySelectorAll(`.proteus-detail-price-section[${DONE}]`).forEach((el) =>
         undoDetail(el, el.querySelector<HTMLElement>(".proteus-detail-price")),
       );
