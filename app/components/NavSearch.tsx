@@ -11,7 +11,7 @@ import { usePathname } from "next/navigation";
  * where people look for it, and hands the term to the widget two different ways
  * depending on where they are:
  *
- *  • ALREADY ON THE SHOP (/menu, /deals): fill JSCart's own input and call
+ *  • ALREADY ON THE SHOP (/menu): fill JSCart's own input and call
  *    _submitSearch(). It re-renders in place and pushes its own history entry,
  *    so no reload and the Back button still behaves.
  *  • ANYWHERE ELSE: go to /menu#view=products&search=TERM. The widget reads
@@ -24,6 +24,10 @@ import { usePathname } from "next/navigation";
  * less likely to move. If search ever stops working in place but still works
  * after a reload, that's what changed.
  *
+ * /deals has the widget too, but shows only its deal cards: the product grid is
+ * hidden there (.deals-only in globals.css), so results drawn in place would be
+ * invisible. It goes to the menu, as the deal cards do (DealsLinkBridge).
+ *
  * An empty box does nothing rather than loading every product.
  */
 export default function NavSearch() {
@@ -31,8 +35,8 @@ export default function NavSearch() {
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Where JSCart is mounted and can be searched without leaving the page.
-  const onShop = path.startsWith("/menu") || path.startsWith("/deals");
+  // Where JSCart is mounted and can show results without leaving the page.
+  const onShop = path.startsWith("/menu");
 
   type WidgetWindow = Window & {
     ProteusWidget?: { _submitSearch?: () => void };

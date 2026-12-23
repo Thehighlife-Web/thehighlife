@@ -285,7 +285,8 @@ export default function ProteusShop({
       <ProteusDateInputFix />
       {/* Caps the quantity stepper at real stock. Silent — no count is shown. */}
       <ProteusStockLimit />
-      {/* Corrects the 404 path JSCart uses for search suggestions. */}
+      {/* Search: corrects the 404 path JSCart uses for suggestions, and puts the typed
+          words the way Proteus can match them ("flyweight" → "fly weight"). */}
       <ProteusSearchFix />
       {/* Puts "Price" and "Name" sorts in the right order — Proteus returns them mixed. */}
       <ProteusSortFix />
