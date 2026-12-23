@@ -1469,6 +1469,13 @@
   #proteus_shop .proteus-wishlist-btn.active{background:#e53935!important;color:#fff!important;border-color:#c62828!important}
   html.proteus-kiosk-active #proteus_shop .proteus-wishlist-btn{width:44px!important;height:44px!important;font-size:21px!important}
 
+  /* "No exact match for … Showing results for …" under the results heading
+     (components/ProteusSearchFix.tsx), when a search only found something after a
+     misspelling was corrected or an unknown word left out. */
+  #proteus_shop .hl-searchnote{margin:0 0 16px;padding:10px 14px;border-radius:10px;
+    background:rgba(255,226,74,.08);border:1px solid rgba(255,226,74,.35);color:var(--hlc-ink);
+    font:600 14px/1.45 var(--body)}
+
   /* ══ Cards / List view (components/ProductViewToggle.tsx) ══════════════════════
      The switch: "Cards ⊞ ▾" at the right end of the heading above the products;
      it opens a small menu (List ☰ / Cards ⊞). */
