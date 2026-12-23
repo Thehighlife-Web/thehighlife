@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { promoPopup, store } from "@/data/site";
 
 /**
- * The promo pop-up — right now, Dime Day (see promoPopup in data/site.ts). Two
+ * The promo pop-up — right now, Christmas hours (see promoPopup in data/site.ts). Two
  * kinds: a flyer (kind "image": the picture is the link) or typeset words.
  *
  * ── AFTER THE ORDER-TYPE QUESTION TOO ────────────────────────────────────────
@@ -153,12 +153,16 @@ export default function PromoPopup() {
     // Already on the shop page the deal link would only change the address, so
     // open the deal in place the way JSCart's own deal tiles do. Anywhere else
     // it's a plain link: /menu opens on the deal from the #coupon= in the address.
+    // A link to just "/menu" has nothing to open when they're already there, so it
+    // only closes: following it would reload the page and lose their place.
     const go = (e: MouseEvent<HTMLAnchorElement>) => {
       close();
       const [hrefPath, hash = ""] = p.href.split("#");
       const coupon = Number(new URLSearchParams(hash).get("coupon"));
       const w = window.ProteusWidget;
-      if (path === hrefPath && coupon && typeof w?._filterByCoupon === "function") {
+      if (path === hrefPath && !hash) {
+        e.preventDefault();
+      } else if (path === hrefPath && coupon && typeof w?._filterByCoupon === "function") {
         e.preventDefault();
         w._filterByCoupon(coupon);
       }
