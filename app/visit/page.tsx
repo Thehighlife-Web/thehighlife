@@ -4,6 +4,7 @@ import Footer from "../components/Footer";
 import Hours from "../components/Hours";
 import { store } from "@/data/site";
 import StoreMap from "../components/StoreMap";
+import ScrollEffects from "../components/ScrollEffects";
 
 export const metadata: Metadata = {
   title: "Visit Us | The High Life Dispensary",
@@ -14,6 +15,9 @@ export const metadata: Metadata = {
 export default function VisitPage() {
   return (
     <>
+      {/* Needed: the hours table is .reveal, which stays invisible until
+          ScrollEffects marks it .in. */}
+      <ScrollEffects />
       <div className="rail" id="rail" />
       <Nav />
 

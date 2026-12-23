@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getMenu } from "@/lib/proteus";
-import { deals, featuredDeals, store, hours } from "@/data/site";
+import { deals, featuredDeals, store, hoursNow } from "@/data/site";
 import type { Product } from "@/lib/types";
 import SignageDeck from "./SignageDeck";
 
@@ -60,7 +60,7 @@ export default async function SignagePage() {
       products={highlights}
       live={live}
       store={{ name: store.name, license: store.license, addr: `${store.addressLine1}, ${store.addressLine2}` }}
-      hours={hours}
+      hours={hoursNow()}
     />
   );
 }

@@ -74,6 +74,32 @@ export const hours = [
 ];
 
 /**
+ * ── HOLIDAY HOURS ──
+ *
+ * One day this week that isn't the usual. That day's row in the hours table
+ * shows this instead (and the in-store screens show the time).
+ *
+ * ⚠️ IT PUTS ITSELF BACK at `endsAt`. The table is by weekday, not by date, so
+ * don't set it more than six days ahead or it will be read as the wrong week.
+ * Eastern offset in full: -05:00 in winter (EST), -04:00 in summer (EDT). Set to
+ * null to clear it early.
+ */
+export const specialHours: { day: string; label: string; note: string; endsAt: string } | null = {
+  day: "Fri",
+  label: "10 AM — 9 PM",
+  note: "Christmas Day",
+  // Midnight at the end of Friday 25 December 2026, Eastern.
+  endsAt: "2026-12-26T00:00:00-05:00",
+};
+
+/** The week's hours, with the holiday's in place of the usual until it's over. */
+export function hoursNow(now: Date = new Date()): { day: string; label: string; note?: string }[] {
+  const s = specialHours;
+  if (!s || now >= new Date(s.endsAt)) return hours;
+  return hours.map((h) => (h.day === s.day ? { day: s.day, label: s.label, note: s.note } : h));
+}
+
+/**
  * ── SHOP CATEGORY BAR ──
  * The sticky green category banner under the header. IDs are JSCart's REAL
  * top-level category IDs (from the widget's getCategories), so each link opens
@@ -266,17 +292,20 @@ export type ImagePromo = {
 
 export const promoPopup: TextPromo | ImagePromo | null = {
   kind: "image",
-  // "Dime Day Luxury Vape Showcase (1).webp" from the Proteus CMS
-  image: "/images/dime-day.webp",
-  width: 1254,
-  height: 1254,
-  alt: "Dime Day, December 10th, one day only: buy 1 get 1 for a dollar on all Dime vapes, 2 gram all-in-one.",
-  // Proteus deal 351, "DIME DAY BUY 1 GET 1 FOR A DOLLAR"
-  href: "/menu#view=products&coupon=351",
-  cta: "Shop Dime Day",
-  // Midnight at the end of Thursday 10 December 2026, Eastern.
-  endsAt: "2026-12-11T00:00:00-05:00",
+  image: "/images/christmas-open.webp",
+  width: 640,
+  height: 640,
+  alt: "We're open Christmas Eve and Christmas Day at The High Life Dispensary. December 24, 9 AM to 9 PM. December 25, 10 AM to 9 PM. Major discounts: 20% off the entire store. Stop in for last-minute gifts and tokes.",
+  href: "/menu",
+  cta: "Shop the menu",
+  // Friday 25 December 2026, 9:00 PM Eastern: closing time on Christmas Day.
+  endsAt: "2026-12-25T21:00:00-05:00",
 };
+// The last flyer, for reference (ended 10 Dec 2026). Its link opens one deal:
+// { kind: "image", image: "/images/dime-day.webp", width: 1254, height: 1254,
+//   alt: "Dime Day, December 10th, one day only: buy 1 get 1 for a dollar on all
+//   Dime vapes, 2 gram all-in-one.", href: "/menu#view=products&coupon=351",
+//   cta: "Shop Dime Day", endsAt: "2026-12-11T00:00:00-05:00" }
 // The last text one, for reference (ended 4 Oct 2026):
 // { title: "Grand Opening Is Now Live", body: "Come down to High Life, meet your
 //   favorite brands, and get exclusive one-time deals, raffles, goodie bags and

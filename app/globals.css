@@ -533,6 +533,9 @@
   .hours .hr{display:flex;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:14px}
   .hours .hr:last-child{border-bottom:0}
   .hours .hr .d{color:var(--muted)}
+  /* "Christmas Day" over that day's time (specialHours in data/site.ts) */
+  .hours .hr-note{display:block;font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    text-align:right;color:var(--green);margin-bottom:3px}
   /* "Today" highlight, matched to the store's timezone via <html data-today="N"> */
   html[data-today="0"] .hours .hr:nth-child(1),html[data-today="1"] .hours .hr:nth-child(2),html[data-today="2"] .hours .hr:nth-child(3),html[data-today="3"] .hours .hr:nth-child(4),html[data-today="4"] .hours .hr:nth-child(5),html[data-today="5"] .hours .hr:nth-child(6),html[data-today="6"] .hours .hr:nth-child(7){background:rgba(59,232,127,.08);color:var(--green)}
   html[data-today="0"] .hours .hr:nth-child(1) .d,html[data-today="1"] .hours .hr:nth-child(2) .d,html[data-today="2"] .hours .hr:nth-child(3) .d,html[data-today="3"] .hours .hr:nth-child(4) .d,html[data-today="4"] .hours .hr:nth-child(5) .d,html[data-today="5"] .hours .hr:nth-child(6) .d,html[data-today="6"] .hours .hr:nth-child(7) .d{color:var(--green)}
@@ -909,7 +912,7 @@
   .promo-address:focus-visible{outline:2px solid var(--green);outline-offset:2px}
   @media(max-width:520px){.promo-msg{padding:28px 20px 4px}}
   .promo-actions{display:flex;flex-wrap:wrap;gap:10px;padding:16px 18px 18px}
-  .promo-actions .btn{flex:1 1 180px;text-align:center}
+  .promo-actions .btn{flex:1 1 180px;justify-content:center;text-align:center}
   @media(max-width:520px){.promo-actions{padding:12px;gap:8px}}
   .modal-grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:0}
   @media(max-width:760px){.modal-grid{grid-template-columns:1fr}}
