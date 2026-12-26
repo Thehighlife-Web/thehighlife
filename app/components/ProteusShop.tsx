@@ -6,6 +6,7 @@ import ProteusTextFix from "./ProteusTextFix";
 import AuthModalGuard from "./AuthModalGuard";
 import ProteusDateInputFix from "./ProteusDateInputFix";
 import ProteusCouponPrice from "./ProteusCouponPrice";
+import ProductCards from "./ProductCards";
 import ProteusSearchFix from "./ProteusSearchFix";
 import ProteusSortFix from "./ProteusSortFix";
 import ProteusConfigFix from "./ProteusConfigFix";
@@ -156,6 +157,11 @@ export default function ProteusShop({
         showBrandFilter: true,
         showSort: true,
         theme: "dark", // brand skin lives in globals.css (#proteus_shop)
+        // Deep green behind JSCart's own buttons and badges (--brand in globals.css;
+        // left out, JSCart uses a bright #4CAF50). Where it colours TEXT with this,
+        // globals.css turns the text white ("JSCart's accent colour").
+        accentColor: "#14402a",
+        badgeColor: "#14402a",
         // Terpene levels on the product page / pop-up. JSCart only draws its
         // Terpenes box (Proteus's server-built product.terpenePanel, already in
         // the product response — no extra request) when this is on; it defaults
@@ -293,6 +299,9 @@ export default function ProteusShop({
       {/* Shows what a percent-off coupon brings a product down to, on the card,
           instead of only on the checkout screen. Percent coupons only. */}
       <ProteusCouponPrice />
+      {/* Every product card in the same order: brand, name, type · size · strain, THC,
+          price — instead of Proteus's "Brand | Flower | 3.5g | Name" in one line. */}
+      <ProductCards />
       {/* Kiosk: checkout opens straight on phone + birthday. The "Sign In or Quick
           Checkout?" screen is skipped — most customers here have a passwordless
           in-store account and cannot be expected to know which door is theirs. */}
