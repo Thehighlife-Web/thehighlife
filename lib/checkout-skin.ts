@@ -48,8 +48,8 @@ const SKIN = String.raw`@import url("https://fonts.googleapis.com/css2?family=Ba
 
    ── WHAT IT DOES NOT TOUCH ────────────────────────────────────────────────────
    Colour, type, borders and backgrounds only. No widths, grids, display, order
-   or position (two deliberate exceptions: the broken placeholder logo, and the
-   size of GreenCard's Pay button — see GREENCARD at the end). Proteus's
+   or position (two deliberate exceptions: the broken placeholder logo, and
+   GreenCard's Pay button and logo — see GREENCARD at the end). Proteus's
    own rules still decide the layout, including on the kiosk tablet and phones —
    so this can make the checkout look wrong, but it cannot stop anyone paying.
 
@@ -372,9 +372,9 @@ html body :is(.minimal-checkout .checkout-content,
   border: 0 !important;
   border-radius: 10px !important;
   color: var(--hl-on-buy) !important;
-  font-family: var(--hl-groovy) !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.02em !important;
+  font-family: var(--hl-body) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
 }
 html body :is(.minimal-checkout .checkout-content,
@@ -510,6 +510,7 @@ const BUTTON = `:is(button, [role="button"], :is(div, span)[onclick*="pay" i]:no
 /** Buttons that already have a look, or shouldn't get one. */
 const NOT_PAY = `:not(.btn-submit):not(.btn-primary):not(.button):not(.btn-close):not(.close):not([class*="remove" i])`;
 const RADIO = `input[type="radio"]`;
+const ARROW = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2308120b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8h12M9 3l5 5-5 5'/%3E%3C/svg%3E")`;
 
 // :is() skips any line a browser doesn't understand (:has() is from 2023) and keeps the rest.
 const PAY = `${CARDS} :is(
@@ -531,46 +532,57 @@ html body .checkout-column.left button${NOT_PAY} {
   color: #fff !important;
   font-weight: 700 !important;
 }
-/* Pay moves the order along, so it's the buying blue. */
+/* Pay moves the order along, so it's the buying blue. Its own words are "Pay $48.03";
+   ::after finishes the sentence, and ::before is the instruction above it (the
+   margin holds its place). */
 ${PAY} {
-  background-color: var(--hl-buy) !important;
+  position: relative !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+  width: min(360px, 74vw) !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 50px !important;
+  margin: 46px 0 6px !important;
+  padding: 13px 44px 13px 20px !important;
+  background: var(--hl-buy) ${ARROW} no-repeat right 18px center / 16px 16px !important;
   border: 0 !important;
-  border-radius: 12px !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
   color: var(--hl-on-buy) !important;
   cursor: pointer !important;
-  font-family: var(--hl-groovy) !important;
-  font-size: 24px !important;
-  font-weight: 800 !important;
-  line-height: 1.25 !important;
-  text-align: center !important;
-  /* room for the two lines of words below */
-  box-sizing: border-box !important;
-  width: auto !important;
-  height: auto !important;
-  min-width: min(100%, 290px) !important;
-  max-width: 100% !important;
-  margin-top: 10px !important;
-  padding: 12px 22px !important;
+  font-family: var(--hl-body) !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  text-align: left !important;
   white-space: normal !important;
-  animation: hl-pay-pulse 1.8s ease-out 6;
 }
 ${PAY} * {
   color: var(--hl-on-buy) !important;
 }
-${PAY}::before,
 ${PAY}::after {
-  display: block;
-  font-family: var(--hl-body);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.4;
+  content: " with GreenCard";
 }
 ${PAY}::before {
-  content: "Press PAY to continue checkout";
-}
-${PAY}::after {
-  content: "The GreenCard window will open";
+  content: "To continue checkout, press Pay below.";
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  color: var(--hl-white);
+  font-size: 14px;
   font-weight: 500;
+  line-height: 1.4;
+  cursor: default;
+}
+@media (max-width: 520px) {
+  ${PAY} {
+    width: 70vw !important;
+    padding: 14px 36px 14px 16px !important;
+    background-position: right 14px center !important;
+    font-size: 15px !important;
+  }
 }
 ${PAY}:hover {
   background-color: #55b9ff !important;
@@ -579,14 +591,18 @@ ${PAY}:focus-visible {
   outline: 2px solid var(--hl-white) !important;
   outline-offset: 3px !important;
 }
-/* A blue ring that spreads and fades a few times, then stops. (Pay has no
-   box-shadow of its own: an !important one would keep the ring from showing.) */
-@keyframes hl-pay-pulse {
-  from { box-shadow: 0 0 0 0 rgba(46, 168, 255, 0.55); }
-  to { box-shadow: 0 0 0 16px rgba(46, 168, 255, 0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  ${PAY} { animation: none; }
+/* "What is GreenCard?" is a side note: a quiet link, not a second button. */
+${CARDS} :is(
+  ${NAMED} a,
+  a[href*="greencard" i],
+  .checkout-column.left :has(> ${RADIO}):has(img, svg) a,
+  .checkout-column.left :has(> * > ${RADIO}):has(img, svg) a
+):not(.btn-submit):not(.btn-primary):not(.button):not(.order-review-table *) {
+  border: 0 !important;
+  padding: 0 !important;
+  color: var(--hl-muted) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
 }
 /* Payment logos are drawn for a white page: "greencard" is half black. */
 ${CARDS} :is(
@@ -600,6 +616,8 @@ ${CARDS} :is(
   background-color: #fff !important;
   border-radius: 8px !important;
   box-sizing: content-box !important;
+  width: auto !important;
+  height: 26px !important;
   padding: 6px 10px !important;
 }
 `;
