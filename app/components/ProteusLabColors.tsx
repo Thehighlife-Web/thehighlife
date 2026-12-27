@@ -3,21 +3,22 @@
 import { useEffect } from "react";
 
 /**
- * Colour-codes every cannabinoid the cart prints: the Cannabinoids box under
- * "Lab Results", the lab badges, and the "THC: 8.5995mg" chips on product cards.
+ * Tags every cannabinoid the cart prints so globals.css can keep it readable: the
+ * Cannabinoids box under "Lab Results", the lab badges, and the "THC: 8.5995mg"
+ * chips on product cards. (Each used to have its own colour; they are all white
+ * now, so the blue buying buttons are the only thing that stands out.)
  *
  * Proteus builds the Cannabinoids box on THEIR server (product.cannabinoidPanel)
  * and ships it with its own <style> written for a white page — #212529 / #333 /
  * #6c757d text. On our dark skin that came out dark grey on near-black. The
  * readable colours are plain CSS in globals.css (search "Lab Results").
  *
- * CSS alone can't colour each cannabinoid differently, though: the name is only
- * in the text, never in a class —
+ * CSS alone can't tell one cannabinoid from another, though: the name is only in
+ * the text, never in a class —
  *     <div class="cnp-row"><span>CBN</span><b>0.04%</b></div>
  *     <span class="proteus-product-tag">THC: 8.5995mg</span>
- * So this reads that name and tags the element data-cann="thc|cbd|cbg|…", and the
- * CSS colours by the tag. Names it doesn't know get "other" and keep the plain
- * readable colour.
+ * So this reads that name and tags the element data-cann="thc|cbd|cbg|…" for the
+ * CSS. Names it doesn't know get "other".
  *
  * ── COST ──────────────────────────────────────────────────────────────────────
  * Zero requests. It never calls Proteus; it only reads HTML the widget already

@@ -60,10 +60,11 @@ function collect(payload: ApiPayload): ApiProduct[] {
 }
 
 /**
- * Puts "N in stock" right after `anchor`, or takes it away. Only touches the DOM
- * when something actually changes, so the observer that calls this settles.
+ * Puts "N in stock" ("N left" on a card) right after `anchor`, or takes it away.
+ * Only touches the DOM when something actually changes, so the observer that calls
+ * this settles.
  */
-function setLowStock(anchor: Element | null, qty: number | undefined) {
+function setLowStock(anchor: Element | null, qty: number | undefined, words = "in stock") {
   if (!anchor) return;
   const next = anchor.nextElementSibling;
   const existing = next?.classList.contains("hl-lowstock") ? next : null;
@@ -72,7 +73,7 @@ function setLowStock(anchor: Element | null, qty: number | undefined) {
     existing?.remove();
     return;
   }
-  const text = `${n} in stock`;
+  const text = `${n} ${words}`;
   if (existing) {
     if (existing.textContent !== text) existing.textContent = text;
     return;
@@ -90,7 +91,7 @@ function applyLowStock() {
     const price = card.querySelector(".proteus-product-price");
     const pid = card.querySelector<HTMLElement>(".proteus-wishlist-btn[data-pid]")?.dataset.pid;
     const byOption = !!card.querySelector(".proteus-price-view-options");
-    setLowStock(price, pid && !byOption ? stock.get(pid) : undefined);
+    setLowStock(price, pid && !byOption ? stock.get(pid) : undefined, "left"); // short: it shares the price's line
   }
   // Product page and pop-up: the id is in the share button's onclick.
   for (const share of Array.from(document.querySelectorAll(".proteus-detail-share-corner"))) {

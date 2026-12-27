@@ -64,13 +64,17 @@ export const CHECKOUT_SKIN_CSS = String.raw`@import url("https://fonts.googleapi
   --hl-bg-2: #0e110f;
   --hl-panel: #101512;
   --hl-panel-2: #151b17;
-  --hl-green: #3be87f;
-  --hl-green-dim: #1e7a47;
+  /* Same rule as globals.css: --hl-buy is only for the buttons that move an order
+     along (Proceed to Payment, Complete Order); everything else is deep green or
+     white. Red is only the discount tag and errors. */
+  --hl-buy: #2ea8ff;
+  --hl-on-buy: #08120b;
+  --hl-brand: #14402a;
+  --hl-brand-line: rgba(120, 190, 150, 0.35);
   --hl-white: #f3f7f1;
   --hl-muted: #a9b0a0;
   --hl-line: rgba(243, 247, 241, 0.09);
   --hl-line-2: rgba(243, 247, 241, 0.16);
-  --hl-on-green: #08120b;
   --hl-groovy: "Baloo 2", "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif;
   --hl-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -78,7 +82,7 @@ export const CHECKOUT_SKIN_CSS = String.raw`@import url("https://fonts.googleapi
 /* Native controls (radio buttons, scrollbars, date pickers) render dark too. */
 html {
   color-scheme: dark !important;
-  accent-color: var(--hl-green) !important;
+  accent-color: #4f9a74 !important;
 }
 
 /* ── PAGE ─────────────────────────────────────────────────────────────────── */
@@ -175,7 +179,8 @@ html body #shop_topnav a {
   color: var(--hl-muted) !important;
 }
 html body #shop_topnav a:hover {
-  color: var(--hl-green) !important;
+  color: var(--hl-white) !important;
+  text-decoration: underline !important;
 }
 html body #shop_topnav .form-control {
   background: var(--hl-bg-2) !important;
@@ -184,8 +189,8 @@ html body #shop_topnav .form-control {
 }
 html body #scquantity,
 html body .scquantity {
-  background: var(--hl-green) !important;
-  color: var(--hl-on-green) !important;
+  background: var(--hl-brand) !important;
+  color: #fff !important;
 }
 
 /* ── CARDS ────────────────────────────────────────────────────────────────── */
@@ -261,9 +266,9 @@ html body :is(.minimal-checkout .checkout-content,
 html body .modern-checkout-wrapper .checkout-header::before {
   display: none !important;
 }
-/* Their green rule under section headings, in our green. */
+/* Their bright green rule under section headings, quieter. */
 html body :is(.checkout-column.left) .section-header {
-  border-bottom: 2px solid var(--hl-green) !important;
+  border-bottom: 2px solid var(--hl-brand-line) !important;
 }
 /* "👤 Contact Information" */
 html body :is(.minimal-checkout .checkout-content,
@@ -276,7 +281,7 @@ html body :is(.minimal-checkout .checkout-content,
               .modern-checkout-wrapper .checkout-container,
               .checkout-column.left,
               .checkout-container .checkout-box) :is(.section-title i, .checkout-header i) {
-  color: var(--hl-green) !important;
+  color: var(--hl-white) !important;
 }
 
 /* ── INFO PANELS ──────────────────────────────────────────────────────────── */
@@ -326,8 +331,8 @@ html body :is(.minimal-checkout .checkout-content,
               .checkout-column.left,
               .checkout-container .checkout-box)
   :is(input, select, textarea):focus {
-  border-color: var(--hl-green) !important;
-  box-shadow: 0 0 0 3px rgba(59, 232, 127, 0.18) !important;
+  border-color: var(--hl-white) !important;
+  box-shadow: 0 0 0 3px rgba(243, 247, 241, 0.16) !important;
   outline: none !important;
 }
 html body :is(.minimal-checkout .checkout-content,
@@ -344,44 +349,44 @@ html body :is(.minimal-checkout .checkout-content) .auth-pill {
   color: var(--hl-muted) !important;
 }
 html body :is(.minimal-checkout .checkout-content) .auth-pill:hover {
-  border-color: var(--hl-green) !important;
-  background-color: rgba(59, 232, 127, 0.06) !important;
+  border-color: var(--hl-brand-line) !important;
+  background-color: rgba(30, 122, 71, 0.14) !important;
   color: var(--hl-white) !important;
 }
 html body :is(.minimal-checkout .checkout-content) .auth-pill.active {
-  background-color: var(--hl-green) !important;
-  border-color: var(--hl-green) !important;
-  color: var(--hl-on-green) !important;
+  background-color: var(--hl-brand) !important;
+  border-color: var(--hl-brand-line) !important;
+  color: #fff !important;
   font-weight: 700 !important;
 }
 
 /* ── BUTTONS ──────────────────────────────────────────────────────────────── */
-/* "Quick Login", "Proceed to Payment", "Complete Order" — the shop's own green. */
+/* "Proceed to Payment", "Complete Order" — the shop's buying blue. "Quick Login"
+   has the same class; it gets the deep green further down. */
 html body :is(.minimal-checkout .checkout-content,
               .modern-checkout-wrapper .checkout-container,
               .checkout-column.left,
               .checkout-container .checkout-box) :is(.btn-submit, .btn-primary, .button) {
-  background-color: var(--hl-green) !important;
+  background-color: var(--hl-buy) !important;
   border: 0 !important;
   border-radius: 10px !important;
-  color: var(--hl-on-green) !important;
+  color: var(--hl-on-buy) !important;
   font-family: var(--hl-groovy) !important;
   font-weight: 800 !important;
   letter-spacing: 0.02em !important;
-  box-shadow: 0 8px 28px rgba(59, 232, 127, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
 }
 html body :is(.minimal-checkout .checkout-content,
               .modern-checkout-wrapper .checkout-container,
               .checkout-column.left,
               .checkout-container .checkout-box) :is(.btn-submit, .btn-primary, .button) * {
-  color: var(--hl-on-green) !important;
+  color: var(--hl-on-buy) !important;
 }
 html body :is(.minimal-checkout .checkout-content,
               .modern-checkout-wrapper .checkout-container,
               .checkout-column.left,
               .checkout-container .checkout-box) :is(.btn-submit, .btn-primary, .button):hover {
-  background-color: #52f08f !important;
-  box-shadow: 0 10px 34px rgba(59, 232, 127, 0.34) !important;
+  background-color: #55b9ff !important;
 }
 html body :is(.minimal-checkout .checkout-content,
               .modern-checkout-wrapper .checkout-container,
@@ -389,6 +394,20 @@ html body :is(.minimal-checkout .checkout-content,
               .checkout-container .checkout-box) :is(.btn-submit, .btn-primary, .button):focus-visible {
   outline: 2px solid var(--hl-white) !important;
   outline-offset: 3px !important;
+}
+
+/* The card with the sign-in tabs in it is the sign-in step: its button isn't a
+   buying one, so it's deep green like Sign In on the site. */
+html body .minimal-checkout .checkout-content:has(.auth-pill) :is(.btn-submit, .btn-primary, .button) {
+  background-color: var(--hl-brand) !important;
+  border: 1px solid var(--hl-brand-line) !important;
+  color: #fff !important;
+}
+html body .minimal-checkout .checkout-content:has(.auth-pill) :is(.btn-submit, .btn-primary, .button) * {
+  color: #fff !important;
+}
+html body .minimal-checkout .checkout-content:has(.auth-pill) :is(.btn-submit, .btn-primary, .button):hover {
+  background-color: #1d5a3c !important;
 }
 
 /* ── ORDER SUMMARY TABLE ──────────────────────────────────────────────────── */
@@ -400,9 +419,9 @@ html body :is(.checkout-column.left) .order-review-table thead th {
 html body :is(.checkout-column.left) .order-review-table td.checkouttext_bottom {
   background-color: var(--hl-panel-2) !important;
 }
-/* Prices: green for what they pay, muted and struck through for what it was. */
+/* Prices: white for what they pay, muted and struck through for what it was. */
 html body :is(.checkout-column.left) .order-review-table :is(td.checkoutlinetotal, .price-sale) {
-  color: var(--hl-green) !important;
+  color: var(--hl-white) !important;
   font-weight: 700 !important;
 }
 html body :is(.checkout-column.left) .order-review-table .price-original {
@@ -411,14 +430,15 @@ html body :is(.checkout-column.left) .order-review-table .price-original {
   text-decoration: line-through !important;
 }
 /* The discount tag under a line item ("15% off"). Proteus draws a grey pill,
-   which on the dark card reads as a smudge — make it a green tag instead. */
+   which on the dark card reads as a smudge — make it the shop's red "% OFF"
+   badge instead. */
 html body :is(.checkout-column.left) .order-review-table :is(.badge, .deal-card-discount) {
-  background-color: rgba(59, 232, 127, 0.12) !important;
-  border: 1px solid rgba(59, 232, 127, 0.45) !important;
-  color: var(--hl-green) !important;
+  background-color: #d32f2f !important;
+  border: 0 !important;
+  color: #fff !important;
 }
 html body :is(.checkout-column.left) .order-review-table :is(.badge, .deal-card-discount) * {
-  color: var(--hl-green) !important;
+  color: #fff !important;
 }
 
 /* ── LINKS ────────────────────────────────────────────────────────────────── */
@@ -427,11 +447,13 @@ html body :is(.minimal-checkout .checkout-content,
               .checkout-column.left,
               .checkout-container .checkout-box)
   a:not(.btn-submit):not(.btn-primary):not(.button):not(.auth-pill) {
-  color: var(--hl-green) !important;
+  color: var(--hl-white) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
 }
 html body #continue_shop,
 html body #continue_shop * {
-  color: var(--hl-green) !important;
+  color: var(--hl-white) !important;
 }
 
 /* ── NOTES ────────────────────────────────────────────────────────────────── */
@@ -446,7 +468,7 @@ html body :is(.checkout-column.left) .notes-section {
 html body .container > h4.relateditemstitle {
   color: var(--hl-white) !important;
   font-family: var(--hl-groovy) !important;
-  border-bottom-color: var(--hl-green) !important;
+  border-bottom-color: var(--hl-brand-line) !important;
 }
 html body .container .row .relatedproducts {
   background: var(--hl-panel) !important;
@@ -459,6 +481,6 @@ html body .container .row .relatedproducts span:not(.related-price) {
   color: var(--hl-muted) !important;
 }
 html body .container .row .relatedproducts .related-price {
-  color: var(--hl-green) !important;
+  color: var(--hl-white) !important;
 }
 `;
