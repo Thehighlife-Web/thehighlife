@@ -83,6 +83,11 @@ function gridHeading(shop: HTMLElement): HTMLElement | null {
 function place(shop: HTMLElement): void {
   const heading = gridHeading(shop);
   if (!heading || heading.querySelector(`:scope > .${BOX}`)) return;
+  // The widget leaves the title blank for its flat, all-category grid.
+  const title = heading.querySelector(".proteus-category-heading");
+  if (title && !title.textContent?.trim() && new URLSearchParams(location.hash.slice(1)).get("cat") === "0") {
+    title.append(document.createTextNode("Featured products"));
+  }
   const box = build();
   const clear = heading.querySelector(":scope > .proteus-clear-filters");
   if (clear) clear.before(box);

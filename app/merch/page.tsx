@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import Nav from "../components/Nav";
 import HeaderClearance from "../components/HeaderClearance";
 import Footer from "../components/Footer";
-import { getMenu } from "@/lib/proteus";
+import { getMerch } from "@/lib/proteus";
 import { categoryMenuHref, store } from "@/data/site";
 import BrowseGrid from "../components/BrowseGrid";
 
@@ -13,14 +13,10 @@ export const metadata: Metadata = {
     "Batteries, grinders, papers, lighters and High Life gear at our West Babylon, NY dispensary. 21+.",
 };
 
-/** Proteus category slugs that count as merch/accessories. */
-const MERCH_SLUGS = ["accessories"];
-
 export default async function MerchPage() {
   // Never freeze unavailable inventory into a static page during a build.
   await connection();
-  const { products, live } = await getMenu();
-  const merch = products.filter((p) => MERCH_SLUGS.includes(p.category));
+  const { products: merch, live } = await getMerch();
 
   return (
     <>
@@ -34,7 +30,7 @@ export default async function MerchPage() {
 
           {!live ? (
             <p className="menu-note warn">
-              We can&rsquo;t check stock right now. <a href="/visit">Visit the shop</a> or{" "}
+              We can&rsquo;t check stock right now. <a href={categoryMenuHref("accessories")}>Try the live menu</a> or{" "}
               <a href={`mailto:${store.email}`}>email us</a> for availability.
             </p>
           ) : merch.length === 0 ? (

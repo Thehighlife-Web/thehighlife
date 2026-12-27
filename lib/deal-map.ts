@@ -2,8 +2,8 @@
  * Builds the product → deal map served by app/api/deal-map/route.ts (read the
  * notes there first: why it exists, and the Proteus rate-limit rules it keeps).
  *
- * Returns { coupons: { "<couponId>": [productId, …] } } for every product in the
- * categories the /menu rows show.
+ * Also report the number of products returned for each category so /shop can
+ * show the same totals without another round of category requests.
  */
 
 const BASE = "https://cart.proteus420.com/highlife/api_cart_v2.cfm";
@@ -11,7 +11,14 @@ const PARAMS = "accountId=1204&locationId=1";
 const TIMEOUT_MS = 20_000;
 
 type Product = { id?: number | string; coupons?: { id?: number | string }[] | null };
-export type DealMap = { coupons: Record<string, number[]> };
+export type DealMap = {
+  coupons: Record<string, number[]>;
+  counts?: Record<string, number>;
+};
+
+export function menuCategoryUrl(cat: number) {
+  return `${BASE}?action=products&cat=${cat}&page=1&limit=5000&${PARAMS}`;
+}
 
 export async function loadDealMap(revalidate: number): Promise<DealMap> {
   const get = async (url: string) => {
@@ -30,15 +37,27 @@ export async function loadDealMap(revalidate: number): Promise<DealMap> {
     ),
   ];
 
+  const counts: Record<string, number> = {};
   const byCoupon = new Map<number, Set<number>>();
+  // Drinks has a tile on /shop but is a child of Edibles, not a menu row.
+  const includeDrinks = !catIds.includes(13);
+  if (includeDrinks) catIds.push(13);
   for (const cat of catIds) {
     // One at a time on purpose — never a burst at Proteus. A category that fails
     // is skipped; the rest still count.
     let products: Product[] = [];
     try {
-      const data = (await get(`${BASE}?action=products&cat=${cat}&page=1&limit=5000&${PARAMS}`)) as {
+      const data = (await get(menuCategoryUrl(cat))) as {
+        success?: boolean;
+        pagination?: { totalCount?: number };
         products?: Product[];
       };
+      if (data?.success && Array.isArray(data.products)) {
+        const total = Number(data.pagination?.totalCount ?? data.products.length);
+        if (Number.isSafeInteger(total) && total >= 0) counts[cat] = total;
+      }
+      // Never expand coupon eligibility based on a subcategory request.
+      if (cat === 13 && includeDrinks) continue;
       products = data?.products ?? [];
     } catch {
       continue;
@@ -58,5 +77,5 @@ export async function loadDealMap(revalidate: number): Promise<DealMap> {
 
   const coupons: Record<string, number[]> = {};
   for (const [cid, ids] of byCoupon) coupons[String(cid)] = [...ids];
-  return { coupons };
+  return { coupons, counts };
 }

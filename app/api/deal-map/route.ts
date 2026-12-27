@@ -11,7 +11,7 @@ import { loadDealMap, type DealMap } from "@/lib/deal-map";
  * (`action=products&cat=N`, what "View All" loads) DO carry each product's
  * coupon — but they're hundreds of KB each, far too much for every shopper. So
  * this route reads them on a schedule (lib/deal-map.ts) and hands the browser
- * only { coupons: { "<couponId>": [productId, …] } } (a few KB).
+ * only the coupon map and per-category item counts (a few KB).
  *
  * There is no single "whole catalog" call: `cat=0` and no-cat both return just
  * the featured picks. Hence one request per category.
