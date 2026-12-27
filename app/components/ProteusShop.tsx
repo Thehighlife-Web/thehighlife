@@ -260,7 +260,7 @@ export default function ProteusShop({
     script.async = true;
     script.onload = init;
     document.body.appendChild(script);
-  }, []);
+  }, [kiosk, kioskTimeout, stock]);
 
   if (stock) {
     // A different id on purpose: every brand-skin rule in globals.css is scoped to
@@ -328,6 +328,12 @@ export default function ProteusShop({
       {/* Cards / List switch at the right of the heading above the products. */}
       {viewToggle && <ProductViewToggle kiosk={kiosk} />}
       <div id="proteus_shop" className="proteus-full-container" />
+      {!kiosk && (
+        <div className="hl-shop-loading" role="status">
+          Loading the shop…
+          <button type="button" onClick={() => window.location.reload()}>Reload</button>
+        </div>
+      )}
     </>
   );
 }

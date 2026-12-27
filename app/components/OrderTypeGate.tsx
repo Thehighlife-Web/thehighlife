@@ -58,10 +58,11 @@ type WidgetWindow = Window & {
   ProteusWidget?: { setShopType?: (t: string) => void };
 };
 
+type Selection = { token: string; saved: boolean };
 type OrderChoice = {
   options: OrderType[];
-  selected: string | null;
-  change: () => void;
+  selected: Selection | null;
+  change: (trigger: HTMLButtonElement) => void;
 };
 const OrderContext = createContext<OrderChoice | null>(null);
 
@@ -70,27 +71,32 @@ export function useOrderChoice() {
 }
 
 // The widget also updates this key if the shopper switches at the cart.
-export function currentOrderToken(): string | null {
+export function currentOrderToken(selected: Selection | null = null): string | null {
   // Use this tab's active widget first. Another tab may change the stored value.
   try {
     const active = window.ProteusWidget?.getShopType?.();
     if (typeof active === "string" && active) return active;
   } catch {}
+  // A full or read-only store can return an older value after a failed write.
+  if (selected && !selected.saved) return selected.token;
   try {
     return localStorage.getItem(STORAGE_KEY);
   } catch {
-    return null;
+    return selected?.token ?? null;
   }
 }
 
 export default function OrderTypeGate({ options, children }: { options: OrderType[]; children: ReactNode }) {
   const path = usePathname() ?? "";
   const [open, setOpen] = useState<"first" | "change" | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Selection | null>(null);
   const firstRef = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const pickedHere = useRef(false);
 
   /** Has this tab already been asked? */
   const askedHere = useCallback(() => {
+    if (pickedHere.current) return true;
     try {
       return sessionStorage.getItem(ASKED_KEY) === "1";
     } catch {
@@ -138,20 +144,25 @@ export default function OrderTypeGate({ options, children }: { options: OrderTyp
   // Hold the page still behind it and put the keyboard on the first choice.
   useEffect(() => {
     if (!open) return;
-    const previous = document.activeElement;
+    // A pointer click doesn't focus the button in every browser.
+    const previous = opener.current ?? document.activeElement;
     document.documentElement.classList.add("modal-open");
     firstRef.current?.focus();
     return () => {
       document.documentElement.classList.remove("modal-open");
-      if (open === "change" && previous instanceof HTMLElement) previous.focus();
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+      opener.current = null;
     };
   }, [open]);
 
   const pick = (token: string) => {
+    pickedHere.current = true;
+    let saved = false;
     try {
       // The answer persists — the widget reads it on every page and carries it
       // to checkout.
       localStorage.setItem(STORAGE_KEY, token);
+      saved = true;
     } catch {
       /* private mode: the widget will ask in its own time */
     }
@@ -161,16 +172,22 @@ export default function OrderTypeGate({ options, children }: { options: OrderTyp
     } catch {
       /* private mode: it may ask again on the next page; harmless */
     }
-    (window as WidgetWindow).ProteusWidget?.setShopType?.(token);
+    try {
+      (window as WidgetWindow).ProteusWidget?.setShopType?.(token);
+    } catch {
+      // A partially loaded widget can still read its stored choice at startup.
+      // Let the native picker appear if it needs to ask again.
+    }
     document.documentElement.removeAttribute(PENDING_ATTR);
-    setSelected(token);
+    setSelected({ token, saved });
     setOpen(null);
   };
 
-  const change = () => {
+  const change = (trigger: HTMLButtonElement) => {
     if (options.length < 2 || document.documentElement.dataset.age !== "ok") return;
+    opener.current = trigger;
     document.documentElement.setAttribute(PENDING_ATTR, "");
-    setOpen(selected || askedHere() ? "change" : "first");
+    setOpen(askedHere() ? "change" : "first");
   };
 
   // Only a shopper revisiting a previous choice can cancel the picker.

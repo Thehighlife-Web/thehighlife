@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Nav from "../components/Nav";
+import HeaderClearance from "../components/HeaderClearance";
 import Footer from "../components/Footer";
 import { categories, categoryMenuHref } from "@/data/site";
 import { getMenu } from "@/lib/proteus";
@@ -11,6 +13,8 @@ export const metadata: Metadata = {
 };
 
 export default async function ShopPage() {
+  // Never freeze unavailable inventory into a static page during a build.
+  await connection();
   const { products, live } = await getMenu();
 
   const counts = new Map<string, number>();
@@ -26,14 +30,11 @@ export default async function ShopPage() {
     <>
       <div className="rail" id="rail" />
       <Nav />
+      <HeaderClearance />
 
-      <section className="page">
+      <main className="page hl-info" id="top">
         <div className="wrap">
-          <h2>
-            Shop By
-            <br />
-            Category
-          </h2>
+          <h1>Shop by category</h1>
           <p className="page-lead">
             {live
               ? "Counts below are live — they reflect exactly what's on our shelves right now."
@@ -41,7 +42,7 @@ export default async function ShopPage() {
           </p>
 
           <div className="catgrid">
-            {categories.map((c, i) => {
+            {categories.map((c) => {
               const n = counts.get(c.slug) ?? 0;
               return (
                 <a
@@ -50,9 +51,7 @@ export default async function ShopPage() {
                   href={categoryMenuHref(c.slug)}
                   style={c.image ? { backgroundImage: `url('${c.image}')` } : undefined}
                 >
-                  <span className="arrow">↗</span>
-                  <span className="cn">{String(i + 1).padStart(2, "0")}</span>
-                  <h3>{c.name}</h3>
+                  <h2>{c.name}</h2>
                   <p>{c.desc}</p>
                   {n > 0 && <span className="cat-count">{n} in stock</span>}
                 </a>
@@ -69,7 +68,7 @@ export default async function ShopPage() {
             </a>
           </div>
         </div>
-      </section>
+      </main>
 
       <Footer />
     </>

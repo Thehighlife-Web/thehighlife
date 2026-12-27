@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { Product } from "@/lib/types";
 
 /* Shared product UI, used by both the menu browser and the deal pages. */
@@ -98,15 +98,28 @@ export function ProductModal({
   /** Where the "Shop in the Menu" link points (e.g. a brand-filtered menu). */
   shopHref?: string;
 }) {
+  const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    const el = dialog.current;
+    if (!el) return;
+    const previous = document.activeElement;
+    const controls = el.querySelectorAll<HTMLElement>("button:not(:disabled), a[href]");
+    const first = controls[0];
+    const last = controls[controls.length - 1];
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      if (e.key === "Tab" && e.target === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first)?.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     document.documentElement.classList.add("modal-open");
+    first?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener("keydown", onKey);
       document.documentElement.classList.remove("modal-open");
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
     };
   }, [onClose]);
 
@@ -115,6 +128,7 @@ export function ProductModal({
   return (
     <div className="modal-back" onClick={onClose} role="presentation">
       <div
+        ref={dialog}
         className="modal"
         role="dialog"
         aria-modal="true"
@@ -176,7 +190,7 @@ export function ProductModal({
               </div>
             )}
 
-            {!hasLab && (
+            {!hasLab && p.category !== "accessories" && (
               <p className="modal-nolab">
                 Lab details aren&rsquo;t published for this product yet — ask us in store and
                 we&rsquo;ll pull the COA for you.

@@ -44,7 +44,7 @@ export default function KioskAttract({ forceOpen = false }: { forceOpen?: boolea
   const [open, setOpen] = useState(forceOpen);
   const [deals, setDeals] = useState<Deal[]>([]);
   const [idx, setIdx] = useState(0);
-  const lastActive = useRef(Date.now());
+  const lastActive = useRef(0);
   const tick = useRef(0);
 
   /** Every guard that must hold for the screen to be up. Checked continuously. */
@@ -92,6 +92,7 @@ export default function KioskAttract({ forceOpen = false }: { forceOpen?: boolea
   // Track real interaction. Capture phase so we see it before anything swallows it.
   useEffect(() => {
     if (forceOpen) return;
+    lastActive.current = Date.now();
     const seen = () => {
       lastActive.current = Date.now();
       setOpen(false);

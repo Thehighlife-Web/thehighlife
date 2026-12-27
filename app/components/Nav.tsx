@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { store } from "@/data/site";
+import { shopCategories, store } from "@/data/site";
 import { openCart } from "@/lib/cart";
 import CategoryBar from "./CategoryBar";
 import DealBanner from "./DealBanner";
@@ -19,6 +19,8 @@ const LINKS = [
   { href: "/loyalty", label: "Rewards" },
   { href: "/visit", label: "Visit us" },
 ];
+// The shared category list already includes All Deals.
+const MOBILE_LINKS = [HOME, ...LINKS.filter(link => !shopCategories.some(c => c.href === link.href))];
 
 function Chevron() {
   return <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>;
@@ -35,25 +37,31 @@ function StoreNav({ path }: { path: string }) {
   const [initials, setInitials] = useState<string | null>(null);
   const [orderToken, setOrderToken] = useState<string | null>(null);
   const order = useOrderChoice();
-  const method = order?.options.find(o => o.token === (orderToken ?? order.selected));
+  const method = order?.options.find(o => o.token === orderToken);
   const menuRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!panel) return;
     const group = panel === "menu" ? menuRef.current : searchRef.current;
+    const breakpoint = window.matchMedia(panel === "menu" ? "(max-width: 64rem)" : "(max-width: 45rem)");
+    const dismiss = () => setPanel(null);
     function outside(event: Event) {
-      if (event.target instanceof Node && !group?.contains(event.target)) setPanel(null);
+      if (event.target instanceof Node && !group?.contains(event.target)) dismiss();
     }
     function escape(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      setPanel(null);
+      if (event.key !== "Escape" || event.isComposing) return;
+      event.preventDefault();
+      dismiss();
       group?.querySelector("button")?.focus();
     }
+    breakpoint.addEventListener("change", dismiss);
     document.addEventListener("pointerdown", outside);
     document.addEventListener("focusin", outside);
     document.addEventListener("keydown", escape);
     return () => {
+      breakpoint.removeEventListener("change", dismiss);
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("focusin", outside);
       document.removeEventListener("keydown", escape);
@@ -64,7 +72,7 @@ function StoreNav({ path }: { path: string }) {
   // not a guessed total. The selected method can also change inside the widget.
   useEffect(() => {
     function read() {
-      setOrderToken(currentOrderToken());
+      setOrderToken(currentOrderToken(order?.selected));
       const w = window.ProteusWidget;
       if (!w) return;
       try {
@@ -80,7 +88,15 @@ function StoreNav({ path }: { path: string }) {
     }
     const initial = window.setTimeout(read, 0);
     const timer = window.setInterval(read, 1500);
+    // Background tabs throttle timers. Re-read this tab's widget when it
+    // returns, and react immediately to another tab writing the shared key.
+    window.addEventListener("storage", read);
+    window.addEventListener("focus", read);
+    window.addEventListener("pageshow", read);
     return () => {
+      window.removeEventListener("storage", read);
+      window.removeEventListener("focus", read);
+      window.removeEventListener("pageshow", read);
       window.clearTimeout(initial);
       window.clearInterval(timer);
     };
@@ -89,7 +105,7 @@ function StoreNav({ path }: { path: string }) {
   function openAccount() {
     setPanel(null);
     const w = window.ProteusWidget;
-    if (w?.showLoginModal) {
+    if (path === "/menu" && w?.showLoginModal) {
       if (w.isAuthenticated?.()) w.showAccount?.();
       else w.showLoginModal();
       return;
@@ -97,9 +113,9 @@ function StoreNav({ path }: { path: string }) {
     window.location.href = "/menu?login=1";
   }
 
-  const links = LINKS.map(({href, label}) => (
+  const link = ({href, label}: { href: string; label: string }) => (
     <a key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</a>
-  ));
+  );
   const accountLabel = initials ? "Your account" : "Sign in";
   const city = store.addressLine2.replace(/\s+\d{5}$/, "");
 
@@ -134,21 +150,23 @@ function StoreNav({ path }: { path: string }) {
             }}
           >
             <div className={styles.mobileLinks}>
-              <a href={HOME.href}>{HOME.label}</a>
-              <a href="/menu">Menu</a>
-              {links}
+              {MOBILE_LINKS.map(link)}
               <button onClick={openAccount}>{accountLabel}</button>
             </div>
             <CategoryBar />
-            <div className={styles.more}><a href="/merch">Merch</a><a href="/about">About</a></div>
+            <div className={styles.more}>
+              {link({ href: "/merch", label: "Merch" })}
+              {link({ href: "/about", label: "About" })}
+            </div>
           </div>
         </div>
-        <div className={styles.links}>{links}</div>
+        <div className={styles.links}>{LINKS.map(link)}</div>
         <div className={styles.search} ref={searchRef}>
           <button
+            ref={searchButton}
             className={styles.searchToggle}
-            aria-label="Search products"
-            aria-controls="navsearch-input"
+            aria-label={panel === "search" ? "Close search" : "Search products"}
+            aria-controls="navsearch"
             aria-expanded={panel === "search"}
             onClick={() => setPanel(panel === "search" ? null : "search")}
           >
@@ -156,10 +174,21 @@ function StoreNav({ path }: { path: string }) {
               <circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 5 5" />
             </svg>
           </button>
-          <NavSearch expanded={panel === "search"} close={() => setPanel(null)} />
+          <NavSearch
+            expanded={panel === "search"}
+            close={() => {
+              if (panel === "search") searchButton.current?.focus();
+              setPanel(null);
+            }}
+          />
         </div>
         {order && order.options.length > 1 ? (
-          <button className={styles.method} data-change-order="" aria-haspopup="dialog" onClick={order.change}>
+          <button
+            className={styles.method}
+            data-change-order=""
+            aria-haspopup="dialog"
+            onClick={(event) => order.change(event.currentTarget)}
+          >
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
               <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="2.8" />
             </svg>
@@ -187,7 +216,7 @@ function StoreNav({ path }: { path: string }) {
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
               <path d="M4 7.5h16l.8 12a2 2 0 0 1-2 2H5.2a2 2 0 0 1-2-2zM8.5 9V6a3.5 3.5 0 0 1 7 0v3" />
             </svg>
-            <span>{cartCount ?? "Cart"}</span>
+            <span className={cartCount === null ? styles.cartWord : undefined}>{cartCount ?? "Cart"}</span>
           </button>
         </div>
       </div>

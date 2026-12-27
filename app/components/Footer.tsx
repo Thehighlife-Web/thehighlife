@@ -15,6 +15,7 @@ export default function Footer() {
           </a>
           <div role="navigation" aria-label="Shop">
             <a href="/menu">Menu</a>
+            <a href="/shop">Categories</a>
             <a href="/deals">Deals</a>
             <a href="/loyalty">Rewards</a>
             <a href="/merch">Merch</a>
@@ -30,10 +31,9 @@ export default function Footer() {
           </a>
           <a href="#top">Back to top</a>
         </div>
-        <div className="footlinks" role="navigation" aria-label="Legal">
+        <div className="footlinks" role="navigation" aria-label="Store information and policies">
           <a href="/about">About</a>
           <a href="/visit">Visit</a>
-          <a href="/loyalty">Loyalty</a>
           <a href="/faq">FAQ</a>
           <a href="/privacy">Privacy Policy</a>
           <a href="/terms">Terms of Service</a>

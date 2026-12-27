@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Baloo_2 } from "next/font/google";
 import "./globals.css";
 import "./storefront.css";
+import "./info-pages.css";
 import "./store-products.css";
 import AgeGate from "./components/AgeGate";
 import PromoPopup from "./components/PromoPopup";
@@ -208,10 +209,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ProteusLabColors />
         {/* A second "← Back" at the bottom of the product pop-up. No requests. */}
         <ProductModalBack />
-        {/* Microsoft Clarity heatmaps + session recordings (not on /kiosk or /signage). */}
-        <ClarityScript />
-        {/* Google Analytics 4: traffic, sources, pages (not on /kiosk or /signage). */}
-        <GoogleAnalytics />
+        {/* Keep review traffic out of the store's session recordings and sales funnel. */}
+        {process.env.HL_DEPLOY_PREVIEW !== "true" && (
+          <>
+            <ClarityScript />
+            <GoogleAnalytics />
+          </>
+        )}
         <WarnBand />
       </body>
     </html>

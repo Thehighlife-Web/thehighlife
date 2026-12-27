@@ -34,7 +34,7 @@ export default function DealsPage() {
       <div className="rail" id="rail" />
       <Nav />
 
-      <section className="page">
+      <main className="page" id="top">
         <div className="wrap order-wrap">
           <h1 className={styles.title}>This week&rsquo;s deals</h1>
           <p className={styles.note}>Choose a deal to see eligible items. Offers may change.</p>
@@ -52,7 +52,7 @@ export default function DealsPage() {
             offers — ask in store. Prices exclude tax. Must be 21+ with valid government ID.
           </p>
         </div>
-      </section>
+      </main>
 
       <Footer />
     </>

@@ -23,13 +23,13 @@ export default function MenuPage() {
       <div className="rail" id="rail" />
       <Nav />
 
-      <section className="page">
+      <main className="page" id="top">
         <div className="wrap order-wrap">
           {/* Our "View All Deals" button — off while running stock Proteus. */}
           {!PROTEUS_STOCK_WEBSITE && <MenuDealsMore />}
           <ProteusShop viewToggle />
         </div>
-      </section>
+      </main>
 
       <Footer />
     </>

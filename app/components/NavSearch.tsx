@@ -59,17 +59,22 @@ export default function NavSearch({ expanded, close }: { expanded: boolean; clos
       const widget = (window as WidgetWindow).ProteusWidget;
       if (field && typeof widget?._submitSearch === "function") {
         field.value = term;
-        widget._submitSearch();
-        inputRef.current?.blur();
-        close();
-        return;
+        try {
+          widget._submitSearch();
+          close();
+          return;
+        } catch {
+          // The widget may still be starting. Its URL search is also valid.
+        }
       }
     }
+    close();
     window.location.href = `/menu#view=products&search=${encodeURIComponent(term)}`;
   };
 
   return (
     <form
+      id="navsearch"
       className="navsearch"
       role="search"
       onSubmit={submit}
@@ -82,7 +87,7 @@ export default function NavSearch({ expanded, close }: { expanded: boolean; clos
         id="navsearch-input"
         type="search"
         className="navsearch-input"
-        placeholder="Search products, brands…"
+        placeholder="Search products"
         enterKeyHint="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
