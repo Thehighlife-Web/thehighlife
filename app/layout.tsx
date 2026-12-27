@@ -5,6 +5,11 @@ import "./storefront.css";
 import "./info-pages.css";
 import "./store-products.css";
 import "./entrance.css";
+import "./light.css";
+import "./light-pages.css";
+import "./light-shop.css";
+import "./light-cart.css";
+import { THEME_KEY } from "@/lib/theme";
 import AgeGate from "./components/AgeGate";
 import PromoPopup from "./components/PromoPopup";
 import OrderTypeGate from "./components/OrderTypeGate";
@@ -44,16 +49,20 @@ export const metadata: Metadata = {
 
 /**
  * Runs synchronously while the browser parses the HTML — BEFORE first paint.
- * Two jobs, both of which depend on client-only state:
+ * These CSS attributes depend on client-only state:
  *   1. data-age="ok"  — hides the 21+ gate for visitors who already confirmed,
  *                       with no flash of the gate (see Next.js "Preventing Flash
  *                       Before Hydration"). Absent = gate shows + scroll locked,
  *                       so it fails CLOSED.
  *   2. data-today="N" — highlights today's row in the hours table, in the STORE's
  *                       timezone (America/New_York), not the visitor's.
- * Both are plain attributes driving CSS, so React never has to reconcile them.
+ *   3. data-theme="light" — only when previously chosen on this browser.
  */
 const BOOT_SCRIPT = `(function(){
+// Dark is the storefront default, regardless of the operating system.
+try{if(!/^\\/(kiosk|signage)(\\/|$)/.test(location.pathname)&&localStorage.getItem("${THEME_KEY}")==="light"){
+  document.documentElement.dataset.theme="light";
+}}catch(e){}
 // Password reset. Proteus emails a link to the site ROOT as
 // "?action=newpass&u=UUID", but JSCart only reads those params where the widget
 // is mounted — so on the homepage nothing handled them and the visitor just

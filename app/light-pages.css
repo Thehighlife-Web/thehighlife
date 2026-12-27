@@ -1,0 +1,101 @@
+/* Public information pages and standalone deals. Keep the live shop and its
+   overlays independent of these cards, including the shop embedded in /deals. */
+html[data-theme="light"] main.hl-info,
+html[data-theme="light"] main.page:has(> .order-wrap > .deals-only) {
+  background: linear-gradient(var(--hl-sky), var(--bg) 30rem);
+}
+
+html[data-theme="light"] .hl-info :is(.page-cta, .menu-more) .btn.ghost {
+  background: var(--panel);
+}
+html[data-theme="light"] .hl-info :is(.page-cta, .menu-more) .btn.ghost:hover,
+html[data-theme="light"] .hl-info .loyalty-jump a:hover {
+  border-color: var(--hl-accent);
+  color: var(--hl-accent);
+}
+html[data-theme="light"] .hl-info :is(.page-cta, .menu-more, .contactline, .loyalty-jump,
+  .menu-note, .legal-doc, .faq-lead, .faq-item, .addr, .catgrid, .prodgrid) :focus-visible {
+  outline-color: var(--hl-accent);
+}
+
+/* Editorial text and FAQs */
+html[data-theme="light"] .hl-info :is(.about-copy p:not(.lede-para), .legal-doc p:not(.legal-lead),
+  .legal-doc li, .faq-lead, .faq-a, .catgrid p) {
+  color: var(--hl-secondary);
+}
+html[data-theme="light"] .hl-info :is(.about-copy strong, .contactline a, .addr-link:hover,
+  .infocard h2, .legal-doc h2, .legal-doc a, .faq-lead a, .faq-group h2) {
+  color: var(--hl-accent);
+}
+html[data-theme="light"] .hl-info .faq-mark::before,
+html[data-theme="light"] .hl-info .faq-mark::after {
+  background: var(--hl-accent);
+}
+
+/* The storefront image on /about has no overlaid copy. */
+html[data-theme="light"] .hl-info .about-photo { background-image: url('/images/storefront.webp'); }
+html[data-theme="light"] .hl-info :is(.statgrid, .hours, .infocard, .loyalty-jump a,
+  .rtier, .mgroup, .catgrid .hl-category, .prodgrid .prod),
+html[data-theme="light"] .order-wrap > .bundles .bundle {
+  box-shadow: var(--hl-card-shadow);
+}
+html[data-theme="light"] .hl-info :is(.stat, .hours, .loyalty-jump a, .rtier, .mgroup,
+  .catgrid .hl-category, .prod-img) {
+  background: var(--panel);
+  border-color: var(--line);
+}
+html[data-theme="light"] .hl-info :is(.stat .n, .addr .big, .rtier-pts, .rewards-tag, .member-title) {
+  text-shadow: none;
+}
+/* The seven existing data-today selectors read this text color locally. */
+html[data-theme="light"] .hl-info .hours { --green: var(--hl-accent); }
+
+/* Loyalty keeps bright fills for discount badges and darker green for type. */
+html[data-theme="light"] .hl-info .loyalty-title { color: var(--hl-ink); }
+html[data-theme="light"] .hl-info .rewards {
+  background: linear-gradient(150deg, var(--hl-sky), var(--bg) 75%);
+}
+html[data-theme="light"] .hl-info :is(.stat .n, .eyebrow, .loyalty-jump b, .rewards-lead b, .rewards-tag),
+html[data-theme="light"] .hl-info .rewards-fine li::before,
+html[data-theme="light"] .hl-info .member-how::before {
+  color: var(--hl-accent);
+}
+html[data-theme="light"] .hl-info .mgroup-icon {
+  stroke: var(--hl-accent);
+  filter: none;
+}
+html[data-theme="light"] .hl-info :is(.rtier-off, .member-pct) { box-shadow: none; }
+html[data-theme="light"] .hl-info .rtier-more .rtier-off {
+  color: var(--hl-accent);
+  border-color: currentColor;
+}
+html[data-theme="light"] .hl-info .rewards-x2 { filter: drop-shadow(0 12px 20px #16436620); }
+
+/* Directory and browse-only merch cards */
+html[data-theme="light"] .hl-info :is(.cat-count, .menu-note a, .menu-note.ok b,
+  .prodgrid .prod-brand, .prodgrid .prod-price .now, .prodgrid .prod:hover .prod-name) {
+  color: var(--hl-accent);
+}
+html[data-theme="light"] .hl-info .prodgrid .prod-noimg { background: var(--hl-sky); }
+
+/* Bundles are rendered separately from the third-party coupon grid. */
+html[data-theme="light"] .order-wrap > .bundles--holiday { background: var(--hl-sky); }
+html[data-theme="light"] .order-wrap > .bundles :is(.bundles-h, .hl-bundle-result[data-state="done"]) {
+  color: var(--hl-accent);
+}
+html[data-theme="light"] .order-wrap > .bundles .bundle-was { color: var(--hl-secondary); }
+html[data-theme="light"] .order-wrap > .bundles .hl-bundle-result[data-state="partial"] {
+  background: var(--hl-sky);
+  border-color: var(--line);
+}
+/* These base controls share !important declarations with the widget. */
+html[data-theme="light"] .order-wrap > .bundles .hl-bundle-note,
+html[data-theme="light"] .order-wrap > .bundles .hl-bundle-btn:disabled {
+  color: var(--hl-secondary) !important;
+}
+html[data-theme="light"] .order-wrap > .bundles .hl-bundle-btn:disabled {
+  background: var(--hl-sky) !important;
+}
+html[data-theme="light"] .order-wrap > .bundles .hl-bundle-btn:focus-visible {
+  outline-color: var(--hl-ink) !important;
+}
