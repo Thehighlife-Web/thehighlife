@@ -156,7 +156,7 @@
 }
 .row .cart:hover { background: #acffca; color: #080c0c; }
 
-@media (max-width: 73rem) {
+@media (max-width: 77rem) {
   .row { gap: 1rem; min-height: 5rem; }
   .links { gap: 1rem; }
   .logo { width: 7.2rem; }
@@ -171,6 +171,12 @@
   .panel { left: 0; }
   .mobileLinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: .5rem; padding-bottom: .5rem; border-bottom: 1px solid var(--line-2); }
 }
+/* Save room for the search field just above the two navigation changes. */
+@media (45rem < width <= 51rem), (64rem < width <= 70rem) {
+  .method small, .cartWord { display: none; }
+  .row, .actions { gap: .75rem; }
+  .header .cart { min-width: 2.8rem; padding-inline: .6rem; }
+}
 @media (max-width: 45rem) {
   .row { width: 92%; min-height: 4.45rem; gap: .7rem; }
   .logo { width: 6.6rem; }
@@ -182,6 +188,8 @@
   .method > svg { display: none; }
   .method small { font-size: .75rem; }
   .searchToggle { display: grid; place-items: center; width: 2rem; height: 2.75rem; }
+  .header .theme { width: 2.5rem; height: 2.5rem; }
+  .theme svg { width: 1.32rem; height: 1.32rem; }
   .search form {
     display: none;
     position: absolute;
@@ -194,33 +202,97 @@
   .header .cart { min-height: 2.55rem; min-width: 3.65rem; gap: .35rem; padding-inline: .75rem; font-size: .97rem; }
   .announcement { gap: .4rem; min-height: 2.1rem; font-size: .82rem; }
 }
+@media (max-width: 35rem) {
+  .row { gap: .4rem; width: 94%; }
+  .actions { gap: .4rem; }
+  .header .cart { min-width: 2.75rem; padding-inline: .55rem; }
+  .cartWord { display: none; }
+}
 @media (max-width: 32rem) {
   .account { display: none; }
   .trigger { width: 1.75rem; }
-  .row { gap: .55rem; }
-  .logo { width: 6rem; }
+  .logo { width: 6rem; flex-shrink: 1; min-width: 4rem; }
+  .header .method { flex-shrink: 1; }
+  .method small { display: none; }
 }
 @media (max-width: 27rem) {
   .announcement { font-size: .78rem; }
-  .method small { display: none; }
   .location { font-size: .8rem; }
-  .header .method { flex-shrink: 1; font-size: .84rem; }
-  .logo { flex-shrink: 1; min-width: 4rem; }
-}
-@media (max-width: 25rem) {
-  .cartWord { display: none; }
-  .header .cart { min-width: 2.75rem; padding-inline: .55rem; }
+  .header .method { font-size: .84rem; }
 }
 @media (max-width: 23rem) {
-  .row { gap: .3rem; }
+  .row { gap: .2rem; width: 96%; }
+  .actions { gap: .25rem; }
+  .header .theme { width: 2.3rem; height: 2.3rem; }
   .logo { width: 5rem; }
   .header .method { font-size: .8rem; }
   .method b svg { width: .8rem; }
-  .header .cart { padding-inline: .45rem; gap: .2rem; }
+  .header .cart { padding-inline: .4rem; gap: .2rem; }
   .header .cart svg { width: 1.14rem; }
   .announcement { font-size: .75rem; }
   .announcement button { gap: .2rem; }
   .announcement a svg { display: none; }
   .panel { padding: .5rem; }
   .panel a, .panel button { padding-inline: .6rem; font-size: .92rem; }
+}
+
+/* The circle and its entire hit area stay in the header, including on phones. */
+.theme {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 50%;
+}
+.theme > span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.theme > .moon, html[data-theme="light"] .theme > .sun { display: none; }
+html[data-theme="light"] .theme > .moon { display: grid; }
+.theme .sun { background: #1c2023; box-shadow: inset 0 0 0 1px #ffffff21; }
+.theme .moon { background: #e6f4ff; color: #125386; box-shadow: inset 0 0 0 1px #1572c126; }
+.theme:hover .sun { background: #243328; }
+.theme:hover .moon { background: #d4edff; }
+@media (prefers-reduced-motion: no-preference) {
+  .theme svg { transition: transform .25s ease; }
+  .theme:hover svg { transform: rotate(18deg); }
+  .theme:active svg { transform: scale(.85); }
+}
+
+html[data-theme="light"] .header:global(#nav) {
+  background: #fff;
+  color: var(--hl-ink);
+  box-shadow: 0 1px 0 var(--line), 0 4px 18px #0a33600a;
+}
+html[data-theme="light"] .row :is(a, button):not(.cart):hover,
+html[data-theme="light"] .row :is([aria-current="page"], [aria-expanded="true"]),
+html[data-theme="light"] .method > svg,
+html[data-theme="light"] .categories :is([href="/menu"], [href="/deals"]) {
+  color: var(--hl-accent);
+}
+html[data-theme="light"] .row :focus-visible { outline-color: #075ca0; }
+html[data-theme="light"] .method small,
+html[data-theme="light"] .search input::placeholder { color: var(--hl-secondary); }
+html[data-theme="light"] .panel {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: 0 1rem 3rem #12396029;
+}
+html[data-theme="light"] .panel :is(a, button):hover { background: var(--hl-sky); }
+html[data-theme="light"] .search form {
+  background: #f2f8fd;
+  border-color: var(--line-2);
+}
+html[data-theme="light"] .search input { color: var(--hl-ink); }
+html[data-theme="light"] .search form:focus-within { border-color: var(--hl-accent); }
+
+@media (max-width: 45rem) {
+  html[data-theme="light"] .search form {
+    box-shadow: 0 0 0 .6rem #fff, 0 .75rem 2rem #12396026;
+  }
 }

@@ -69,3 +69,18 @@
 .grid :global(#proteus_shop .proteus-deals-carousel) {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)) !important;
 }
+
+:global(html[data-theme="light"]) .note,
+:global(html[data-theme="light"]) .filters,
+:global(html[data-theme="light"]) .field input::placeholder {
+  color: var(--hl-secondary);
+}
+
+:global(html[data-theme="light"]) .field {
+  color: var(--hl-ink);
+  background: var(--panel);
+  border-color: #71889d;
+}
+
+:global(html[data-theme="light"]) .field:focus-within { outline-color: var(--hl-accent); }
+:global(html[data-theme="light"]) .field button { color: var(--hl-accent); }

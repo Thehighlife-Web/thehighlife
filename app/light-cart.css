@@ -1,0 +1,181 @@
+/* JSCart appends some overlays to body and others to the embedded shop.
+   Match its own panels in both places, leaving product details, the standalone
+   checkout, stock Proteus and the in-store screens alone. Its injected theme
+   and inline colors otherwise override the site palette. */
+html[data-theme="light"]:not([data-proteus-stock], .proteus-kiosk-active, [data-signage]) {
+  /* The full-page cart has a second back button and a location strip with
+     inline colors. Neither is part of the slide-out cart. */
+  & #proteus_shop .proteus-back-btn {
+    color: var(--hl-ink) !important;
+    background: var(--panel) !important;
+    border-color: var(--line-2) !important;
+  }
+  & #proteus_shop .proteus-back-btn:hover {
+    color: var(--hl-accent) !important;
+    border-color: currentColor !important;
+  }
+  & #proteus_shop .proteus-cart-view > div:has(> span > .fa-map-marker-alt) {
+    background: #e0eefc !important;
+    color: var(--hl-ink) !important;
+    & a { color: var(--hl-accent) !important; }
+  }
+  & #proteus_shop .proteus-empty-cart :is(p, .fa-shopping-cart) {
+    color: var(--hl-secondary) !important;
+    opacity: 1;
+  }
+  & #proteus_shop .proteus-empty-cart .proteus-clear-filters {
+    background: var(--hl-accent) !important;
+    color: #fff !important;
+  }
+
+  & :is(.proteus-modal-overlay:not(#proteus-product-modal), .proteus-cart-overlay) {
+    background-color: rgb(10 29 45 / 48%) !important;
+  }
+
+  & :is(.proteus-modal-overlay:not(#proteus-product-modal) .proteus-modal,
+         .proteus-modal-overlay:not(#proteus-product-modal) .proteus-auth-modal,
+         .proteus-cart-panel, .proteus-cart-drawer, .proteus-cart-sidebar, .proteus-mini-cart,
+         .proteus-user-dropdown, #proteus-cart-popup:not(.proteus-modal-overlay, .proteus-cart-overlay)) {
+    background: var(--panel) !important;
+    color: var(--hl-ink) !important;
+    border-color: var(--line-2) !important;
+    box-shadow: var(--hl-card-shadow);
+  }
+
+  & :is(.proteus-cart-summary, .proteus-cart-item, .proteus-account, #proteus-editprofile-form) {
+    background-color: var(--panel) !important;
+    border-color: var(--line) !important;
+  }
+
+  & :is(.proteus-modal-overlay:not(#proteus-product-modal), .proteus-cart-sidebar,
+         .proteus-cart-overlay, .proteus-cart-panel, .proteus-cart-drawer, .proteus-mini-cart,
+         .proteus-cart-summary, .proteus-cart-item, #proteus-cart-popup,
+         .proteus-user-dropdown, .proteus-account, #proteus-editprofile-form) {
+    color-scheme: light;
+    color: var(--hl-ink) !important;
+    font-family: var(--hl-body);
+    accent-color: var(--hl-accent);
+
+    & :is(.proteus-modal-header, .proteus-modal-body, .proteus-modal-footer,
+           .proteus-auth-panel, .proteus-auth-tabs, .proteus-reg-file,
+           .proteus-cart-header, .proteus-cart-body, .proteus-cart-items,
+           .proteus-cart-item, .proteus-cart-footer, .proteus-cart-summary,
+           .proteus-account-section, .proteus-order-card, .proteus-location-card,
+           .proteus-user-dropdown-item, .proteus-user-dropdown-header) {
+      background: var(--panel) !important;
+      border-color: var(--line) !important;
+      color: var(--hl-ink) !important;
+    }
+
+    & :is(h1, h2, h3, h4, label, .proteus-form-label, .proteus-choice-title,
+           .proteus-choice-btn-label, .proteus-cart-item-info, .proteus-cart-item-name,
+           .proteus-mini-item-name, .proteus-cart-item-price, .proteus-cart-total,
+           .proteus-cart-row, .proteus-location-name) {
+      color: var(--hl-ink) !important;
+      text-shadow: none;
+    }
+
+    & :is(small, .proteus-form-hint, .proteus-choice-btn-sub, .proteus-login-footer,
+           .proteus-choice-footer, .proteus-forgot-help, .proteus-line-size,
+           .proteus-location-address, .proteus-mini-item-price, .proteus-cart-empty,
+           .proteus-cart-item-meta, .proteus-cart-item-brand, .proteus-auth-tab) {
+      color: var(--hl-secondary) !important;
+    }
+
+    & :is(.proteus-confirm-icon, .proteus-location-service.available,
+           .proteus-nearmiss-item, .proteus-user-dropdown-discount,
+           .proteus-choice-btn i, .proteus-reg-file i, .proteus-verify-icon,
+           .proteus-member-price-value, .proteus-mini-auth button,
+           a:not([class*="-btn"]), [style*="color:#4caf50" i]:not([style*="background"]),
+           [style*="color: #4caf50" i]:not([style*="background"])) {
+      color: var(--hl-accent) !important;
+    }
+
+    & :is(.proteus-auth-tab, .proteus-modal-close, .proteus-cart-close, #proteus-auth-back) {
+      background: var(--panel) !important;
+      color: var(--hl-secondary) !important;
+    }
+    & :is(.proteus-auth-tab.active, .proteus-auth-tab:hover) {
+      color: var(--hl-accent) !important;
+      border-bottom-color: var(--hl-accent) !important;
+    }
+    & :is(.proteus-cart-close, .proteus-modal-close, .proteus-user-dropdown-item):hover {
+      background: var(--hl-sky) !important;
+      color: var(--hl-ink) !important;
+    }
+
+    /* Leave file upload previews, checkboxes and radio controls intact. */
+    & :is(.proteus-form-input, textarea, select, input:not([type="checkbox"], [type="radio"],
+           [type="file"], [type="button"], [type="submit"], [type="hidden"], [type="image"])) {
+      background-color: var(--panel) !important;
+      border-color: #71899d !important;
+      color: var(--hl-ink) !important;
+      caret-color: var(--hl-ink);
+    }
+    & :is(input, textarea)::placeholder { color: #526a7e !important; opacity: 1; }
+    & :is(input, textarea, select, button, a, [tabindex]):focus-visible {
+      outline: 2px solid #005aa9 !important;
+      outline-offset: 2px;
+    }
+    & :is(.has-error .proteus-form-input, [aria-invalid="true"]) {
+      border-color: #b22232 !important;
+    }
+    & :is(.proteus-form-error, #proteus-reg-error, #proteus-editprofile-error,
+           #proteus-login-error, .proteus-mini-item-remove, .proteus-cart-item-remove) {
+      background: #fff2f2 !important;
+      color: #a41f30 !important;
+      border-color: #e9abb4 !important;
+    }
+
+    & :is(.proteus-choice-btn, .proteus-location-shoptype-btn, .proteus-mini-item-qty button,
+           .proteus-qty-btn, .proteus-member-badge, .proteus-checkout-btn) {
+      background: var(--hl-sky) !important;
+      color: var(--hl-ink) !important;
+      border-color: var(--line-2) !important;
+    }
+    & :is(.proteus-choice-btn, .proteus-location-shoptype-btn):is(:hover, .active, .selected) {
+      background: #e3f9ec !important;
+      border-color: var(--hl-accent) !important;
+    }
+    & :is(.proteus-login-btn, .proteus-reg-submit, #proteus-editprofile-save):not(:disabled) {
+      color: var(--hl-ink) !important;
+      background: var(--hl-green) !important;
+    }
+    /* Proteus also uses checkout-btn for editing profiles and viewing orders.
+       Keep the blue purchase treatment specific to transaction controls. */
+    & :is(.proteus-checkout-btn[onclick*="ProteusWidget.checkout("],
+           .proteus-checkout-btn[onclick*="reorderAll("]):not(:disabled) {
+      background: var(--buy) !important;
+      color: var(--buy-ink) !important;
+    }
+    & :is(button, input, select, textarea):disabled {
+      background-color: #e1eaf1 !important;
+      color: var(--hl-secondary) !important;
+      cursor: not-allowed;
+    }
+  }
+
+  /* The store's own account recovery prompts and pickup note are inserted
+     after the widget renders. They must also work outside an overlay. */
+  & :is(.hl-account-link, .hl-instore-hint, #hl-pickup-time-hint) {
+    color: var(--hl-ink);
+    background: #edfbf3;
+    border-color: #8bc9a6;
+    overflow-wrap: anywhere;
+    & :is(.hl-account-link-title, .hl-instore-hint-title, .hl-instore-hint-body a, strong) {
+      color: var(--hl-accent) !important;
+      text-shadow: none;
+    }
+    & :is(.hl-account-link-body, .hl-instore-hint-body, span) { color: var(--hl-ink) !important; }
+    & :is(.hl-account-link-btn, .hl-instore-hint-btn) {
+      border-color: var(--hl-accent) !important;
+      background: var(--hl-green) !important;
+      color: var(--hl-ink) !important;
+      font-family: var(--hl-body);
+    }
+    & :is(.hl-account-link-btn--quiet, .hl-instore-hint-btn):not(:hover) {
+      background: var(--panel) !important;
+      color: var(--hl-accent) !important;
+    }
+  }
+}

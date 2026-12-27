@@ -8,6 +8,7 @@ import CategoryBar from "./CategoryBar";
 import DealBanner from "./DealBanner";
 import AnnounceBar from "./AnnounceBar";
 import NavSearch from "./NavSearch";
+import ThemeToggle from "./ThemeToggle";
 import { currentOrderToken, useOrderChoice } from "./OrderTypeGate";
 import styles from "./Nav.module.css";
 
@@ -195,6 +196,7 @@ function StoreNav({ path }: { path: string }) {
           <a className={styles.location} href="/visit">{city}</a>
         )}
         <div className={styles.actions}>
+          <ThemeToggle />
           <button className={styles.account} onClick={showAccount} aria-label={accountLabel} title={accountLabel}>
             {initials || (
               <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">

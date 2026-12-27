@@ -1,0 +1,212 @@
+/* JSCart injects its dark stylesheet at runtime, including literal colors.
+   Keep these overrides local to the public shop and its product dialog. */
+html[data-theme="light"] .page:has(> .order-wrap) {
+  background: var(--bg);
+  color: var(--hl-ink);
+}
+
+html[data-theme="light"] .order-wrap .menu-legal { color: var(--hl-secondary); }
+html[data-theme="light"] .order-wrap .hl-shop-loading button { color: var(--hl-accent); }
+
+html[data-theme="light"] :is(.order-wrap, .onsale-shop) #proteus_shop {
+  --hlc-bg: var(--bg);
+  --hlc-surf: var(--panel);
+  --hlc-surf-hi: var(--hl-sky);
+  --hlc-line: var(--line);
+  --hlc-ink: var(--hl-ink);
+  --hlc-muted: var(--hl-secondary);
+  --hlc-green: var(--hl-accent);
+  --hlc-onpill: #fff;
+  color-scheme: light;
+
+  /* Reserve the bright green for filled controls, with dark labels. */
+  & :is(.proteus-wishlist-btn.active, .proteus-badge-count, .proteus-scroll-arrow,
+    .proteus-deals-nav-btn, .proteus-deal-btn, .hl-filter-count, .hl-pf-apply,
+    .proteus-mobile-cat-chip.active, .proteus-subcat-chip.active) {
+    background: var(--hl-green) !important;
+    color: var(--hl-ink) !important;
+  }
+
+  & :is(.proteus-header-title, .proteus-recent-header, .proteus-recent-name,
+    .proteus-recent-price, .proteus-ac-name, .proteus-ac-price) {
+    color: var(--hl-ink);
+  }
+  & :is(.proteus-shoptype-change, .proteus-powered-by a, .proteus-ac-category,
+    .proteus-loading, .proteus-no-results, .proteus-search-clear, .hl-bundle-note) {
+    color: var(--hl-secondary) !important;
+  }
+  & :is(.proteus-category-view-all, .hl-deals-more, .proteus-shoptype-selector i,
+    .proteus-powered-by a:hover, .proteus-featured-header .fa-search,
+    .proteus-card-quickadd-success, .proteus-product-category, .proteus-price-view-options,
+    .proteus-member-price-value, .proteus-member-badge, .hl-bundle-result[data-state="done"]) {
+    color: var(--hl-accent) !important;
+  }
+  & :is(.proteus-recent-clear, .proteus-subcat-chip, .proteus-mobile-filter-close,
+    .proteus-autocomplete, .proteus-search-scope-select) {
+    background: var(--panel);
+    color: var(--hl-ink);
+    border-color: var(--line-2);
+  }
+  & :is(.proteus-autocomplete-item.active, .proteus-recent-clear:hover,
+    .proteus-recent-card img, .proteus-recent-card > div:has(.fa-image)) {
+    background: var(--hl-sky) !important;
+    color: var(--hl-ink);
+  }
+  & .proteus-clear-filters { background: var(--hl-accent); color: #fff; }
+  & .proteus-category-row-header { border-color: var(--line); }
+  & .proteus-tree-count { background: var(--hl-sky); }
+  & .proteus-tree-item.active .proteus-tree-count { background: var(--panel); }
+  & .proteus-tree-item:not(.active):not(.selected):has(> .proteus-tree-toggle.expanded) {
+    background: var(--hl-sky) !important;
+  }
+  & .hl-view-menu { box-shadow: var(--hl-card-shadow); }
+  & .proteus-search-input::placeholder { color: var(--hl-secondary) !important; }
+
+  /* The desktop selectors and the phone sort control both suppress the
+     native arrow. Reuse the phone control's existing size and position. */
+  & .proteus-filter-select, & .proteus-toolbar > #proteus-sort {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230a1d2d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    background-size: 12px 8px !important;
+    background-repeat: no-repeat !important;
+  }
+  & .proteus-filter-select { background-position: right 12px center !important; }
+  & :is(.proteus-filter-select, .proteus-mobile-filter-btn, .proteus-shoptype-selector,
+    .proteus-card-quickadd .proteus-qty-selector) {
+    border-color: var(--line-2) !important;
+  }
+  & :is(.proteus-filter-select, .proteus-mobile-filter-btn, .proteus-deal-card,
+    .hl-view-opt, .hl-view-btn, .hl-bundle-btn, .proteus-product-card :is(a, button, input)):focus-visible {
+    outline: 2px solid var(--hl-accent) !important;
+    outline-offset: -2px;
+  }
+
+  /* Keep the list's fixed image column and the shelf's flex sizing. */
+  & .proteus-product-card {
+    background: var(--panel) !important;
+    box-shadow: var(--hl-card-shadow);
+  }
+  & .proteus-product-card:not(.proteus-skeleton-card, .hl-view-list .proteus-products-grid > *) {
+    padding: clamp(.5rem, 1vw, .9rem) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 1.15rem !important;
+    background: var(--panel) !important;
+  }
+  & .proteus-product-image-wrapper { background: var(--bg); }
+  & .proteus-product-card .proteus-view-options-btn { padding-inline: .375rem !important; }
+  & :is(.hl-card-brand, .proteus-product-brand) { color: var(--hl-accent) !important; }
+  & .proteus-product-card :is(.proteus-price-original, .hl-lowstock, .proteus-product-dominance) {
+    color: var(--hl-secondary) !important;
+  }
+  & .proteus-product-card :is(.proteus-add-btn, .proteus-view-options-btn):not(:disabled) {
+    background: var(--buy) !important;
+    color: var(--buy-ink) !important;
+    border-color: transparent !important;
+  }
+  & :is(.proteus-add-btn, .proteus-view-options-btn, .hl-bundle-btn):disabled {
+    background: var(--hl-sky) !important;
+    color: var(--hl-secondary) !important;
+  }
+  & .proteus-skeleton {
+    background-image: linear-gradient(90deg, var(--hl-sky) 25%, var(--bg) 50%, var(--hl-sky) 75%);
+  }
+
+  /* The widget uses a dark green backdrop for artwork-free deals. */
+  & .proteus-deal-card--no-image .proteus-deal-name { color: white !important; }
+  & .proteus-deal-card--no-image .proteus-deal-discount { color: var(--hl-green) !important; }
+}
+
+/* Product dialogs and the mobile purchase bar are children of body. */
+html[data-theme="light"] body:has(:is(.order-wrap, .onsale-shop) #proteus_shop) {
+  & .proteus-sticky-atc {
+    background: var(--panel);
+    border-color: var(--line);
+  }
+  & :is(.proteus-sticky-atc-name, .proteus-sticky-atc-price) { color: var(--hl-ink); }
+
+  & :is(#proteus-product-modal, #proteus_shop .proteus-product-detail) {
+    /* The dark dialog replaces the site purchase colors locally. */
+    --buy: inherit;
+    --buy-ink: inherit;
+    color-scheme: light;
+
+    & :is(.proteus-modal-product, .proteus-modal-header, .proteus-modal-header :is(h1, h3)) {
+      background: var(--panel) !important;
+      color: var(--hl-ink) !important;
+      border-color: var(--line) !important;
+    }
+    & .proteus-detail-image-col { background: var(--bg); }
+    & .proteus-detail-image { background: var(--panel); color: var(--hl-secondary); }
+    & :is(.proteus-modal-close, .hl-modal-back) { color: var(--hl-accent) !important; }
+    & :is(.proteus-modal-close, .hl-modal-back):is(:hover, :focus-visible) {
+      background: var(--hl-green) !important;
+      color: var(--hl-ink) !important;
+    }
+    & :is(.proteus-detail-brand, .proteus-detail-dominance, .hl-lowstock, .proteus-labs-title i,
+      .proteus-detail-share-corner:hover, .proteus-related-price, .proteus-lab-label,
+      .proteus-member-badge, .proteus-member-price-value, .proteus-coupons-title,
+      .proteus-coupon-auto, .proteus-coupon-shop, .proteus-tab-btn.active, .proteus-coa-link,
+      .proteus-wc-ideal a, .proteus-wc-docs a, .proteus-product-options small) {
+      color: var(--hl-accent) !important;
+    }
+    & :is(.proteus-detail-price, .proteus-coupon-name, .proteus-short-description,
+      .proteus-description-title, .proteus-related-name, .proteus-variant-name,
+      .proteus-variant-price, .proteus-labs-title, .proteus-lab-value, .proteus-terpene-name,
+      .proteus-wc, .proteus-review-title, .proteus-reviews-score, .proteus-review-label,
+      .proteus-reviews-empty strong) {
+      color: var(--hl-ink) !important;
+    }
+    & :is(.proteus-detail-category, .proteus-detail-description, .proteus-description-text,
+      .proteus-detail-share-corner, .proteus-original-price, .proteus-price-original,
+      .proteus-coupon-req, .proteus-coupon-disclaimer, .proteus-option-label,
+      .proteus-variant-hint, .proteus-variant-price s, .proteus-terpene-title,
+      .proteus-terpene-value, .proteus-tab-btn, .proteus-tab-description, .proteus-tab-empty,
+      .proteus-rating-num, .proteus-review-body, .proteus-review-meta, .proteus-review-note,
+      .proteus-reviews-empty, .proteus-wc-tabs button, .proteus-wc-vid figcaption) {
+      color: var(--hl-secondary);
+    }
+    & :is(.proteus-product-options, .proteus-detail-share-corner:hover) { background: var(--hl-sky); }
+    & :is(.proteus-option-btn, .proteus-weight-btn, .proteus-variant-btn, .proteus-variant-item,
+      .proteus-qty-selector, .proteus-qty-input, .proteus-qty-btn, .proteus-lab-badge,
+      .proteus-terpene-badge, .proteus-thumbnail, .proteus-related-item,
+      .proteus-review, .proteus-review-input, .proteus-reviews-summary) {
+      background: var(--panel);
+      color: var(--hl-ink);
+      border-color: var(--line-2);
+    }
+    & :is(.proteus-option-btn, .proteus-weight-btn, .proteus-variant-btn,
+      .proteus-variant-item, .proteus-thumbnail, .proteus-qty-btn, .proteus-related-item):is(.active, :hover) {
+      background: #e7faed;
+      border-color: var(--hl-accent) !important;
+      color: var(--hl-ink);
+    }
+    & :is(.proteus-detail-add-btn, .proteus-add-btn):disabled {
+      background: var(--hl-sky);
+      color: var(--hl-secondary);
+    }
+    & :is(.proteus-tabs-nav, .proteus-detail-tabs, .proteus-wc-tabs, .proteus-review,
+      .proteus-terpene-breakdown, .proteus-detail-description) { border-color: var(--line); }
+    & :is(.proteus-coa-link, .proteus-wc-docs a) { background: var(--bg); border-color: var(--line-2); }
+    & :is(.proteus-coa-link:hover, .proteus-wc-docs a:hover, .proteus-coa-btn) {
+      background: var(--hl-accent);
+      color: white !important;
+    }
+    & :is(a, button, input):focus-visible { outline: 2px solid var(--hl-accent); outline-offset: 2px; }
+  }
+}
+
+/* Keep the native chart segments, dots and legend swatches in sync. */
+html[data-theme="light"] :is(#proteus-product-modal, #proteus_shop .proteus-product-detail) {
+  & :is(.cnp, [data-cann]) {
+    --cann-ink: var(--hl-ink);
+    --cann-soft: var(--hl-secondary);
+    --cann: var(--hl-accent);
+  }
+  & :is(.cnp-title, .cnp-head--plain span, .tpp-chart-mid span, .tpp-desc) {
+    color: var(--hl-secondary) !important;
+  }
+  & :is(.cnp-row, .cnp-sep) { border-color: var(--line) !important; }
+  & :is(.tpp, .tpp-chart-mid b, .tpp-sum-top) { color: var(--hl-ink) !important; }
+  & :is(.tpp-head, .tpp-sum-label, .tpp-sum-right b, .tpp-more) { color: var(--hl-accent) !important; }
+  & .tpp-bar { background: var(--line) !important; }
+  & .tpp svg circle:first-child { stroke: var(--line); }
+}

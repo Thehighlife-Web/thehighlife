@@ -1,0 +1,95 @@
+/* An explicit choice on the public storefront. Brand fills stay bright while
+   text links use a deeper green on pale surfaces. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f9ff;
+  --bg-2: #eaf4ff;
+  --panel: #fff;
+  --hl-ink: #0a1d2d;
+  --hl-secondary: #425b70;
+  --hl-accent: #067440;
+  --hl-sky: #eaf4ff;
+  --hl-card-shadow: 0 4px 14px #113e6a0a, 0 1px 3px #143e6810;
+  --white: var(--hl-ink);
+  --muted: var(--hl-secondary);
+  --line: rgb(24 70 107 / 15%);
+  --line-2: rgb(24 70 107 / 25%);
+  --glow: 0 4px 18px rgb(5 128 70 / 16%);
+  background: var(--bg);
+}
+
+/* These elements are designed to sit over artwork in either appearance. */
+html[data-theme="light"] :is(.agegate, .dealbar, .hl-rewards) {
+  --white: #f3f7f1;
+  --muted: #fff;
+  color: #fff;
+}
+html[data-theme="light"] .hl-rewards .hl-kicker { color: #d0ffdc; }
+html[data-theme="light"] .hl-home {
+  color: var(--hl-ink);
+  background: linear-gradient(#e3f2ff, #f8fcff 43rem, var(--bg) 78rem);
+}
+html[data-theme="light"] .hl-hero { box-shadow: 0 .65rem 1.8rem #0b529819; }
+html[data-theme="light"] .hl-category-art {
+  background: linear-gradient(157deg, #2287ef, #77cdfd 96%);
+  box-shadow: inset 0 0 0 1px #0a579e26;
+}
+html[data-theme="light"] .hl-home :is(.hl-more, .onsale-all, .dealslider-hint, .onsale-shop-loading a),
+html[data-theme="light"] .hl-visit :is(.hl-kicker, .addr-link:hover),
+html[data-theme="light"] .hl-footer a:hover { color: var(--hl-accent); }
+html[data-theme="light"] .hl-home :is(.hl-rail-btn, .dealslider-arrow, .liverow-tab:not(.on)) {
+  border-color: var(--line-2);
+  background: var(--panel);
+  color: var(--hl-ink);
+  box-shadow: var(--hl-card-shadow);
+}
+html[data-theme="light"] .hl-home :is(.hl-rail-btn, .dealslider-arrow, .liverow-tab:not(.on)):enabled:hover {
+  border-color: var(--hl-accent);
+  background: #e0ffed;
+  color: var(--hl-accent);
+}
+html[data-theme="light"] .hl-home .hl-rail-btn:disabled {
+  color: #8599aa;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-theme="light"] .hl-home .onsale-lead { color: var(--hl-secondary); }
+html[data-theme="light"] .hl-home :is(.statgrid, .hours, .hl-tour, .map) {
+  box-shadow: var(--hl-card-shadow);
+}
+html[data-theme="light"] .hl-home .hours {
+  background: var(--panel);
+  --green: var(--hl-accent);
+}
+html[data-theme="light"] .hl-home .stat { background: var(--panel); }
+html[data-theme="light"] .hl-home .stat .n { color: var(--hl-accent); text-shadow: none; }
+html[data-theme="light"] .hl-footer { background: #fff; color: var(--hl-ink); }
+html[data-theme="light"] .hl-footer p { color: var(--hl-secondary); }
+html[data-theme="light"] :is(.hl-home, .hl-footer, .ordertype, .promo) :focus-visible {
+  outline-color: #075ca0;
+}
+html[data-theme="light"] .hl-home :is(.hl-category, .hl-pill):focus-visible { outline-color: #fff; }
+
+/* The order picker can also open from the header after the theme changes. */
+html[data-theme="light"] .modal-back:has(.ordertype, .promo) { background: #08254270; }
+html[data-theme="light"] :is(.ordertype, .promo) {
+  background: var(--panel);
+  box-shadow: 0 1.6rem 5rem #102d4d40;
+  border-color: var(--line);
+}
+html[data-theme="light"] .ordertype-option {
+  background: #f6fbff;
+  border-color: var(--line);
+}
+html[data-theme="light"] .ordertype-option:is(:hover, :focus-visible) {
+  border-color: var(--hl-accent);
+  background: #ecfff3;
+}
+html[data-theme="light"] :is(.ordertype, .promo:not(.promo--image)) .modal-x {
+  background: var(--hl-sky);
+  color: var(--hl-ink);
+}
+html[data-theme="light"] .promo--image .modal-x { color: #fff; }
+html[data-theme="light"] .promo :is(.promo-tagline, .btn.ghost:hover, .promo-address:hover) {
+  color: var(--hl-accent);
+}
