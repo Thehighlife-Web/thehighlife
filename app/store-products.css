@@ -310,3 +310,31 @@ body:has(:is(.order-wrap, .onsale-shop) #proteus_shop) #proteus-product-modal .p
   cursor: pointer;
   padding: .65rem 1.1rem;
 }
+
+/* Recently viewed items are separate from the homepage's active shelf. */
+.onsale-shop #proteus_shop .proteus-recent-section { display: none !important; }
+
+/* Let a cart item use two lines on phones. The widget's single flex row
+   squeezes the name, quantity, remove control and total into 260px. */
+@media (max-width: 36rem) {
+  .order-wrap #proteus_shop .proteus-cart-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .75rem .5rem;
+  }
+  .order-wrap #proteus_shop .proteus-cart-item-info {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+  }
+  .order-wrap #proteus_shop .proteus-mini-item-qty {
+    flex-wrap: wrap;
+    gap: .25rem;
+  }
+  .order-wrap #proteus_shop .proteus-mini-item-qty button {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+  .order-wrap #proteus_shop .proteus-mini-item-remove {
+    margin-left: 0 !important;
+  }
+}

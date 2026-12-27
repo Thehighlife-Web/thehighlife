@@ -62,10 +62,12 @@ export default function ProteusShop({
   kiosk = false,
   kioskTimeout = 3,
   viewToggle = false,
+  onReady,
 }: {
   kiosk?: boolean;
   kioskTimeout?: number;
   viewToggle?: boolean;
+  onReady?: () => Promise<void>;
 } = {}) {
   const started = useRef(false);
   // The kiosk and the website have separate switches (data/proteus-stock.ts).
@@ -217,7 +219,7 @@ export default function ProteusShop({
       document.getElementById("hl-load-status")?.setAttribute("data-failed", "");
     };
     const init = () => {
-      void start().catch(failed);
+      void start().then(onReady).catch(failed);
     };
 
     if (window.ProteusWidget) {
@@ -237,7 +239,7 @@ export default function ProteusShop({
     script.onload = init;
     script.onerror = failed;
     document.body.appendChild(script);
-  }, [kiosk, kioskTimeout, stock]);
+  }, [kiosk, kioskTimeout, stock, onReady]);
 
   if (stock) {
     // A different id on purpose: every brand-skin rule in globals.css is scoped to

@@ -19,7 +19,7 @@ import ProteusShop from "./ProteusShop";
  * Each tab drives the shop through its own public controls:
  *   On Sale    showOnSale()                  — newest first (ProteusSortFix)
  *   A category filterByCategory(cat)         — Best Sellers order
- *   Top Sellers filterByCategory('') + popular
+ *   Top Sellers filterByCategory('0') + popular (flat all-products list)
  * filterByCategory keeps whatever sort is set, so sortBy('popular') is only sent
  * once, the first time a non-sale tab is opened.
  *
@@ -61,7 +61,7 @@ const tabHref = (t: LiveRowTab) =>
     ? "/menu#view=products&onsale=1"
     : t.key === "category"
       ? `/menu#view=products&cat=${t.cat}`
-      : "/menu#view=products&sort=popular";
+      : "/menu#view=products&cat=0&sort=popular";
 
 const tabCta = (t: LiveRowTab) =>
   t.key === "onsale" ? "View All On Sale" : t.key === "top" ? "View All Top Sellers" : `View All ${t.label}`;
@@ -78,6 +78,8 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
   const [busy, setBusy] = useState(false);
   const [active, setActive] = useState(0);
   const sortedByPopular = useRef(false);
+  const requested = useRef(0);
+  const updating = useRef(false);
 
   // 1. Mount the shop only when the row is about to come on screen.
   useEffect(() => {
@@ -131,7 +133,8 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
     if (!w) return;
     const push = history.pushState;
     history.pushState = function (this: History, ...args: Parameters<History["pushState"]>) {
-      return history.replaceState.apply(this, args);
+      if (args[0]?.proteusState) return history.replaceState.apply(this, args);
+      return push.apply(this, args);
     };
     try {
       if (tab.key === "onsale") {
@@ -141,48 +144,36 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
           await w.sortBy?.("popular");
           sortedByPopular.current = true;
         }
-        await w.filterByCategory?.(tab.key === "category" ? tab.cat : "");
+        // An empty category now opens the whole grouped catalog. Proteus
+        // uses the string "0" for the flat grid, which honors the sort.
+        await w.filterByCategory(tab.key === "category" ? tab.cat : "0");
       }
     } catch {
-      /* leave whatever the widget rendered; the "View All" link still works */
+      setDelayed(true);
+      return false;
     } finally {
       history.pushState = push;
     }
+    return true;
   }, []);
 
-  // Open the first tab as soon as the shop has loaded.
+  // Use the completion of the initial render even when the brand list is empty.
   useEffect(() => {
-    if (!mounted || !tabs.length) return;
-    let cancelled = false;
-    let tries = 0;
+    if (!mounted || (ready && !busy)) return;
     const timeout = window.setTimeout(() => setDelayed(true), 12000);
+    return () => window.clearTimeout(timeout);
+  }, [mounted, ready, busy]);
 
-    const go = async () => {
-      const w = window.ProteusWidget;
-      const loaded =
-        w &&
-        typeof w.showOnSale === "function" &&
-        typeof w.getBrands === "function" &&
-        w.getBrands().length > 0 &&
-        document.querySelector("#proteus_shop .proteus-layout, #proteus_shop .proteus-products-grid");
-      if (!loaded) {
-        if (!cancelled && tries++ < 120) setTimeout(go, 150);
-        return;
-      }
-      await apply(tabs[0]);
-      window.clearTimeout(timeout);
-      if (!cancelled) setReady(true);
-    };
-
-    go();
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timeout);
-    };
-  }, [mounted, tabs, apply]);
+  const startShelf = useCallback(async () => {
+    if (tabs.length && await apply(tabs[0])) {
+      setReady(true);
+      setDelayed(false);
+    }
+  }, [apply, tabs]);
 
   const pick = async (i: number) => {
-    if (i === active || busy) return;
+    if (i === requested.current && !delayed) return;
+    requested.current = i;
     setActive(i);
     // On phones the chips are one scrolling line, so the chosen one can sit off
     // screen. Bring it into view by moving the STRIP's own scroll — scrollIntoView
@@ -195,9 +186,23 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
         behavior: "smooth",
       });
     }
+    // Widget calls share one set of filters. Serialize them and honor the
+    // last tap during a pending request without flashing the wrong category.
+    if (updating.current) return;
+    updating.current = true;
     setBusy(true);
-    await apply(tabs[i]);
-    setBusy(false);
+    setDelayed(false);
+    try {
+      let next: number;
+      do {
+        next = requested.current;
+        const ok = await apply(tabs[next]);
+        if (ok) setDelayed(false);
+      } while (next !== requested.current);
+    } finally {
+      updating.current = false;
+      setBusy(false);
+    }
   };
 
   const current = tabs[active];
@@ -230,17 +235,17 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
 
       <div
         ref={hostRef}
-        className={ready ? "onsale-shop is-ready" : "onsale-shop"}
+        className={ready && !busy && !delayed ? "onsale-shop is-ready" : "onsale-shop"}
         aria-busy={(!ready && !delayed) || busy}
       >
-        {!ready && (
+        {(!ready || busy || delayed) && (
           <div className="onsale-shop-loading" role="status">
             {delayed ? (
               <span>The shelf is taking longer than usual. <a className="hl-more" href="/menu">Open the menu</a></span>
             ) : "Loading the shelf…"}
           </div>
         )}
-        {mounted && <ProteusShop />}
+        {mounted && <ProteusShop onReady={startShelf} />}
       </div>
     </>
   );
