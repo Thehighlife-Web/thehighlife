@@ -19,7 +19,7 @@ import ProteusShop from "./ProteusShop";
  * Each tab drives the shop through its own public controls:
  *   On Sale    showOnSale()                  — newest first (ProteusSortFix)
  *   A category filterByCategory(cat)         — Best Sellers order
- *   Top Sellers filterByCategory('0') + popular (flat all-products list)
+ *   Top Sellers filterByCategory('0') + popular (ProteusSortFix requests the top ten)
  * filterByCategory keeps whatever sort is set, so sortBy('popular') is only sent
  * once, the first time a non-sale tab is opened.
  *
@@ -64,7 +64,7 @@ const tabHref = (t: LiveRowTab) =>
       : "/menu#view=products&cat=0&sort=popular";
 
 const tabCta = (t: LiveRowTab) =>
-  t.key === "onsale" ? "View All On Sale" : t.key === "top" ? "View All Top Sellers" : `View All ${t.label}`;
+  t.key === "onsale" ? "View All On Sale" : t.key === "top" ? "View top sellers" : `View All ${t.label}`;
 
 export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
   // Nothing on sale today: drop that tab rather than open on an empty row.
@@ -77,6 +77,7 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
   const [delayed, setDelayed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [active, setActive] = useState(0);
+  const [topUnavailable, setTopUnavailable] = useState(false);
   const sortedByPopular = useRef(false);
   const requested = useRef(0);
   const updating = useRef(false);
@@ -144,9 +145,12 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
           await w.sortBy?.("popular");
           sortedByPopular.current = true;
         }
-        // An empty category now opens the whole grouped catalog. Proteus
-        // uses the string "0" for the flat grid, which honors the sort.
+        // "0" selects the flat grid. An empty value opens grouped rows.
         await w.filterByCategory(tab.key === "category" ? tab.cat : "0");
+        if (tab.key === "top") {
+          const count = hostRef.current?.querySelector<HTMLElement>("#proteus_shop")?.dataset.hlTopSellers;
+          setTopUnavailable(!Number(count));
+        }
       }
     } catch {
       setDelayed(true);
@@ -206,6 +210,7 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
   };
 
   const current = tabs[active];
+  const showUnavailable = current?.key === "top" && topUnavailable && !busy;
 
   return (
     <>
@@ -226,7 +231,7 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
           ))}
         </div>
 
-        {current && (
+        {current && !showUnavailable && (
           <a className="btn ghost onsale-all" href={tabHref(current)}>
             {tabCta(current)}
           </a>
@@ -235,12 +240,14 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
 
       <div
         ref={hostRef}
-        className={ready && !busy && !delayed ? "onsale-shop is-ready" : "onsale-shop"}
+        className={ready && !busy && !delayed && !showUnavailable ? "onsale-shop is-ready" : "onsale-shop"}
         aria-busy={(!ready && !delayed) || busy}
       >
-        {(!ready || busy || delayed) && (
+        {(!ready || busy || delayed || showUnavailable) && (
           <div className="onsale-shop-loading" role="status">
-            {delayed ? (
+            {showUnavailable ? (
+              <span>Top sellers are unavailable right now. <a className="hl-more" href="/menu">Browse the menu</a></span>
+            ) : delayed ? (
               <span>The shelf is taking longer than usual. <a className="hl-more" href="/menu">Open the menu</a></span>
             ) : "Loading the shelf…"}
           </div>

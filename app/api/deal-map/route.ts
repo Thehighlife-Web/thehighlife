@@ -11,10 +11,16 @@ import { loadDealMap, type DealMap } from "@/lib/deal-map";
  * (`action=products&cat=N`, what "View All" loads) DO carry each product's
  * coupon — but they're hundreds of KB each, far too much for every shopper. So
  * this route reads them on a schedule (lib/deal-map.ts) and hands the browser
- * only the coupon map and per-category item counts (a few KB).
+ * only public identifiers and per-category item counts.
  *
  * There is no single "whole catalog" call: `cat=0` and no-cat both return just
  * the featured picks. Hence one request per category.
+ *
+ * These same requests now use Proteus's Best Sellers order. If every public
+ * category succeeds, include up to 20 eligible IDs per category, excluding
+ * Promos. JSCart requests that pool by ID when showing Top Sellers so Proteus
+ * can rank across categories with current stock and customer-specific prices.
+ * No prices or shopper information are stored in this response.
  *
  * ⚠️ PROTEUS RATE LIMIT — same rules as app/api/storewide-deal/route.ts:
  *  - `revalidate = 900` makes the response static and rebuilt in the background
@@ -24,8 +30,8 @@ import { loadDealMap, type DealMap } from "@/lib/deal-map";
  *    fetch into `no-store`, i.e. a dozen Proteus requests per page view.
  *  - The category lists are fetched ONE AT A TIME, never in a burst.
  *  So: at most ~12 GETs per 15 minutes (plus once per build), from the web host,
- *  never from the store's own IP (which the kiosks use). Shoppers' browsers make
- *  no Proteus calls for this.
+ *  never from the store's own IP (which the kiosks use). The storefront swaps
+ *  the Top Sellers grid request for its native ID lookup.
  *
  * Each fetch gives up after 20s, so a slow Proteus can't hang a build (this route
  * is prerendered at build time). Always answers 200; on any failure the map is

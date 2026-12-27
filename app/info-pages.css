@@ -17,7 +17,7 @@ main.hl-info {
   text-shadow: none;
   text-wrap: balance;
 }
-.hl-info :is(.legal-doc, .faq-group, .infocard, .cat) h2 {
+.hl-info :is(.legal-doc, .faq-group, .infocard) h2 {
   font: 800 clamp(1.15rem, 1.7vw, 1.45rem)/1.25 var(--hl-body);
   text-transform: none;
   letter-spacing: -.02em;
@@ -40,24 +40,46 @@ main.hl-info {
 .hl-info .prod-name { font-size: 1rem; }
 .hl-info .modal-buy { flex-wrap: wrap; }
 
-/* Protect the count above the tile copy when a long label wraps. */
-@media (min-width: 901px) {
-  /* A three-column layout with one tile left over ends in two pairs. */
+/* The directory adds descriptions and live counts below the same home icons. */
+.hl-info .catgrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(.75rem, 1.5vw, 1.4rem);
+  margin-top: var(--info-gap);
+}
+.catgrid .hl-category {
+  display: flex;
+  flex-direction: column;
+  background: #161a1b;
+  text-align: center;
+}
+.catgrid .hl-category-art { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.catgrid p {
+  margin: .9rem .65rem;
+  font: 500 .94rem/1.38 var(--hl-body);
+  text-wrap: pretty;
+  color: #e5e9e8;
+}
+.catgrid .cat-count {
+  color: var(--hl-green);
+  font: 800 .875rem/1.3 var(--hl-body);
+  margin-top: auto;
+  padding-bottom: .95rem;
+}
+.catgrid a:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+@media (max-width: 930px) {
   .hl-info .catgrid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .hl-info .cat { grid-column: span 2; }
-  .hl-info .catgrid:has(> :last-child:nth-child(3n+1)) > .cat:nth-last-child(-n+4) {
-    grid-column: span 3;
-  }
+  .catgrid .hl-category { grid-column: span 2; }
+  .catgrid > .hl-category:nth-last-child(-n+4) { grid-column: span 3; }
+  .catgrid .hl-category-art { aspect-ratio: 1.38; }
 }
-.hl-info .cat { padding: 4.5rem 1.35rem 1.5rem; }
-.hl-info .cat-count { top: 1.35rem; left: 1.35rem; font-size: .8rem; }
-.hl-info .cat h2 {
-  color: white;
-  font: 400 clamp(1.45rem, 2.5vw, 2rem)/1.15 var(--hl-display);
+@media (max-width: 650px) {
+  .hl-info .catgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catgrid > .hl-category:nth-child(n) { grid-column: auto; }
+  .catgrid .hl-category-art { aspect-ratio: 1.14; }
+  .catgrid p { font-size: .855rem; }
 }
-.hl-info .cat:hover h2 { color: var(--hl-green); }
-.hl-info .cat p { font-size: .95rem; color: #fafbf9; }
-.hl-info .cat:focus-visible { outline: 3px solid white; outline-offset: -5px; }
 
 /* Keep jump targets and keyboard focus below the measured fixed navigation. */
 .hl-info :is(#rewards, #member-discounts, a, button, summary),

@@ -6,18 +6,20 @@
  * show the same totals without another round of category requests.
  */
 
-const BASE = "https://cart.proteus420.com/highlife/api_cart_v2.cfm";
+import { eligibleSellers, MENU_API as BASE, type SellerProduct } from "./topSellers";
+
 const PARAMS = "accountId=1204&locationId=1";
 const TIMEOUT_MS = 20_000;
 
-type Product = { id?: number | string; coupons?: { id?: number | string }[] | null };
+type Product = SellerProduct & { coupons?: { id?: number | string }[] | null };
 export type DealMap = {
   coupons: Record<string, number[]>;
   counts?: Record<string, number>;
+  bestSellerCandidates?: number[];
 };
 
 export function menuCategoryUrl(cat: number) {
-  return `${BASE}?action=products&cat=${cat}&page=1&limit=5000&${PARAMS}`;
+  return `${BASE}?action=products&cat=${cat}&sortby=popular&page=1&limit=5000&${PARAMS}`;
 }
 
 export async function loadDealMap(revalidate: number): Promise<DealMap> {
@@ -29,13 +31,14 @@ export async function loadDealMap(revalidate: number): Promise<DealMap> {
 
   // The categories the rows show, in the menu's own grouping.
   const rows = (await get(`${BASE}?action=products_by_category&${PARAMS}`)) as {
-    categories?: { id?: number | string }[];
+    success?: boolean;
+    categories?: { id?: number | string; name?: string }[];
   };
-  const catIds = [
-    ...new Set(
-      (rows?.categories ?? []).map((c) => Number(c?.id)).filter((id) => Number.isFinite(id) && id > 0),
-    ),
-  ];
+  const categories = rows?.categories ?? [];
+  const catIds = [...new Set(categories.map(c => Number(c?.id)).filter(id => Number.isSafeInteger(id) && id > 0))];
+  // Keep the Promos row in the existing coupon map, never in the ranking.
+  const pending = new Set(categories.filter(c => Number(c?.id) !== 45 && !/promos/i.test(c?.name ?? "")).map(c => Number(c?.id)));
+  const candidates = new Set<number>();
 
   const counts: Record<string, number> = {};
   const byCoupon = new Map<number, Set<number>>();
@@ -55,6 +58,11 @@ export async function loadDealMap(revalidate: number): Promise<DealMap> {
       if (data?.success && Array.isArray(data.products)) {
         const total = Number(data.pagination?.totalCount ?? data.products.length);
         if (Number.isSafeInteger(total) && total >= 0) counts[cat] = total;
+        if (pending.has(cat)) {
+          // Extra candidates let the live lookup replace recent sellouts.
+          for (const row of eligibleSellers(data.products, 20)) candidates.add(Number(row.id));
+          pending.delete(cat);
+        }
       }
       // Never expand coupon eligibility based on a subcategory request.
       if (cat === 13 && includeDrinks) continue;
@@ -77,5 +85,11 @@ export async function loadDealMap(revalidate: number): Promise<DealMap> {
 
   const coupons: Record<string, number[]> = {};
   for (const [cid, ids] of byCoupon) coupons[String(cid)] = [...ids];
-  return { coupons, counts };
+  const result: DealMap = { coupons, counts };
+  if (rows.success && !pending.size && candidates.size) {
+    // The pool is deliberately unordered by sales. Proteus ranks it globally
+    // for the current shopper, after the browser requests the Top Sellers tab.
+    result.bestSellerCandidates = [...candidates].sort((a, b) => a - b);
+  }
+  return result;
 }

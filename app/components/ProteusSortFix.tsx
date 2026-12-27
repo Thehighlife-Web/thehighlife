@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { FIXED_SORTS, sortByNewest, sortProducts } from "@/lib/sortProducts";
+import { loadTopSellers, topSellersRequest } from "@/lib/topSellers";
 
 /**
  * Makes the menu's "Price" and "Name" sort options actually sort.
@@ -27,15 +28,24 @@ import { FIXED_SORTS, sortByNewest, sortProducts } from "@/lib/sortProducts";
  * not just within a page. The "All" view is one short list from Proteus to begin
  * with; this orders it.
  *
- * Every other sort (weight, newest, best sellers, on sale, THC) passes through
- * untouched, as does anything that isn't the products call. If the response
- * isn't the JSON we expect, Proteus's own response is handed back unchanged.
+ * For Top Sellers, cat=0 only ranks featured picks. Give Proteus the candidate
+ * IDs across public categories instead. It still does the ranking and pricing.
+ * Other category sorts and filtered Best Sellers lists pass through unchanged.
  * Same wrapping pattern as ProteusSearchFix, with its own remount guard.
  *
  * This is Proteus's bug and worth reporting.
  */
 
 type PatchedFetch = typeof fetch & { __hlSortPatched?: true };
+
+function withProducts(res: Response, data: unknown) {
+  // The body is re-encoded, so the old length/encoding no longer describe it.
+  const headers = new Headers(res.headers);
+  headers.delete("content-length");
+  headers.delete("content-encoding");
+  headers.set("content-type", "application/json; charset=utf-8");
+  return new Response(JSON.stringify(data), { status: res.status, statusText: res.statusText, headers });
+}
 
 function sortOf(input: RequestInfo | URL): string | null {
   try {
@@ -103,7 +113,24 @@ export default function ProteusSortFix() {
       });
     void noteLoaded;
 
+    const shop = document.getElementById("proteus_shop");
     const patched = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const request = topSellersRequest(location.pathname, input, init);
+      if (shop && request) {
+        // Keep this marker across JSCart's five-minute cache hits. The widget
+        // only replaces the container's children on navigation.
+        delete shop.dataset.hlTopSellers;
+        try {
+          const result = await loadTopSellers(request, original);
+          if (result) {
+            const response = withProducts(result.response, result.data);
+            shop.dataset.hlTopSellers = String(result.data.products.length);
+            return response;
+          }
+        } catch {
+          // Preserve the original featured-products view if ranking fails.
+        }
+      }
       const res = await original(input, init);
       const sortby = sortOf(input);
       if (!sortby || !res.ok) return res;
@@ -114,16 +141,7 @@ export default function ProteusSortFix() {
           sortby === "newest"
             ? sortByNewest(data.products, firstSeen)
             : sortProducts(data.products, sortby);
-        // The body is re-encoded, so the old length/encoding no longer describe it.
-        const headers = new Headers(res.headers);
-        headers.delete("content-length");
-        headers.delete("content-encoding");
-        headers.set("content-type", "application/json; charset=utf-8");
-        return new Response(JSON.stringify(data), {
-          status: res.status,
-          statusText: res.statusText,
-          headers,
-        });
+        return withProducts(res, data);
       } catch {
         return res; // never let the fix be why the menu fails to load
       }

@@ -420,19 +420,6 @@
 
   /* categories */
   .shop{border-top:1px solid var(--line);background:linear-gradient(180deg,var(--bg-2),var(--bg))}
-  .catgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:48px}
-  .cat{background-color:var(--bg);background-size:cover;background-position:center;padding:30px 28px;min-height:270px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;cursor:pointer;overflow:hidden;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
-  .cat::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,10,.28),rgba(8,9,10,.5) 42%,rgba(8,9,10,.92));z-index:0;transition:background .4s}
-  .cat:hover::before{background:linear-gradient(180deg,rgba(8,9,10,.15),rgba(18,59,34,.5) 42%,rgba(8,9,10,.94))}
-  .cat>*{position:relative;z-index:1}
-  .cat .cn{font-family:var(--mono);font-size:12px;color:var(--green);letter-spacing:.1em}
-  .cat h3{font-family:var(--groovy);font-weight:700;text-transform:uppercase;font-size:clamp(26px,3.4vw,42px);line-height:.92;margin:18px 0 0;text-shadow:var(--ol-md);transition:color .3s}
-  .cat:hover h3{color:var(--green)}
-  .cat p{color:rgba(243,247,241,.82);font-size:13.5px;margin:12px 0 0;max-width:32ch}
-  .cat .arrow{position:absolute;top:30px;right:28px;font-family:var(--mono);color:var(--muted);transition:.3s;opacity:0;transform:translateX(-6px)}
-  .cat:hover .arrow{opacity:1;transform:none;color:var(--green)}
-  @media(max-width:900px){.catgrid{grid-template-columns:repeat(2,1fr)}}
-  @media(max-width:560px){.catgrid{grid-template-columns:1fr}}
 
   /* ---------- homepage point rewards (components/Rewards.tsx) ---------- */
   .rewards{border-top:1px solid var(--line);overflow:hidden;
@@ -785,18 +772,6 @@
   .navlinks a.on{color:var(--green)}
 
   /* deals page */
-
-/* shop page — category tiles are links here */
-  a.cat{text-decoration:none;color:inherit}
-  /* tiles with no photo yet — deliberate brand gradient, not a broken image */
-  .cat.no-photo{background-color:var(--panel);
-    background-image:radial-gradient(120% 90% at 72% 12%,rgba(59,232,127,.24),transparent 62%)}
-  .cat.no-photo::before{background:linear-gradient(180deg,rgba(8,9,10,.1),rgba(8,9,10,.4) 45%,rgba(8,9,10,.85))}
-  .cat.no-photo:hover::before{background:linear-gradient(180deg,rgba(8,9,10,.05),rgba(18,59,34,.45) 45%,rgba(8,9,10,.9))}
-  .cat-count{position:absolute;top:28px;left:28px;z-index:1;font-family:var(--mono);font-size:10.5px;
-    letter-spacing:.08em;text-transform:uppercase;color:#05130A;background:var(--green);
-    padding:4px 10px;border-radius:100px;font-weight:700}
-  .page .catgrid{margin-top:44px}
 
   /* visit page */
   .visit-photo{height:220px;border-radius:16px;border:1px solid var(--line);

@@ -324,7 +324,7 @@ export const promoPopup: TextPromo | ImagePromo | null = {
  *   onsale    → JSCart's showOnSale(), ordered biggest saving first (ProteusSortFix)
  *   category  → filterByCategory(cat), ordered Best Sellers. `cat` is JSCart's real
  *               category id — the same ones as `shopCategories` above.
- *   top       → no category + Best Sellers ("Top Sellers")
+ *   top       → ten in-stock items in Proteus Best Sellers order across categories
  *
  * Reorder or swap these freely; the first one is what the row opens on (if
  * nothing is on sale, the On Sale tab drops out and the next one opens).
@@ -515,11 +515,7 @@ export function dealMatchesProduct(
 export type Category = {
   name: string;
   desc: string;
-  /**
-   * Path to the tile photo. Leave "" and the tile renders an on-brand
-   * gradient instead. To add a photo: drop the file in
-   * public/images/categories/ and put its path here.
-   */
+  /** Transparent category icon shared by the home rail and /shop. */
   image: string;
   /** matches the category name used by the Proteus menu */
   slug: string;
@@ -529,61 +525,61 @@ export const categories: Category[] = [
   {
     name: "Flower",
     desc: "Jarred eighths, ounces & singles from New York growers",
-    image: "/images/categories/flower-clouds.webp",
+    image: "/images/categories/flower-icon.webp",
     slug: "flower",
   },
   {
     name: "Pre-Rolls",
     desc: "Singles, packs & infused — rolled and ready to spark",
-    image: "/images/categories/prerolls-clouds.webp",
+    image: "/images/categories/prerolls-icon.webp",
     slug: "pre-rolls",
   },
   {
     name: "Vapes",
     desc: "510 carts, all-in-one disposables & live-resin pens",
-    image: "/images/categories/vapes-clouds.webp",
+    image: "/images/categories/vapes-icon.webp",
     slug: "vapes",
   },
   {
     name: "Edibles",
     desc: "Gummies, chocolate & drinks, precisely dosed",
-    image: "/images/categories/edibles-clouds.webp",
+    image: "/images/categories/edibles-icon.webp",
     slug: "edibles",
   },
   {
     name: "Concentrates",
     desc: "Rosin, badder, diamonds, sauce & sugar",
-    image: "/images/categories/concentrate-clouds.webp",
+    image: "/images/categories/concentrate-icon.webp",
     slug: "concentrate",
   },
   {
     name: "Accessories",
     desc: "Batteries, grinders, papers, lighters & tips",
-    image: "/images/categories/accessories-clouds.webp",
+    image: "/images/categories/accessories-icon.webp",
     slug: "accessories",
   },
   {
     name: "Drinks",
     desc: "Cannabis beverages, from seltzers to sodas",
-    image: "/images/categories/drinks-clouds.webp",
+    image: "/images/categories/drinks-icon.webp",
     slug: "drinks",
   },
   {
     name: "Topicals",
     desc: "Balms, lotions & roll-ons for targeted relief",
-    image: "/images/categories/topicals-clouds.webp",
+    image: "/images/categories/topicals-icon.webp",
     slug: "topicals",
   },
   {
     name: "Tinctures",
     desc: "Sublingual drops & oils, measured to the milligram",
-    image: "/images/categories/tinctures-clouds.webp",
+    image: "/images/categories/tinctures-icon.webp",
     slug: "tinctures",
   },
   {
     name: "CBD",
     desc: "CBD-forward products for everyday relief",
-    image: "/images/categories/cbd-clouds.webp",
+    image: "/images/categories/cbd-icon.webp",
     slug: "cbd",
   },
 ];

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { TOP_SELLER_LIMIT } from "@/lib/topSellers";
 
 /**
  * "Cards ⊞ ▾" / "List ☰" switch for the product list (/menu and the kiosk).
@@ -85,8 +86,14 @@ function place(shop: HTMLElement): void {
   if (!heading || heading.querySelector(`:scope > .${BOX}`)) return;
   // The widget leaves the title blank for its flat, all-category grid.
   const title = heading.querySelector(".proteus-category-heading");
-  if (title && !title.textContent?.trim() && new URLSearchParams(location.hash.slice(1)).get("cat") === "0") {
-    title.append(document.createTextNode("Featured products"));
+  const filters = window.ProteusWidget?.getFilters?.();
+  if (title && !title.textContent?.trim() && filters?.category === "0") {
+    const ranked = filters.sortby === "popular" && !filters.brand && !filters.strain &&
+      !filters.websiteFilters?.length && !filters.search && !filters.startswith &&
+      !filters.coupon && !filters.onsale && !filters.whatsnew;
+    const count = ranked ? Number(shop.dataset.hlTopSellers) : 0;
+    const label = count === TOP_SELLER_LIMIT ? "Top 10 sellers" : count > 0 ? "Top sellers" : "Featured products";
+    title.append(document.createTextNode(label));
   }
   const box = build();
   const clear = heading.querySelector(":scope > .proteus-clear-filters");

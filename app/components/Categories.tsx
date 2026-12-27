@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import CategoryArtwork from "./CategoryArtwork";
 import { categories, categoryMenuHref } from "@/data/site";
 
 export default function Categories() {
@@ -64,8 +64,7 @@ export default function Categories() {
       <div ref={rail} id="hl-tiles" className={expanded ? "hl-tiles is-expanded" : "hl-tiles"}>
         {categories.map((c, i) => (
           <a className="hl-category" key={c.slug} href={categoryMenuHref(c.slug)} title={c.desc}>
-            {c.image && <Image src={c.image} alt="" fill unoptimized loading={i < 6 ? "eager" : "lazy"} />}
-            <strong>{c.name}</strong>
+            <CategoryArtwork category={c} eager={i < 6} />
           </a>
         ))}
       </div>
