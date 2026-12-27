@@ -601,7 +601,9 @@
      cover it) so nothing can flash in before the overlay paints — some mobile
      browsers composite backdrop-filter/blur a frame late. Verified visitors get
      data-age="ok" from the boot script BEFORE first paint, so they never see this. */
-  html:not([data-age="ok"]) body:not(:has(.kiosk-page))>*:not(.agegate){display:none!important}
+  /* "entering" is only set by the Yes button. The storefront can now paint
+     behind the clouds, but the shop and order picker still wait for "ok". */
+  html:not([data-age="ok"],[data-age="entering"]) body:not(:has(.kiosk-page))>*:not(.agegate){display:none!important}
   /* In-store kiosk: never gate it. ID is checked at the door, and a tablet bolted
      to the wall has nobody to tap "I'm 21+". Pure CSS, so it holds even if the
      boot script in layout.tsx doesn't run (which is exactly what bit us on iOS). */

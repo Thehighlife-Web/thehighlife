@@ -1,0 +1,186 @@
+/* Keep all unverified content inside the existing full-screen dialog.
+   The sky and foreground move independently of the short volumetric flight. */
+.agegate {
+  background: transparent;
+  backdrop-filter: none;
+  isolation: isolate;
+  outline: none;
+  overscroll-behavior: contain;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+}
+.gate-scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.gate-sky, .gate-shade, .gate-light, .gate-horizon, .gate-scene video {
+  position: absolute;
+  inset: 0;
+}
+.gate-sky {
+  background: radial-gradient(ellipse at 50% 10%, #1962ad66, transparent 60%),
+              linear-gradient(#03235a, #077fe4 54%, #86daff 84%, #fff7de);
+}
+.gate-shade {
+  background:
+    radial-gradient(ellipse 50% 78% at 50% 64%, #001128e8, #031c40ac 48%, transparent 93%),
+    linear-gradient(transparent 46%, #0417361c 60%, #01102bbd);
+}
+.gate-bank, .gate-front {
+  position: absolute;
+  aspect-ratio: 3/2;
+  background: center / contain no-repeat;
+}
+.bank-west, .front-left { background-image: url('/images/entrance/ridge.webp'); }
+.bank-east, .front-right { background-image: url('/images/entrance/billow.webp'); }
+.bank-west { left: -22%; width: 70%; bottom: 4%; }
+.bank-east { right: -20%; width: 68%; bottom: -6%; }
+.bank-low { width: 87%; left: 4%; bottom: -35vw; background-image: url('/images/entrance/wisps.webp'); }
+.bank-high { width: 37%; top: -8%; right: -15%; opacity: .74; background-image: url('/images/entrance/summit.webp'); }
+.gate-scene video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  visibility: hidden;
+}
+.gate-front, .gate-light { opacity: 0; }
+.gate-front { width: max(84vw, 116vh); top: 50%; }
+.front-left { right: 50%; transform-origin: 74% 46%; --side: -1; }
+.front-right { left: 50%; transform-origin: 26% 54%; --side: 1; }
+.gate-light {
+  background: radial-gradient(ellipse at 50% 45%, #edfff3 1%, #9dffcd99 12%, #f0fbffda 40%, #d9eaff83);
+}
+.gate-box { gap: clamp(14px, 2.75vh, 25px); }
+body:has(#nav) .gate-logo {
+  width: min(17rem, 62vw, 37vh);
+  filter: drop-shadow(0 6px 13px #00193180) drop-shadow(0 0 20px #4cff9c64);
+}
+body:has(#nav) .gate-q {
+  line-height: 1.04;
+  color: #fffdf6;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .095em #071319;
+  text-shadow: .015em .07em 0 #071319;
+}
+.gate-q .g { color: var(--hl-green); }
+.gate-sub, .gate-legal { text-shadow: 0 2px 6px #06172d; text-wrap: balance; }
+.gate-legal { font: 500 .8rem/1.55 var(--hl-body); letter-spacing: 0; }
+.gate-btns .btn { min-height: 48px; justify-content: center; }
+.gate-btns .btn.primary { color: #08120b; box-shadow: 0 3px #062740; }
+.gate-btns .btn.ghost { background: #051b38a6; color: white; border-color: #bce9ff9e; }
+.gate-btns .btn:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+@media (max-width: 870px) {
+  .gate-shade { background: radial-gradient(ellipse 78% 84% at 50% 62%, #031534f2, #031c40cb 52%, transparent 94%),
+                              linear-gradient(transparent 54%, #01102bb5); }
+}
+@media (max-aspect-ratio: 1/1) {
+  .bank-west { left: -62%; bottom: 12%; width: 122%; }
+  .bank-east { right: -60%; bottom: 2%; width: 140%; }
+  .bank-low { left: -36%; width: 175%; bottom: -56vw; }
+  .bank-high { width: 90%; top: -6%; right: -49%; }
+  .gate-shade { background: radial-gradient(ellipse 83% 76% at 50% 62%, #031534f2, #031c40ab 53%, transparent 92%),
+                              linear-gradient(transparent 62%, #01102bb5); }
+}
+@media (max-width: 520px) {
+  .gate-sub { font-size: 1rem; }
+  .gate-btns { gap: 12px; width: 100%; }
+  .gate-btns .btn { padding: 13px 17px; }
+}
+@media (max-width: 355px) { .gate-btns .btn { width: min(100%, 230px); } }
+@media (max-height: 540px) {
+  .gate-box { gap: 12px; }
+  body:has(#nav) .gate-logo { width: 9rem; }
+  body:has(#nav) .gate-q { font-size: 2rem; }
+  .gate-legal { margin: 0; max-width: 64ch; }
+}
+
+/* The "entering" state follows a positive answer only. Keep the overlay
+   intercepting taps through the landing, including on short screens. */
+html[data-age="entering"] body > :not(.agegate) { interactivity: inert; pointer-events: none; }
+html[data-age="entering"] body .agegate {
+  overflow: hidden;
+  touch-action: none;
+  z-index: 2147483646;
+}
+html[data-age="entering"] .gate-box { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .gate-bank { animation: gate-drift 24s ease-in-out infinite alternate; }
+  .bank-east { animation-direction: alternate-reverse; animation-duration: 30s; }
+  .bank-low { animation-duration: 18s; }
+  .bank-high { animation-delay: -12s; }
+
+  html[data-age="entering"] {
+    --flight-time: 1800ms;
+    --arrival: cubic-bezier(.19, 1, .28, 1);
+  }
+  html[data-age="entering"] .gate-box > :not(.gate-logo) { animation: gate-lift 200ms ease-in both; }
+  html[data-age="entering"] .gate-logo { animation: gate-takeoff 400ms cubic-bezier(.55,.04,.94,.54) both; }
+  html[data-age="entering"] .gate-shade { animation: gate-clear 320ms ease-in both; }
+  html[data-age="entering"] .gate-horizon { animation: gate-climb var(--flight-time) both; }
+  html[data-age="entering"] .gate-sky { animation: gate-clear 480ms 900ms both; }
+  html[data-age="entering"] .gate-scene video { animation: gate-fly var(--flight-time) linear both; }
+  html[data-age="entering"] .gate-scene video[data-playing] { visibility: visible; }
+  html[data-age="entering"] .gate-front { animation: gate-part var(--flight-time) both; }
+  html[data-age="entering"] .gate-light { animation: gate-sun var(--flight-time) both; }
+  html[data-age="entering"] .hl-hero picture { animation: gate-land 690ms 1060ms var(--arrival) both; }
+  html[data-age="entering"] .hl-hero h1 { animation: gate-rise 480ms 1220ms var(--arrival) both; }
+  html[data-age="entering"] .hl-hero-copy :is(p, .hl-hero-actions) { animation: gate-rise 380ms 1380ms var(--arrival) both; }
+  html[data-age="entering"] #nav { animation: gate-nav 380ms 1340ms ease-out both; }
+  /* Each hero has its own crop. Light the lettering on the building itself. */
+  html[data-age="entering"] .hl-hero picture::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 16% 22% at 85% 56%, #8dffabbd, #52ff8938 60%, transparent);
+    mix-blend-mode: screen;
+    animation: gate-glow 540ms 1200ms both;
+  }
+  @media (max-width: 650px) {
+    html[data-age="entering"] .hl-hero picture::after {
+      background: radial-gradient(ellipse 24% 9% at 72% 67%, #8dffabbd, #52ff8938 60%, transparent);
+    }
+  }
+}
+@keyframes gate-drift {
+  from { transform: translate3d(-3%, -1.4%, 0); }
+  to { transform: translate3d(3%, 1.4%, 0); }
+}
+@keyframes gate-lift { to { transform: scale(1.12) translateY(9px); opacity: 0; } }
+@keyframes gate-takeoff {
+  0% { opacity: 1; }
+  55% { opacity: .96; transform: translateY(6vh) scale(1.55); }
+  100% { opacity: 0; transform: translateY(16vh) scale(4); }
+}
+@keyframes gate-clear { to { opacity: 0; } }
+@keyframes gate-climb {
+  0% { transform: scale(1); }
+  22% { transform: scale(.82) translateY(-6%); }
+  54%, 100% { transform: scale(2.2) translateY(4%); opacity: 0; }
+}
+@keyframes gate-fly {
+  0%, 7%, 67%, 100% { opacity: 0; }
+  20%, 52% { opacity: 1; }
+}
+/* Rush in toward the lens, pass the first bank, then clear the near
+   foreground at two different heights as the building comes into view. */
+@keyframes gate-part {
+  0%, 100% { opacity: 0; transform: translate(calc(var(--side) * 63%), -50%) scale(1.2); }
+  19% { opacity: .95; transform: translate(calc(var(--side) * -30%), -43%) scale(1.05); }
+  36% { opacity: 0; transform: translate(calc(var(--side) * 30%), -55%) scale(1.4); }
+  42% { opacity: 0; transform: translate(calc(var(--side) * -24%), -50%) scale(.76); }
+  55% { opacity: .9; transform: translate(calc(var(--side) * -32%), -51%) scale(1.11); }
+  65% { opacity: .97; transform: translate(calc(var(--side) * -18%), -49%) scale(1.24); }
+  89% { opacity: 0; transform: translate(calc(var(--side) * 66%), -45%) scale(1.55); }
+}
+@keyframes gate-sun {
+  0%, 23%, 41%, 80%, 100% { opacity: 0; }
+  17% { opacity: .48; }
+  51% { opacity: .82; }
+  61% { opacity: .94; }
+}
+@keyframes gate-land { from { transform: scale(1.12); } }
+@keyframes gate-rise { from { transform: translateY(13px); opacity: 0; } }
+@keyframes gate-nav { from { translate: 0 -12px; opacity: 0; } }
+@keyframes gate-glow { 0%, 100% { opacity: 0; } 48% { opacity: .82; } }
