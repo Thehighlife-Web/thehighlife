@@ -17,9 +17,10 @@
   border: 0;
 }
 
-/* The mobile menu makes its sort toolbar visible with !important. Keep it
-   out of the two embeds that show only deals or the selected shelf tab. */
-:is(.order-wrap .deals-only, .onsale-wrap .onsale-shop) #proteus_shop .proteus-toolbar {
+/* JSCart now renders category rows separately from its product grid. Keep
+   unrelated products, shopping history and menu filters out of both embeds. */
+:is(.order-wrap .deals-only, .onsale-wrap .onsale-shop) #proteus_shop
+  :is(.proteus-toolbar, .proteus-category-row, .proteus-recent-section) {
   display: none !important;
 }
 
@@ -310,9 +311,6 @@ body:has(:is(.order-wrap, .onsale-shop) #proteus_shop) #proteus-product-modal .p
   cursor: pointer;
   padding: .65rem 1.1rem;
 }
-
-/* Recently viewed items are separate from the homepage's active shelf. */
-.onsale-shop #proteus_shop .proteus-recent-section { display: none !important; }
 
 /* Let a cart item use two lines on phones. The widget's single flex row
    squeezes the name, quantity, remove control and total into 260px. */
