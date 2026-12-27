@@ -17,6 +17,7 @@
  * ══════════════════════════════════════════════════════════════════════
  */
 
+import { menuCategoryUrl } from "./deal-map";
 import type {
   LabData,
   MenuResult,
@@ -354,6 +355,47 @@ function isPublicProduct(p: Product & { medicalOnly?: boolean }): boolean {
   // cannabis giveaways, so they don't belong on the menu either way.
   if (p.price == null || p.price < 0.5) return false;
   return true;
+}
+
+/** Match the public Accessories listing instead of the larger POS catalog.
+ * Never send register-only fields to the browser or fall back to hidden items. */
+export async function getMerch(): Promise<MenuResult> {
+  try {
+    const res = await fetch(menuCategoryUrl(15), {
+      next: { revalidate: 900 },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) throw new Error("Menu unavailable");
+    const data = await res.json() as { success?: boolean; products?: RawProduct[] };
+    if (!data.success || !Array.isArray(data.products)) throw new Error("Missing menu data");
+    const products: Product[] = [];
+    for (const row of data.products) {
+      const id = String(row?.id ?? "");
+      if (!/^\d+$/.test(id) || row.subsOnly || row.medicalOnly || row.medicalsalesonly) continue;
+      const count = num(row.inventory);
+      if ((row.inStock !== true && !(Number(row.inStock) > 0)) || (count != null && count <= 0)) continue;
+      const image = String(row.imageUrl ?? "");
+      const sale = num(row.salePrice);
+      const product: Product = {
+        id,
+        name: String(row.websiteName || row.name || "").trim(),
+        brand: String(row.brand || "").trim() || undefined,
+        category: "accessories",
+        proteusCategory: "Accessories",
+        description: stripPotencyClaims(htmlToText(String(row.description || row.shortDescription || ""))) || undefined,
+        price: num(row.price),
+        salePrice: sale && sale > 0 ? sale : undefined,
+        imageUrl: image.startsWith("https://") ? image : undefined,
+        inStock: true,
+        stockCount: count,
+      };
+      if (isPublicProduct(product)) products.push(product);
+    }
+    products.sort((a, b) => Number(a.id) - Number(b.id));
+    return { products, live: true };
+  } catch {
+    return { products: [], live: false };
+  }
 }
 
 /* ── in-process cache ──────────────────────────────────────────────────

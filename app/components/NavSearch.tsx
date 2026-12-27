@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 /**
@@ -30,10 +30,14 @@ import { usePathname } from "next/navigation";
  *
  * An empty box does nothing rather than loading every product.
  */
-export default function NavSearch() {
+export default function NavSearch({ expanded, close }: { expanded: boolean; close: () => void }) {
   const path = usePathname() ?? "";
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (expanded) inputRef.current?.focus();
+  }, [expanded]);
 
   // Where JSCart is mounted and can show results without leaving the page.
   const onShop = path.startsWith("/menu");
@@ -55,16 +59,22 @@ export default function NavSearch() {
       const widget = (window as WidgetWindow).ProteusWidget;
       if (field && typeof widget?._submitSearch === "function") {
         field.value = term;
-        widget._submitSearch();
-        inputRef.current?.blur();
-        return;
+        try {
+          widget._submitSearch();
+          close();
+          return;
+        } catch {
+          // The widget may still be starting. Its URL search is also valid.
+        }
       }
     }
+    close();
     window.location.href = `/menu#view=products&search=${encodeURIComponent(term)}`;
   };
 
   return (
     <form
+      id="navsearch"
       className="navsearch"
       role="search"
       onSubmit={submit}
@@ -78,6 +88,7 @@ export default function NavSearch() {
         type="search"
         className="navsearch-input"
         placeholder="Search products"
+        enterKeyHint="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
         autoComplete="off"

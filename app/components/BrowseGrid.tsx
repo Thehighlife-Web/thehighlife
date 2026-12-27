@@ -25,6 +25,10 @@ export default function BrowseGrid({
   const [open, setOpen] = useState<Product | null>(null);
 
   const visible = products.slice(0, limit);
+  // Preserve the category behind the modal when arriving from Merch.
+  const itemHref = open && /^\d+$/.test(open.id) && shopHref.startsWith("/menu#view=products&cat=")
+    ? shopHref.replace("view=products", "view=product&pid=" + open.id)
+    : shopHref;
 
   return (
     <>
@@ -42,7 +46,7 @@ export default function BrowseGrid({
         </div>
       )}
 
-      {open && <ProductModal p={open} onClose={() => setOpen(null)} shopHref={shopHref} />}
+      {open && <ProductModal p={open} onClose={() => setOpen(null)} shopHref={itemHref} />}
     </>
   );
 }

@@ -19,14 +19,14 @@ import ProteusShop from "./ProteusShop";
  * Each tab drives the shop through its own public controls:
  *   On Sale    showOnSale()                  — newest first (ProteusSortFix)
  *   A category filterByCategory(cat)         — Best Sellers order
- *   Top Sellers filterByCategory('') + popular
+ *   Top Sellers filterByCategory('0') + popular (ProteusSortFix requests the top ten)
  * filterByCategory keeps whatever sort is set, so sortBy('popular') is only sent
  * once, the first time a non-sale tab is opened.
  *
  * ── FOUR GUARDS FOR A FULL SHOP ON A PAGE THAT ISN'T THE SHOP ────────────────
  *
  *  1. LOADED LATE. The widget is ~585KB. It's only mounted once the section is
- *     within ~900px of the screen, so a visitor who never scrolls that far never
+ *     within ~200px of the screen, so a visitor who never scrolls that far never
  *     downloads it.
  *
  *  2. IT MUST NOT SCROLL THE PAGE. JSCart's scrollToResults() drags the window to
@@ -51,6 +51,8 @@ import ProteusShop from "./ProteusShop";
  * otherwise), so the CSS leaves it in place.
  */
 
+// A stable array prevents restarting the loading effect on every render.
+const regularTabs = liveRowTabs.filter((t) => t.key !== "onsale");
 /** Hashes JSCart writes always carry a view — "#view=products&onsale=1". */
 const WIDGET_HASH = /(^#|&)view=/;
 
@@ -59,22 +61,26 @@ const tabHref = (t: LiveRowTab) =>
     ? "/menu#view=products&onsale=1"
     : t.key === "category"
       ? `/menu#view=products&cat=${t.cat}`
-      : "/menu#view=products&sort=popular";
+      : "/menu#view=products&cat=0&sort=popular";
 
 const tabCta = (t: LiveRowTab) =>
-  t.key === "onsale" ? "View All On Sale" : t.key === "top" ? "View All Top Sellers" : `View All ${t.label}`;
+  t.key === "onsale" ? "View All On Sale" : t.key === "top" ? "View top sellers" : `View All ${t.label}`;
 
 export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
   // Nothing on sale today: drop that tab rather than open on an empty row.
-  const tabs = hasOnSale ? liveRowTabs : liveRowTabs.filter((t) => t.key !== "onsale");
+  const tabs = hasOnSale ? liveRowTabs : regularTabs;
 
   const hostRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   const [ready, setReady] = useState(false);
+  const [delayed, setDelayed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [active, setActive] = useState(0);
+  const [topUnavailable, setTopUnavailable] = useState(false);
   const sortedByPopular = useRef(false);
+  const requested = useRef(0);
+  const updating = useRef(false);
 
   // 1. Mount the shop only when the row is about to come on screen.
   useEffect(() => {
@@ -91,13 +97,7 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
           io.disconnect();
         }
       },
-      // 900px used to be safe because the hero pushed this row a full screen
-      // further down. With the hero gone the row sits ~260px below the fold on a
-      // phone, so a 900px margin fired AT LANDING — and the first thing a new
-      // visitor met was JSCart's "How would you like to shop?" dialog, which the
-      // widget raises as soon as it starts and finds more than one way to shop.
-      // 200px still loads the row before anyone reaches it, without it starting
-      // while they are still looking at the top of the page.
+      // Begin loading as the shelf approaches the viewport.
       { rootMargin: "200px 0px" },
     );
     io.observe(el);
@@ -134,7 +134,8 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
     if (!w) return;
     const push = history.pushState;
     history.pushState = function (this: History, ...args: Parameters<History["pushState"]>) {
-      return history.replaceState.apply(this, args);
+      if (args[0]?.proteusState) return history.replaceState.apply(this, args);
+      return push.apply(this, args);
     };
     try {
       if (tab.key === "onsale") {
@@ -144,45 +145,39 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
           await w.sortBy?.("popular");
           sortedByPopular.current = true;
         }
-        await w.filterByCategory?.(tab.key === "category" ? tab.cat : "");
+        // "0" selects the flat grid. An empty value opens grouped rows.
+        await w.filterByCategory(tab.key === "category" ? tab.cat : "0");
+        if (tab.key === "top") {
+          const count = hostRef.current?.querySelector<HTMLElement>("#proteus_shop")?.dataset.hlTopSellers;
+          setTopUnavailable(!Number(count));
+        }
       }
     } catch {
-      /* leave whatever the widget rendered; the "View All" link still works */
+      setDelayed(true);
+      return false;
     } finally {
       history.pushState = push;
     }
+    return true;
   }, []);
 
-  // Open the first tab as soon as the shop has loaded.
+  // Use the completion of the initial render even when the brand list is empty.
   useEffect(() => {
-    if (!mounted || !tabs.length) return;
-    let cancelled = false;
-    let tries = 0;
+    if (!mounted || (ready && !busy)) return;
+    const timeout = window.setTimeout(() => setDelayed(true), 12000);
+    return () => window.clearTimeout(timeout);
+  }, [mounted, ready, busy]);
 
-    const go = async () => {
-      const w = window.ProteusWidget;
-      const loaded =
-        w &&
-        typeof w.showOnSale === "function" &&
-        typeof w.getBrands === "function" &&
-        w.getBrands().length > 0 &&
-        document.querySelector("#proteus_shop .proteus-layout, #proteus_shop .proteus-products-grid");
-      if (!loaded) {
-        if (!cancelled && tries++ < 120) setTimeout(go, 150);
-        return;
-      }
-      await apply(tabs[0]);
-      if (!cancelled) setReady(true);
-    };
-
-    go();
-    return () => {
-      cancelled = true;
-    };
-  }, [mounted, tabs, apply]);
+  const startShelf = useCallback(async () => {
+    if (tabs.length && await apply(tabs[0])) {
+      setReady(true);
+      setDelayed(false);
+    }
+  }, [apply, tabs]);
 
   const pick = async (i: number) => {
-    if (i === active || busy) return;
+    if (i === requested.current && !delayed) return;
+    requested.current = i;
     setActive(i);
     // On phones the chips are one scrolling line, so the chosen one can sit off
     // screen. Bring it into view by moving the STRIP's own scroll — scrollIntoView
@@ -195,12 +190,27 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
         behavior: "smooth",
       });
     }
+    // Widget calls share one set of filters. Serialize them and honor the
+    // last tap during a pending request without flashing the wrong category.
+    if (updating.current) return;
+    updating.current = true;
     setBusy(true);
-    await apply(tabs[i]);
-    setBusy(false);
+    setDelayed(false);
+    try {
+      let next: number;
+      do {
+        next = requested.current;
+        const ok = await apply(tabs[next]);
+        if (ok) setDelayed(false);
+      } while (next !== requested.current);
+    } finally {
+      updating.current = false;
+      setBusy(false);
+    }
   };
 
   const current = tabs[active];
+  const showUnavailable = current?.key === "top" && topUnavailable && !busy;
 
   return (
     <>
@@ -221,24 +231,28 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
           ))}
         </div>
 
-        {current && (
+        {current && !showUnavailable && (
           <a className="btn ghost onsale-all" href={tabHref(current)}>
-            {tabCta(current)} →
+            {tabCta(current)}
           </a>
         )}
       </div>
 
       <div
         ref={hostRef}
-        className={ready ? "onsale-shop is-ready" : "onsale-shop"}
-        aria-busy={!ready || busy}
+        className={ready && !busy && !delayed && !showUnavailable ? "onsale-shop is-ready" : "onsale-shop"}
+        aria-busy={(!ready && !delayed) || busy}
       >
-        {!ready && (
-          <div className="onsale-shop-loading" aria-hidden="true">
-            Loading the shelf…
+        {(!ready || busy || delayed || showUnavailable) && (
+          <div className="onsale-shop-loading" role="status">
+            {showUnavailable ? (
+              <span>Top sellers are unavailable right now. <a className="hl-more" href="/menu">Browse the menu</a></span>
+            ) : delayed ? (
+              <span>The shelf is taking longer than usual. <a className="hl-more" href="/menu">Open the menu</a></span>
+            ) : "Loading the shelf…"}
           </div>
         )}
-        {mounted && <ProteusShop />}
+        {mounted && <ProteusShop onReady={startShelf} />}
       </div>
     </>
   );

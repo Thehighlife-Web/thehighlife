@@ -1,0 +1,338 @@
+/* The public menu, deals and homepage shelf share one JSCart instance per
+   page. The kiosk uses a different wrapper and the unstyled shop uses
+   #proteus_stock. Neither should match the storefront selectors below. */
+:is(.order-wrap, .onsale-shop) #proteus_shop {
+  --hlc-bg: #0b0d0e;
+  --hlc-surf: #171a1c;
+  --hlc-surf-hi: #24292a;
+  --hlc-line: #303536;
+  --hlc-ink: #fafbf9;
+  --hlc-muted: #bbc2c4;
+  --hlc-green: var(--hl-green);
+  --hlc-onpill: #080c0c;
+  font-family: var(--hl-body);
+}
+
+.order-wrap #proteus_shop {
+  border: 0;
+}
+
+/* JSCart now renders category rows separately from its product grid. Keep
+   unrelated products, shopping history and menu filters out of both embeds. */
+:is(.order-wrap .deals-only, .onsale-wrap .onsale-shop) #proteus_shop
+  :is(.proteus-toolbar, .proteus-category-row, .proteus-recent-section) {
+  display: none !important;
+}
+
+/* Keep the widget's cart as the fallback on pages without the site header. */
+body:has(#nav .nav-cart) .order-wrap #proteus_shop .proteus-header-cart {
+  display: none !important;
+}
+
+.order-wrap #proteus_shop .proteus-full-header :is(h2, .proteus-header-title) {
+  font: 400 clamp(1.55rem, 2.5vw, 2.5rem)/1.1 var(--hl-display);
+  letter-spacing: -.035em;
+}
+
+.order-wrap #proteus_shop :is(.proteus-category-heading, .proteus-category-row-header, .proteus-deals-title) {
+  font-family: var(--hl-body);
+  letter-spacing: -.02em;
+}
+
+.order-wrap #proteus_shop :is(.proteus-category-view-all, .hl-deals-more) {
+  font: 750 .95rem/1.4 var(--hl-body);
+  text-transform: none;
+  letter-spacing: -.01em;
+  color: var(--hl-green) !important;
+}
+
+.order-wrap #proteus_shop .proteus-deal-card {
+  border-radius: 1rem !important;
+  overflow: hidden;
+}
+
+/* The saved list preference applies only to the main results grid. Category
+   carousels remain cards even when the visitor last used the list view.
+   The !important declarations compete with rules in the injected widget CSS
+   and the original shared storefront/kiosk skin. */
+:is(.order-wrap, .onsale-shop) #proteus_shop .proteus-product-card:not(.proteus-skeleton-card, .hl-view-list .proteus-products-grid > *) {
+  min-width: 0;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none;
+}
+
+.order-wrap #proteus_shop .proteus-category-row-scroll .proteus-product-card {
+  flex: 0 0 clamp(11rem, 19vw, 16rem);
+  max-width: none;
+}
+
+:is(.order-wrap, .onsale-shop) #proteus_shop .proteus-product-image-wrapper {
+  background: #f4f6f5;
+  border-radius: clamp(.85rem, 1.35vw, 1.25rem);
+}
+
+:is(.order-wrap, .onsale-shop) #proteus_shop img.proteus-product-image {
+  display: block;
+  object-fit: contain !important;
+  background: #fff;
+  mix-blend-mode: multiply;
+}
+
+/* When there is no source photo, keep the item in the widget's original
+   order and identify the missing photo without implying a package design. */
+:is(.order-wrap, .onsale-shop) #proteus_shop .proteus-product-image.proteus-product-no-image {
+  display: grid !important;
+  align-items: end;
+  justify-content: center;
+  padding-bottom: 12%;
+  background: url("/images/logo.webp") center 40% / 54% auto no-repeat,
+    radial-gradient(ellipse at 50% 4%, #174466, #0f2736 66%, #10212d) !important;
+}
+:is(.order-wrap, .onsale-shop) #proteus_shop .proteus-product-no-image > :is(i, svg) { display: none; }
+:is(.order-wrap, .onsale-shop) #proteus_shop .proteus-product-no-image:not(.hl-view-list .proteus-products-grid *)::after {
+  content: "Photo unavailable";
+  font: 600 .78rem/1.3 var(--hl-body);
+  color: #d6e6f2;
+}
+
+:is(.order-wrap, .onsale-shop) #proteus_shop :is(.hl-cardhead, .hl-dealtag, .proteus-product-price-value, .proteus-card-quickadd button) {
+  font-family: var(--hl-body);
+}
+
+:is(.order-wrap, .onsale-shop) #proteus_shop .hl-card-brand {
+  font-size: .8rem;
+  font-weight: 750;
+  color: #72c5ff;
+  letter-spacing: .075em;
+}
+
+:is(.order-wrap, .onsale-shop) #proteus_shop .hl-card-name {
+  font-size: clamp(1.06rem, 1.35vw, 1.3rem);
+  font-weight: 800;
+  letter-spacing: -.028em;
+}
+
+:is(.order-wrap, .onsale-shop) #proteus_shop .hl-card-line {
+  font-size: .875rem;
+  color: var(--hlc-muted);
+}
+
+:is(.order-wrap, .onsale-shop) #proteus_shop .hl-card .hl-pctoff,
+body:has(:is(.order-wrap, .onsale-shop) #proteus_shop) #proteus-product-modal .hl-pctoff {
+  background: var(--hl-green);
+  color: #08120b;
+  border-radius: 2rem;
+  letter-spacing: 0;
+  font-family: var(--hl-body);
+  font-weight: 850;
+}
+
+:is(.order-wrap, .onsale-shop) #proteus_shop .hl-card .hl-dealtag {
+  font-size: .8rem;
+  border-radius: .5rem;
+}
+
+:is(.order-wrap, .onsale-shop) #proteus_shop .proteus-product-card :is(.proteus-add-btn, .proteus-view-options-btn):not(:disabled) {
+  background: #1a2821 !important;
+  border: 1px solid #335643 !important;
+  border-radius: 2rem !important;
+  color: var(--hl-green) !important;
+  box-shadow: none;
+  font-weight: 800;
+  letter-spacing: -.015em;
+}
+
+:is(.order-wrap, .onsale-shop) #proteus_shop .proteus-product-card :is(.proteus-add-btn, .proteus-view-options-btn):not(:disabled):is(:hover, :focus-visible) {
+  background: var(--hl-green) !important;
+  color: #08120b !important;
+}
+
+:is(.order-wrap, .onsale-shop) #proteus_shop .proteus-product-card :is(button, a, input):focus-visible {
+  outline: 2px solid #72c5ff;
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.order-wrap, .onsale-shop) #proteus_shop .proteus-product-card {
+    animation: none !important;
+    transition: none;
+  }
+  :is(.order-wrap, .onsale-shop) #proteus_shop .proteus-product-card:not(.hl-view-list .proteus-products-grid > *):hover {
+    transform: none;
+  }
+}
+
+/* The shelf scrolls sideways. Each desktop viewport holds four full cards.
+   On small screens the next card peeks in to suggest swiping. */
+.onsale-wrap .liverow-tabs {
+  position: relative;
+  padding-block: .25rem;
+}
+
+.onsale-wrap :is(.liverow-tab, .onsale-all) {
+  letter-spacing: normal;
+  text-transform: none;
+  min-height: 2.65rem;
+  font: 700 .95rem/1.3 var(--hl-body);
+}
+
+.onsale-wrap .liverow-tab:not(.on) {
+  color: #e6ebec;
+  background: #171a1c;
+  border-color: #363b3d;
+}
+
+.onsale-wrap .liverow-tab.on {
+  background: var(--hl-green);
+  border-color: var(--hl-green);
+  color: #080c0c;
+}
+
+.onsale-wrap .liverow-tab:enabled:hover {
+  border-color: var(--hl-green);
+}
+
+.onsale-wrap .liverow-head .onsale-all {
+  color: var(--hl-green);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.onsale-wrap .onsale-all:hover {
+  text-decoration: underline;
+  text-underline-offset: .25rem;
+}
+
+.onsale-wrap .onsale-shop {
+  --shelf-gap: clamp(.8rem, 1.32vw, 1.5rem);
+  --shelf-count: 4;
+  margin-top: 1rem;
+}
+
+.onsale-wrap .onsale-shop #proteus_shop .proteus-products-grid {
+  gap: var(--shelf-gap) !important;
+}
+
+.onsale-wrap .onsale-shop #proteus_shop .proteus-product-card {
+  flex-basis: calc((100% + var(--shelf-gap)) / var(--shelf-count) - var(--shelf-gap)) !important;
+}
+
+@media (min-width: 981px) {
+  .onsale-shop #proteus_shop .proteus-product-image-wrapper {
+    aspect-ratio: 1.32 !important;
+  }
+}
+
+@media (max-width: 980px) {
+  .onsale-wrap .onsale-shop { --shelf-count: 3; }
+}
+
+@media (max-width: 740px) {
+  .onsale-wrap .onsale-shop { --shelf-count: 2.25; }
+}
+
+@media (max-width: 540px) {
+  .onsale-wrap .onsale-shop { --shelf-count: 1.75; }
+  .onsale-wrap .liverow-head { gap: .3rem; }
+  .onsale-wrap .liverow-tabs { width: 100%; }
+  .onsale-wrap .liverow-tab { font-size: .875rem; }
+}
+
+/* JSCart appends the product dialog to body. Restrict these rules to a page
+   with a public shop and to the product dialog, leaving login and checkout alone. */
+body:has(:is(.order-wrap, .onsale-shop) #proteus_shop) #proteus-product-modal {
+  --buy: var(--hl-green);
+  --buy-ink: #080c0c;
+  --mono: var(--hl-body);
+  background: rgb(2 6 6 / 70%);
+}
+
+body:has(:is(.order-wrap, .onsale-shop) #proteus_shop) #proteus-product-modal .proteus-modal-product {
+  background: #141719 !important;
+  color: #fafbf9;
+  font-family: var(--hl-body);
+  border-radius: 1.25rem;
+}
+
+body:has(:is(.order-wrap, .onsale-shop) #proteus_shop) #proteus-product-modal .proteus-modal-header h1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 800 clamp(1.1rem, 1.75vw, 1.55rem)/1.2 var(--hl-body);
+  letter-spacing: -.025em;
+}
+
+body:has(:is(.order-wrap, .onsale-shop) #proteus_shop) #proteus-product-modal .proteus-detail-image-col {
+  background: #101314;
+}
+
+body:has(:is(.order-wrap, .onsale-shop) #proteus_shop) #proteus-product-modal img.proteus-detail-image {
+  object-fit: contain;
+  background: #f4f6f5;
+  border-radius: 1rem;
+}
+
+body:has(:is(.order-wrap, .onsale-shop) #proteus_shop) #proteus-product-modal .proteus-detail-brand {
+  color: #72c5ff !important;
+  letter-spacing: .06em;
+  font: 750 .875rem/1.4 var(--hl-body);
+  text-transform: uppercase;
+}
+
+body:has(:is(.order-wrap, .onsale-shop) #proteus_shop) #proteus-product-modal .proteus-detail-add-btn {
+  font: 800 1rem/1.25 var(--hl-body);
+  border-radius: 2rem;
+}
+
+/* JSCart owns its container. Give slow or blocked scripts a visible recovery
+   action without covering the live shop, shelf, or the in-store tablets. */
+.hl-shop-loading { display: none; }
+.hl-shop-loading:not([data-failed]) span:nth-child(2),
+.hl-shop-loading[data-failed] span:first-child { display: none; }
+.order-wrap .hl-shop-loading[data-failed],
+.order-wrap #proteus_shop:empty + .hl-shop-loading {
+  display: flex;
+  min-height: 12rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  font: 600 1rem/1.4 var(--hl-body);
+}
+.hl-shop-loading button {
+  color: var(--hl-green);
+  background: transparent;
+  font: inherit;
+  border: 1px solid var(--line-2);
+  border-radius: 2rem;
+  cursor: pointer;
+  padding: .65rem 1.1rem;
+}
+
+/* Let a cart item use two lines on phones. The widget's single flex row
+   squeezes the name, quantity, remove control and total into 260px. */
+@media (max-width: 36rem) {
+  .order-wrap #proteus_shop .proteus-cart-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .75rem .5rem;
+  }
+  .order-wrap #proteus_shop .proteus-cart-item-info {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+  }
+  .order-wrap #proteus_shop .proteus-mini-item-qty {
+    flex-wrap: wrap;
+    gap: .25rem;
+  }
+  .order-wrap #proteus_shop .proteus-mini-item-qty button {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+  .order-wrap #proteus_shop .proteus-mini-item-remove {
+    margin-left: 0 !important;
+  }
+}

@@ -126,7 +126,8 @@ export async function getOnSaleProducts(): Promise<OnSaleProduct[]> {
       .filter(
         (p) => p.inStock && p.isCannabis && p.name && p.price > 0 && p.salePrice > 0 && p.saved > 0,
       )
-      .map(({ inStock: _inStock, isCannabis: _isCannabis, ...p }) => p);
+      .map(({ id, name, brand, price, salePrice, imageUrl, slug, saved }) =>
+        ({ id, name, brand, price, salePrice, imageUrl, slug, saved }));
 
     // Biggest saving first, THEN rotate brands. Rotation keeps each brand's queue in
     // order, so this makes every brand lead with its strongest markdown — and the

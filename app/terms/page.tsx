@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Nav from "../components/Nav";
+import HeaderClearance from "../components/HeaderClearance";
 import Footer from "../components/Footer";
 import { store } from "@/data/site";
 
@@ -167,10 +168,11 @@ export default function TermsPage() {
     <>
       <div className="rail" id="rail" />
       <Nav />
+      <HeaderClearance />
 
-      <section className="page">
+      <main className="page hl-info" id="top">
         <div className="wrap">
-          <h2>Terms of Use</h2>
+          <h1>Terms of Use</h1>
 
           <div className="legal-doc">
             <p className="updated">Last updated: {UPDATED}</p>
@@ -178,7 +180,7 @@ export default function TermsPage() {
 
             {sections.map((s, i) => (
               <section key={i}>
-                <h3>{s.h}</h3>
+                <h2>{s.h}</h2>
                 {s.blocks.map((b, j) =>
                   typeof b === "string" ? (
                     <p key={j}>{b}</p>
@@ -194,7 +196,7 @@ export default function TermsPage() {
             ))}
 
             <section>
-              <h3>Contact</h3>
+              <h2>Contact</h2>
               <p>
                 The High Life
                 <br />
@@ -207,7 +209,7 @@ export default function TermsPage() {
             </section>
           </div>
         </div>
-      </section>
+      </main>
 
       <Footer />
     </>

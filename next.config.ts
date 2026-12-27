@@ -26,6 +26,10 @@ const baseSecurity = [
 ];
 
 const nextConfig: NextConfig = {
+  // Freeze the non-sensitive deploy type at build time for static and dynamic routes.
+  env: {
+    HL_DEPLOY_PREVIEW: String(["deploy-preview", "branch-deploy"].includes(process.env.CONTEXT ?? "")),
+  },
   // Proteus deal artwork on the homepage (components/Deals.tsx). The originals are
   // full-size PNGs averaging ~1.8MB each (33 deals ≈ 57MB); next/image serves them
   // at the size they're shown instead. Allow-listed as narrowly as the URLs allow:

@@ -45,6 +45,14 @@ function fixTree(root: Node): void {
   }
   for (const textNode of pending) {
     const value = textNode.nodeValue;
+    // The cart validator supplies a default gram tier for this poster.
+    // Suppress only that cosmetic badge. Keep real weight tiers, product
+    // names, cart contents and the checkout payload unchanged.
+    const badge = textNode.parentElement;
+    if (value === "1g" && badge?.classList.contains("proteus-line-size") &&
+        badge.previousSibling?.textContent?.trim() === "5D POSTER | MIX DESIGN") {
+      badge.style.display = "none";
+    }
     // Cheap gate: every broken sequence starts with one of these two characters.
     if (!value || (!value.includes("â") && !value.includes("Â"))) continue;
     const fixed = repair(value);
@@ -58,16 +66,21 @@ export default function ProteusTextFix() {
     fixTree(document.body);
 
     let queued = false;
+    const changed = new Set<Node>();
     const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        record.addedNodes.forEach((node) => changed.add(node));
+        if (record.type === "characterData" && record.target.parentNode) {
+          changed.add(record.target.parentNode);
+        }
+      }
       if (queued) return;
       queued = true;
       // Coalesce bursts — the widget rerenders whole views at once.
       requestAnimationFrame(() => {
         queued = false;
-        for (const record of records) {
-          record.addedNodes.forEach((n) => fixTree(n));
-          if (record.type === "characterData" && record.target) fixTree(record.target);
-        }
+        for (const node of changed) if (node.isConnected) fixTree(node);
+        changed.clear();
       });
     });
 

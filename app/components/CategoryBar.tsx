@@ -1,19 +1,14 @@
 import { shopCategories } from "@/data/site";
+import styles from "./Nav.module.css";
 
-/**
- * The green category banner that sits under the main nav (part of the fixed
- * header). Each link deep-links the JSCart shop to that category via the URL
- * hash the widget reads on load. Horizontally scrollable on small screens.
- *
- * NOTE: intentionally a <div role="navigation">, NOT a <nav> — the global
- * `nav{position:fixed}` rule would otherwise rip this out of the header.
- */
+/** Keep the desktop menu and mobile drawer on the same real JSCart deep links. */
 export default function CategoryBar() {
   return (
-    <div className="catbar" role="navigation" aria-label="Shop by category">
+    <div className={styles.categories} role="group" aria-label="Shop by category">
+      <a href="/menu">All products</a>
       {shopCategories.map((c) => (
-        <a key={c.label} href={c.href} className={c.href === "/deals" ? "catbar-deals" : undefined}>
-          {c.label}
+        <a key={c.label} href={c.href}>
+          {c.label === "Prerolls" ? "Pre-Rolls" : c.label}
         </a>
       ))}
     </div>

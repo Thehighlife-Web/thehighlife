@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import type { OrderType } from "@/lib/orderTypes";
 
@@ -58,13 +58,45 @@ type WidgetWindow = Window & {
   ProteusWidget?: { setShopType?: (t: string) => void };
 };
 
-export default function OrderTypeGate({ options }: { options: OrderType[] }) {
+type Selection = { token: string; saved: boolean };
+type OrderChoice = {
+  options: OrderType[];
+  selected: Selection | null;
+  change: (trigger: HTMLButtonElement) => void;
+};
+const OrderContext = createContext<OrderChoice | null>(null);
+
+export function useOrderChoice() {
+  return useContext(OrderContext);
+}
+
+// The widget also updates this key if the shopper switches at the cart.
+export function currentOrderToken(selected: Selection | null = null): string | null {
+  // Use this tab's active widget first. Another tab may change the stored value.
+  try {
+    const active = window.ProteusWidget?.getShopType?.();
+    if (typeof active === "string" && active) return active;
+  } catch {}
+  // A full or read-only store can return an older value after a failed write.
+  if (selected && !selected.saved) return selected.token;
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return selected?.token ?? null;
+  }
+}
+
+export default function OrderTypeGate({ options, children }: { options: OrderType[]; children: ReactNode }) {
   const path = usePathname() ?? "";
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<"first" | "change" | null>(null);
+  const [selected, setSelected] = useState<Selection | null>(null);
   const firstRef = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const pickedHere = useRef(false);
 
   /** Has this tab already been asked? */
   const askedHere = useCallback(() => {
+    if (pickedHere.current) return true;
     try {
       return sessionStorage.getItem(ASKED_KEY) === "1";
     } catch {
@@ -83,8 +115,9 @@ export default function OrderTypeGate({ options }: { options: OrderType[] }) {
 
     const show = () => {
       timer = setTimeout(() => {
+        if (askedHere()) return;
         html.setAttribute(PENDING_ATTR, "");
-        setOpen(true);
+        setOpen("first");
       }, 450);
     };
 
@@ -111,16 +144,25 @@ export default function OrderTypeGate({ options }: { options: OrderType[] }) {
   // Hold the page still behind it and put the keyboard on the first choice.
   useEffect(() => {
     if (!open) return;
+    // A pointer click doesn't focus the button in every browser.
+    const previous = opener.current ?? document.activeElement;
     document.documentElement.classList.add("modal-open");
     firstRef.current?.focus();
-    return () => document.documentElement.classList.remove("modal-open");
+    return () => {
+      document.documentElement.classList.remove("modal-open");
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+      opener.current = null;
+    };
   }, [open]);
 
   const pick = (token: string) => {
+    pickedHere.current = true;
+    let saved = false;
     try {
       // The answer persists — the widget reads it on every page and carries it
       // to checkout.
       localStorage.setItem(STORAGE_KEY, token);
+      saved = true;
     } catch {
       /* private mode: the widget will ask in its own time */
     }
@@ -130,39 +172,75 @@ export default function OrderTypeGate({ options }: { options: OrderType[] }) {
     } catch {
       /* private mode: it may ask again on the next page; harmless */
     }
-    (window as WidgetWindow).ProteusWidget?.setShopType?.(token);
+    try {
+      (window as WidgetWindow).ProteusWidget?.setShopType?.(token);
+    } catch {
+      // A partially loaded widget can still read its stored choice at startup.
+      // Let the native picker appear if it needs to ask again.
+    }
     document.documentElement.removeAttribute(PENDING_ATTR);
-    setOpen(false);
+    setSelected({ token, saved });
+    setOpen(null);
   };
 
-  if (!open) return null;
+  const change = (trigger: HTMLButtonElement) => {
+    if (options.length < 2 || document.documentElement.dataset.age !== "ok") return;
+    opener.current = trigger;
+    document.documentElement.setAttribute(PENDING_ATTR, "");
+    setOpen(askedHere() ? "change" : "first");
+  };
+
+  // Only a shopper revisiting a previous choice can cancel the picker.
+  const cancel = () => {
+    if (open !== "change") return;
+    document.documentElement.removeAttribute(PENDING_ATTR);
+    setOpen(null);
+  };
 
   return (
-    // No backdrop click and no close button on purpose: this is a question with
-    // no sensible default. Picking wrong would send someone to the wrong counter
-    // — or have a driver turn up — so it waits to be answered.
-    <div className="modal-back" role="presentation">
-      <div className="ordertype" role="dialog" aria-modal="true" aria-labelledby="ordertype-title">
-        <h2 className="ordertype-title" id="ordertype-title">
-          How would you like to shop?
-        </h2>
-        <p className="ordertype-lead">You can change this at checkout.</p>
-
-        <div className="ordertype-list">
-          {options.map((o, i) => (
-            <button
-              key={o.token}
-              ref={i === 0 ? firstRef : undefined}
-              type="button"
-              className="ordertype-option"
-              onClick={() => pick(o.token)}
-            >
-              <span className="ordertype-label">{o.label}</span>
-              <span className="ordertype-blurb">{o.blurb}</span>
-            </button>
-          ))}
+    <OrderContext.Provider value={{ options, selected, change }}>
+      {open && (
+        <div className="modal-back" role="presentation">
+          <div
+            className="ordertype"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ordertype-title"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") cancel();
+              if (event.key !== "Tab") return;
+              const buttons = event.currentTarget.querySelectorAll("button");
+              const first = buttons[0];
+              const last = buttons[buttons.length - 1];
+              if (event.target === (event.shiftKey ? first : last)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+              }
+            }}
+          >
+            <h2 className="ordertype-title" id="ordertype-title">How would you like to shop?</h2>
+            <p className="ordertype-lead">You can change this at checkout.</p>
+            <div className="ordertype-list">
+              {options.map((o, i) => (
+                <button
+                  key={o.token}
+                  ref={i === 0 ? firstRef : undefined}
+                  type="button"
+                  className="ordertype-option"
+                  onClick={() => pick(o.token)}
+                >
+                  <span className="ordertype-label">{o.label}</span>
+                  <span className="ordertype-blurb">{o.blurb}</span>
+                </button>
+              ))}
+              {open === "change" && (
+                <button type="button" className="modal-x" aria-label="Cancel change" onClick={cancel}>✕</button>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      )}
+      {children}
+    </OrderContext.Provider>
   );
 }

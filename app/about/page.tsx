@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Nav from "../components/Nav";
+import HeaderClearance from "../components/HeaderClearance";
 import Footer from "../components/Footer";
 import { about, store, stats } from "@/data/site";
 
@@ -26,10 +27,11 @@ export default function AboutPage() {
     <>
       <div className="rail" id="rail" />
       <Nav />
+      <HeaderClearance />
 
-      <section className="page">
+      <main className="page hl-info" id="top">
         <div className="wrap">
-          <h2>{about.headline}</h2>
+          <h1>{about.headline}</h1>
 
           <div className="about-photo" role="img" aria-label={`${store.name} storefront`} />
 
@@ -67,7 +69,7 @@ export default function AboutPage() {
             {store.license}. We sell to adults 21 and older only, with valid government-issued ID.
           </p>
         </div>
-      </section>
+      </main>
 
       <Footer />
     </>

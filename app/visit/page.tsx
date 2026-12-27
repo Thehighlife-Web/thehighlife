@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Nav from "../components/Nav";
+import HeaderClearance from "../components/HeaderClearance";
 import Footer from "../components/Footer";
 import Hours from "../components/Hours";
 import { store } from "@/data/site";
@@ -12,7 +14,9 @@ export const metadata: Metadata = {
     "Visit The High Life Dispensary at 1300 Wellwood Ave, West Babylon NY 11704. Open 7 days. 21+ with valid ID.",
 };
 
-export default function VisitPage() {
+export default async function VisitPage() {
+  // Evaluate holiday hours for the visit, even when the last build was on a holiday.
+  await connection();
   return (
     <>
       {/* Needed: the hours table is .reveal, which stays invisible until
@@ -20,10 +24,11 @@ export default function VisitPage() {
       <ScrollEffects />
       <div className="rail" id="rail" />
       <Nav />
+      <HeaderClearance />
 
-      <section className="page">
+      <main className="page hl-info" id="top">
         <div className="wrap">
-          <h2>Visit The Shop</h2>
+          <h1>Visit The Shop</h1>
           <p className="page-lead">
             We&rsquo;re on Wellwood Ave with parking on site. Walk in, take your time, ask
             questions — that&rsquo;s what we&rsquo;re here for.
@@ -51,7 +56,7 @@ export default function VisitPage() {
                 visit — no exceptions, and no medical card needed for adult-use.
               </p>
 
-              <div className="visit-photo" />
+              <div className="visit-photo" role="img" aria-label={`${store.name} storefront`} />
 
               <StoreMap className="visit-map" />
 
@@ -73,21 +78,21 @@ export default function VisitPage() {
 
           <div className="infocards">
             <div className="infocard">
-              <h3>What To Bring</h3>
+              <h2>What To Bring</h2>
               <p>
                 A valid government-issued photo ID showing you&rsquo;re 21 or older — driver&rsquo;s
                 license, passport, or state ID. We check every visit, every time.
               </p>
             </div>
             <div className="infocard">
-              <h3>How To Pay</h3>
+              <h2>How To Pay</h2>
               <p>
                 Payment happens in store at the counter. Check the live menu before you come so you
                 know what&rsquo;s in stock and what it costs.
               </p>
             </div>
             <div className="infocard">
-              <h3>First Time?</h3>
+              <h2>First Time?</h2>
               <p>
                 Say so at the counter. We&rsquo;ll walk you through the menu, explain the
                 difference between products, and start you somewhere sensible.
@@ -108,7 +113,7 @@ export default function VisitPage() {
             </span>
           </div>
         </div>
-      </section>
+      </main>
 
       <Footer />
     </>

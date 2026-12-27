@@ -21,17 +21,9 @@ export default async function LiveShelf() {
     <section className="onsale" id="onsale">
       <div className="wrap onsale-wrap">
         <div className="onsale-head">
-          <h2>
-            Live From
-            <br />
-            The Shelf
-          </h2>
+          <h2>On the shelf</h2>
+          <p className="onsale-lead">Prices before tax. While supplies last.</p>
         </div>
-
-        <p className="onsale-lead">
-          Straight from the register — what&rsquo;s marked down, what&rsquo;s selling, and each
-          shelf in turn. Add to your cart right here. Prices exclude tax, while supplies last.
-        </p>
 
         <LiveShopRow hasOnSale={onSale.length > 0} />
       </div>

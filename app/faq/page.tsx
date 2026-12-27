@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Nav from "../components/Nav";
+import HeaderClearance from "../components/HeaderClearance";
 import Footer from "../components/Footer";
 import { store } from "@/data/site";
 
@@ -130,10 +131,11 @@ export default function FaqPage() {
     <>
       <div className="rail" id="rail" />
       <Nav />
+      <HeaderClearance />
 
-      <section className="page">
+      <main className="page hl-info" id="top">
         <div className="wrap">
-          <h2>Frequently Asked Questions</h2>
+          <h1>Frequently Asked Questions</h1>
 
           <p className="faq-lead">
             Everything people ask us most — what we carry, how ordering works, and what to bring.
@@ -144,7 +146,7 @@ export default function FaqPage() {
           <div className="faq">
             {groups.map((g) => (
               <section className="faq-group" key={g.h}>
-                <h3>{g.h}</h3>
+                <h2>{g.h}</h2>
                 {g.items.map((item) => (
                   /* Native <details>, not a JavaScript accordion: it opens before
                      (and without) hydration, the keyboard and screen-reader
@@ -178,7 +180,7 @@ export default function FaqPage() {
             State rules are set by the Office of Cannabis Management and can change.
           </p>
         </div>
-      </section>
+      </main>
 
       <Footer />
 
