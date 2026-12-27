@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { shopReady } from "@/lib/cart";
 import AccountLinkPrompt from "./AccountLinkPrompt";
 import ProteusTextFix from "./ProteusTextFix";
 import AuthModalGuard from "./AuthModalGuard";
@@ -91,61 +92,28 @@ export default function ProteusShop({
     if (started.current) return; // guard React 18/19 StrictMode double-run
     started.current = true;
 
-    // If a nav button sent us here from another page (?login=1 or ?cart=1),
-    // open the widget's login/account or cart once it's actually loaded.
-    const maybeOpenAction = () => {
-      let params: URLSearchParams;
-      try {
-        params = new URLSearchParams(location.search);
-      } catch {
-        return;
-      }
-      const wantLogin = params.get("login") === "1";
-      const wantCart = params.get("cart") === "1";
-      if (!wantLogin && !wantCart) return;
-      let tries = 0;
-      const go = () => {
-        const w = window.ProteusWidget;
-        // wait until the widget has actually loaded (brands present) before
-        // acting — calling too early silently no-ops.
-        const ready = w && w.getBrands && w.getBrands().length > 0;
-        if (ready) {
-          if (wantCart && w.showCart) {
-            w.showCart();
-          } else if (wantLogin && w.showLoginModal) {
-            if (w.isAuthenticated && w.isAuthenticated()) w.showAccount?.();
-            else w.showLoginModal();
-          }
-          params.delete("login"); // don't reopen on refresh
-          params.delete("cart");
-          const qs = params.toString();
-          history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
-          return;
-        }
-        if (tries++ < 60) setTimeout(go, 150);
-      };
-      go();
-    };
-
-    const init = () => {
+    // init() resolves after the initial products render. getBrands() can
+    // return data much earlier, while a pending render can still erase a cart.
+    const start = async () => {
       if (!window.ProteusWidget) return;
+      const query = new URLSearchParams(location.search);
       if (stock) {
         // Stock: Proteus's own embed recipe and nothing else. Every other option is
         // left at JSCart's defaults — light theme, "Shop Products", their checkout
         // address, their sign-in screens, guest checkout as their server allows.
         // See data/proteus-stock.ts.
         document.documentElement.setAttribute("data-proteus-stock", "");
-        window.ProteusWidget.init({
+        await window.ProteusWidget.init({
           client: "highlife",
           mode: "full",
           containerId: STOCK_CONTAINER_ID,
           onCartUpdate, // GA add_to_cart (lib/analytics.ts)
         });
         primeCartTracking(() => window.ProteusWidget?.getCart?.());
-        maybeOpenAction(); // keeps the site nav's Sign In / Cart buttons working
+        await shopReady(query);
         return;
       }
-      window.ProteusWidget.init({
+      await window.ProteusWidget.init({
         client: "highlife",
         mode: "full",
         containerId: "proteus_shop",
@@ -242,7 +210,14 @@ export default function ProteusShop({
       });
       // The cart JSCart just restored is the starting point, not an add.
       primeCartTracking(() => window.ProteusWidget?.getCart?.());
-      maybeOpenAction();
+      await shopReady(query);
+    };
+
+    const failed = () => {
+      document.getElementById("hl-load-status")?.setAttribute("data-failed", "");
+    };
+    const init = () => {
+      void start().catch(failed);
     };
 
     if (window.ProteusWidget) {
@@ -253,12 +228,14 @@ export default function ProteusShop({
     let script = document.querySelector<HTMLScriptElement>(`script[src="${WIDGET_SRC}"]`);
     if (script) {
       script.addEventListener("load", init);
+      script.addEventListener("error", failed);
       return;
     }
     script = document.createElement("script");
     script.src = WIDGET_SRC;
     script.async = true;
     script.onload = init;
+    script.onerror = failed;
     document.body.appendChild(script);
   }, [kiosk, kioskTimeout, stock]);
 
@@ -329,8 +306,9 @@ export default function ProteusShop({
       {viewToggle && <ProductViewToggle kiosk={kiosk} />}
       <div id="proteus_shop" className="proteus-full-container" />
       {!kiosk && (
-        <div className="hl-shop-loading" role="status">
-          Loading the shop…
+        <div id="hl-load-status" className="hl-shop-loading" role="status">
+          <span>Loading the shop…</span>
+          <span>We couldn’t load the shop.</span>
           <button type="button" onClick={() => window.location.reload()}>Reload</button>
         </div>
       )}

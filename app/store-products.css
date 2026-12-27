@@ -289,9 +289,13 @@ body:has(:is(.order-wrap, .onsale-shop) #proteus_shop) #proteus-product-modal .p
 /* JSCart owns its container. Give slow or blocked scripts a visible recovery
    action without covering the live shop, shelf, or the in-store tablets. */
 .hl-shop-loading { display: none; }
+.hl-shop-loading:not([data-failed]) span:nth-child(2),
+.hl-shop-loading[data-failed] span:first-child { display: none; }
+.order-wrap .hl-shop-loading[data-failed],
 .order-wrap #proteus_shop:empty + .hl-shop-loading {
   display: flex;
   min-height: 12rem;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 1rem;

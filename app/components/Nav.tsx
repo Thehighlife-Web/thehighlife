@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { shopCategories, store } from "@/data/site";
-import { openCart } from "@/lib/cart";
+import { openAccount, openCart } from "@/lib/cart";
 import CategoryBar from "./CategoryBar";
 import DealBanner from "./DealBanner";
 import AnnounceBar from "./AnnounceBar";
@@ -102,15 +102,9 @@ function StoreNav({ path }: { path: string }) {
     };
   }, [order?.selected]);
 
-  function openAccount() {
+  function showAccount() {
     setPanel(null);
-    const w = window.ProteusWidget;
-    if (path === "/menu" && w?.showLoginModal) {
-      if (w.isAuthenticated?.()) w.showAccount?.();
-      else w.showLoginModal();
-      return;
-    }
-    window.location.href = "/menu?login=1";
+    openAccount();
   }
 
   const link = ({href, label}: { href: string; label: string }) => (
@@ -151,7 +145,7 @@ function StoreNav({ path }: { path: string }) {
           >
             <div className={styles.mobileLinks}>
               {MOBILE_LINKS.map(link)}
-              <button onClick={openAccount}>{accountLabel}</button>
+              <button onClick={showAccount}>{accountLabel}</button>
             </div>
             <CategoryBar />
             <div className={styles.more}>
@@ -201,7 +195,7 @@ function StoreNav({ path }: { path: string }) {
           <a className={styles.location} href="/visit">{city}</a>
         )}
         <div className={styles.actions}>
-          <button className={styles.account} onClick={openAccount} aria-label={accountLabel} title={accountLabel}>
+          <button className={styles.account} onClick={showAccount} aria-label={accountLabel} title={accountLabel}>
             {initials || (
               <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
                 <circle cx="12" cy="7" r="4" /><path d="M4 21v-1a8 6 0 0 1 16 0v1" />
