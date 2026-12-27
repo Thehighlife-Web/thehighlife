@@ -34,10 +34,8 @@ import { store } from "@/data/site";
  *       id        the phone or ID is on an online account under another email —
  *                 sign in with that, reset it, or ask us.
  *       generic   we saw "already" but couldn't tell which — both routes.
- * (b) On Sign In and Forgot Password, a pointer for in-store shoppers who never
- *     signed up online: Create Account with the phone number you gave us and
- *     we'll text a code. Forgot Password can't help a profile with no email,
- *     and that's where people were getting stuck.
+ * (b) Sign In and Forgot Password direct first-time online shoppers to register
+ *     with their in-store email. The store can help if no email is on file.
  *
  * Kiosk: phone + birthday (Quick Checkout) signs into the same account on the
  * spot, so on /kiosk every "already have an account" case points there, and
@@ -278,14 +276,29 @@ export default function AccountLinkPrompt() {
         title.textContent = "Shopped with us in the store?";
         const body = document.createElement("p");
         body.className = `${HINT}-body`;
-        body.textContent =
-          "If you've never signed up online, tap Create Account and use the phone number you gave us at the store. We'll text you a code to connect your account, with your points and order history.";
+        const email = document.createElement("strong");
+        email.textContent = "email address you gave us in store";
+        body.append(
+          "First time online? Select Create Account and enter the ",
+          email,
+          ". Check your inbox for a link to set your password and access your points and order history.",
+        );
+        const help = document.createElement("p");
+        help.className = `${HINT}-body`;
+        const phone = document.createElement("a");
+        phone.href = `tel:${store.phoneTel}`;
+        phone.textContent = store.phone;
+        help.append(
+          "Didn’t leave any contact info in store? Please call us at ",
+          phone,
+          " so we can link your account.",
+        );
         const go = document.createElement("button");
         go.type = "button";
         go.className = `${HINT}-btn`;
         go.textContent = "Create account →";
         go.addEventListener("click", () => window.ProteusWidget?.switchAuthTab?.("register"));
-        hint.append(title, body, go);
+        hint.append(title, body, help, go);
         panel.append(hint);
       }
     };
