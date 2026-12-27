@@ -11,7 +11,7 @@
  * followed by an opening brace. Either would end or break this template string.
  * String.raw keeps backslashes exactly as written.
  */
-export const CHECKOUT_SKIN_CSS = String.raw`@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap");
+const SKIN = String.raw`@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap");
 
 /* ════════════════════════════════════════════════════════════════════════════
    THE HIGH LIFE — skin for Proteus's hosted checkout
@@ -48,7 +48,8 @@ export const CHECKOUT_SKIN_CSS = String.raw`@import url("https://fonts.googleapi
 
    ── WHAT IT DOES NOT TOUCH ────────────────────────────────────────────────────
    Colour, type, borders and backgrounds only. No widths, grids, display, order
-   or position (one deliberate exception: the broken placeholder logo). Proteus's
+   or position (two deliberate exceptions: the broken placeholder logo, and
+   GreenCard's Pay button and logo — see GREENCARD at the end). Proteus's
    own rules still decide the layout, including on the kiosk tablet and phones —
    so this can make the checkout look wrong, but it cannot stop anyone paying.
 
@@ -371,9 +372,9 @@ html body :is(.minimal-checkout .checkout-content,
   border: 0 !important;
   border-radius: 10px !important;
   color: var(--hl-on-buy) !important;
-  font-family: var(--hl-groovy) !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.02em !important;
+  font-family: var(--hl-body) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
 }
 html body :is(.minimal-checkout .checkout-content,
@@ -484,3 +485,141 @@ html body .container .row .relatedproducts .related-price {
   color: var(--hl-white) !important;
 }
 `;
+
+/* ── GREENCARD ───────────────────────────────────────────────────────────────
+ * The bank-payment option: a radio button, GreenCard's logo, a "What is GreenCard?"
+ * link and a plain "Pay $48.03" button that opens GreenCard's window. The SAFETY
+ * NET above cleared that button's own colour, leaving a faint outline customers
+ * didn't take for a button, and the logo's black "card" on a near-black page.
+ *
+ * WRITTEN WITHOUT SEEING THE PAGE'S HTML: it needs a real cart. A customer's
+ * screenshot (Dec 27, 2026) showed that Pay takes the net's outline (so it is on the
+ * page itself, not in an iframe), isn't an <a> or <input>, and has none of the classes
+ * in BUTTONS. So it's found by name OR by place, and if both miss, the last rule
+ * still makes it a solid deep-green button. Once someone has the real HTML, replace
+ * all of this with its actual id or class.
+ *
+ * No "display" is ever set on it: the page may hide the button until it's needed.
+ * Built with TypeScript, not in the raw string, because each rule repeats the list.
+ */
+const CARDS = `html body :is(.minimal-checkout .checkout-content, .modern-checkout-wrapper .checkout-container, .checkout-column.left, .checkout-container .checkout-box)`;
+/** Anything whose id or class says GreenCard, however it's spelled. */
+const NAMED = `:is(${["greencard", "green-card", "green_card"].flatMap((n) => [`[id*="${n}" i]`, `[class*="${n}" i]`]).join(", ")})`;
+/** Things that act as a button. A div only counts when it's nothing but the button. */
+const BUTTON = `:is(button, [role="button"], :is(div, span)[onclick*="pay" i]:not(:has(input, button, img)))`;
+/** Buttons that already have a look, or shouldn't get one. */
+const NOT_PAY = `:not(.btn-submit):not(.btn-primary):not(.button):not(.btn-close):not(.close):not([class*="remove" i])`;
+const RADIO = `input[type="radio"]`;
+const ARROW = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2308120b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8h12M9 3l5 5-5 5'/%3E%3C/svg%3E")`;
+
+// :is() skips any line a browser doesn't understand (:has() is from 2023) and keeps the rest.
+const PAY = `${CARDS} :is(
+  ${NAMED} ${BUTTON},
+  ${BUTTON}${NAMED},
+  button[onclick*="greencard" i],
+  :is(div, span)${NAMED}:is([id*="btn" i], [class*="btn" i], [id*="button" i], [class*="button" i]):not(:has(*)),
+  .checkout-column.left :has(> ${RADIO}):has(img, svg) ${BUTTON}${NOT_PAY},
+  .checkout-column.left :has(> * > ${RADIO}):has(img, svg) ${BUTTON}${NOT_PAY},
+  .checkout-column.left :has(> * > * > ${RADIO}):has(img, svg) ${BUTTON}${NOT_PAY}
+):not(:disabled):not([aria-disabled="true"]):not([role="dialog"] *, [class*="modal" i] *, [id*="modal" i] *)`;
+
+const GREENCARD = `
+/* ── GREENCARD ────────────────────────────────────────────────────────────── */
+/* Last resort: any other plain button beside the order is at least a button. */
+html body .checkout-column.left button${NOT_PAY} {
+  background-color: var(--hl-brand) !important;
+  border: 1px solid var(--hl-brand-line) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+/* Pay moves the order along, so it's the buying blue. Its own words are "Pay $48.03";
+   ::after finishes the sentence, and ::before is the instruction above it (the
+   margin holds its place). */
+${PAY} {
+  position: relative !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+  width: min(360px, 74vw) !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 50px !important;
+  margin: 46px 0 6px !important;
+  padding: 13px 44px 13px 20px !important;
+  background: var(--hl-buy) ${ARROW} no-repeat right 18px center / 16px 16px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  color: var(--hl-on-buy) !important;
+  cursor: pointer !important;
+  font-family: var(--hl-body) !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  text-align: left !important;
+  white-space: normal !important;
+}
+${PAY} * {
+  color: var(--hl-on-buy) !important;
+}
+${PAY}::after {
+  content: " with GreenCard";
+}
+${PAY}::before {
+  content: "To continue checkout, press Pay below.";
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  color: var(--hl-white);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: default;
+}
+@media (max-width: 520px) {
+  ${PAY} {
+    width: 70vw !important;
+    padding: 14px 36px 14px 16px !important;
+    background-position: right 14px center !important;
+    font-size: 15px !important;
+  }
+}
+${PAY}:hover {
+  background-color: #55b9ff !important;
+}
+${PAY}:focus-visible {
+  outline: 2px solid var(--hl-white) !important;
+  outline-offset: 3px !important;
+}
+/* "What is GreenCard?" is a side note: a quiet link, not a second button. */
+${CARDS} :is(
+  ${NAMED} a,
+  a[href*="greencard" i],
+  .checkout-column.left :has(> ${RADIO}):has(img, svg) a,
+  .checkout-column.left :has(> * > ${RADIO}):has(img, svg) a
+):not(.btn-submit):not(.btn-primary):not(.button):not(.order-review-table *) {
+  border: 0 !important;
+  padding: 0 !important;
+  color: var(--hl-muted) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+/* Payment logos are drawn for a white page: "greencard" is half black. */
+${CARDS} :is(
+  img[src*="greencard" i],
+  img[alt*="greencard" i],
+  ${NAMED} :is(img, svg),
+  .checkout-column.left :has(> ${RADIO}) :is(img, svg),
+  .checkout-column.left :has(> ${RADIO}) + * :is(img, svg),
+  .checkout-column.left :has(> * > ${RADIO}) :is(img, svg)
+):not(.order-review-table *) {
+  background-color: #fff !important;
+  border-radius: 8px !important;
+  box-sizing: content-box !important;
+  width: auto !important;
+  height: 26px !important;
+  padding: 6px 10px !important;
+}
+`;
+
+export const CHECKOUT_SKIN_CSS = SKIN + GREENCARD;
