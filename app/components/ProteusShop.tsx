@@ -157,11 +157,6 @@ export default function ProteusShop({
         showBrandFilter: true,
         showSort: true,
         theme: "dark", // brand skin lives in globals.css (#proteus_shop)
-        // Deep green behind JSCart's own buttons and badges (--brand in globals.css;
-        // left out, JSCart uses a bright #4CAF50). Where it colours TEXT with this,
-        // globals.css turns the text white ("JSCart's accent colour").
-        accentColor: "#14402a",
-        badgeColor: "#14402a",
         // Terpene levels on the product page / pop-up. JSCart only draws its
         // Terpenes box (Proteus's server-built product.terpenePanel, already in
         // the product response — no extra request) when this is on; it defaults
