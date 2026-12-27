@@ -305,7 +305,7 @@ body:has(#nav) .gate-btns .btn:not(.ghost) { background: var(--hl-green); color:
   background: linear-gradient(#0002, #0004), url("/images/store-tour-poster.webp") center/cover;
 }
 .hl-tour video { width: 100%; height: 100%; display: block; background: #080c0c; }
-.hl-home :is(.reviews-widget, .statgrid) { margin-top: 1.6rem; }
+.hl-home .statgrid { margin-top: 1.6rem; }
 .hl-home .stat { padding-block: 2rem; background: #151819; }
 .hl-home .stat .n { font: 400 clamp(1.85rem, 4vw, 4rem)/1.15 var(--hl-display); color: var(--hl-green); }
 .hl-home .stat .l { font: 600 1rem/1.4 var(--hl-body); text-transform: none; letter-spacing: 0; }

@@ -517,13 +517,6 @@
     .mgroup-label{letter-spacing:.1em}
   }
 
-  /* ---------- homepage reviews (components/Reviews.tsx, Elfsight widget) ----------
-     The widget draws its own cards; this is the section around it. min-height holds
-     the space while it loads so the page below doesn't jump. */
-  .reviews{border-top:1px solid var(--line)}
-  .reviews h2{margin:0}
-  .reviews-widget{margin-top:clamp(28px,4vw,44px);min-height:320px}
-
   /* stats */
   .stats{border-top:1px solid var(--line)}
   /* Column count matches the number of entries in `stats` (data/site.ts) so no

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 /** Change this whenever the terms are edited. */
-const UPDATED = "August 14, 2026";
+const UPDATED = "December 27, 2026";
 
 const LEAD =
   "Welcome to The High Life (“The High Life,” “Company,” “we,” “our,” or “us”). These Terms of " +
@@ -135,6 +135,7 @@ const sections: Section[] = [
     h: "Third Party Services",
     blocks: [
       "Our website may integrate third-party platforms including ecommerce/menu providers, payment processors, analytics tools, CRM systems, and email/SMS providers. We are not responsible for third-party policies or services.",
+      "Use of Google Maps, including ratings and reviews, is subject to Google’s Terms of Service (policies.google.com/terms) and Google Maps Additional Terms (google.com/help/terms_maps).",
     ],
   },
   {
