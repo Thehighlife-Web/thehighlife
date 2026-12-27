@@ -2,20 +2,15 @@
     --bg:#08090A;
     --bg-2:#0E110F;
     --panel:#101512;
-    /* ── One standout colour ──
-       --buy is for buying and nothing else: Add to cart, Add bundle, View Options,
-       Checkout, Place Order (lib/checkout-skin.ts has the checkout pages' copy).
-       It stands out because nothing else on the page is this colour, so never use
-       it for a link, a tag, a badge or any other button.
-       Everything else is --bg (about 60% of the screen) and --brand or the dark
-       panels with white text (about 30%). Red is only the "% OFF" badge. */
+    /* ── Two bright colours, two jobs ──
+       --buy (blue) is for buying and nothing else: Add to cart, Add bundle, View
+       Options, Checkout, Place Order (lib/checkout-skin.ts has the checkout pages'
+       copy). It stands out because nothing else is that colour, so never use it for
+       a link, a tag, a badge or any other button.
+       --green is the store's colour, for everything else that should be bright: bars,
+       links, tags, other buttons. Red is only the "% OFF" badge. */
     --buy:#2EA8FF;
     --buy-ink:#08120B;                      /* text on --buy */
-    --brand:#14402A;                        /* solid fills, white text */
-    --brand-hi:#1D5A3C;                     /* the same, hovered or in a gradient */
-    --brand-line:rgba(120,190,150,.35);     /* outline of a --brand area */
-    --edge:rgba(243,247,241,.32);           /* plain outlines */
-    /* The old bright green: in-store TV screens (/signage) only. */
     --green:#3BE87F;
     --green-dim:#1E7A47;
     --white:#F3F7F1;
@@ -27,6 +22,7 @@
     --muted:#FFFFFF;
     --line:rgba(243,247,241,.09);
     --line-2:rgba(243,247,241,.16);
+    --glow:0 0 60px rgba(59,232,127,.4);
     --maxw:1240px;
     --display:"Helvetica Neue",Helvetica,Arial,sans-serif;
     --groovy:var(--font-groovy),"Arial Rounded MT Bold","ui-rounded","Helvetica Rounded","Segoe UI",system-ui,sans-serif;
@@ -48,9 +44,9 @@
      sideways scroll without creating that container. */
   body{margin:0;background:var(--bg);color:var(--white);font-family:var(--body);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
   a{color:inherit;text-decoration:none}
-  ::selection{background:var(--brand);color:#fff}
+  ::selection{background:var(--green);color:#05130A}
 
-  .rail{position:fixed;top:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--brand-hi),var(--brand-hi));z-index:200}
+  .rail{position:fixed;top:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--green-dim),var(--green));box-shadow:0 0 14px rgba(59,232,127,.6);z-index:200}
 
   /* nav */
   nav{position:fixed;top:0;left:0;right:0;z-index:150;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px clamp(20px,5vw,54px);background:linear-gradient(180deg,rgba(8,9,10,.88),rgba(8,9,10,0));backdrop-filter:blur(8px);transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
@@ -59,7 +55,7 @@
   /* Standing announcement, the very top line of the fixed header
      (components/AnnounceBar.tsx). It used to be deliberately quiet — a standing
      fact rather than a call to action. It now carries an offer with a code, so
-     it's sized up and bold, which is what stops it reading as fine print.
+     it's sized up and lit: the glow is what stops it reading as fine print.
      It still has to hold ONE line on a phone without wrapping into a band,
      which is why the small-screen sizes below are as tight as they are —
      measured at 320/360/390 against the current wording. A much longer message
@@ -67,19 +63,27 @@
   .announce{display:block;text-align:center;text-decoration:none;
     padding:9px 14px;background:var(--bg-2);border-bottom:1px solid var(--line);
     font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--white);
+    text-transform:uppercase;color:var(--green);
+    text-shadow:0 0 8px rgba(59,232,127,.5),0 0 20px rgba(59,232,127,.26);
+    animation:announce-glow 2.8s ease-in-out infinite;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .2s}
   .announce:hover{background:var(--panel)}
+  /* Breathing rather than blinking — it should pull the eye once, not nag. */
+  @keyframes announce-glow{
+    0%,100%{text-shadow:0 0 8px rgba(59,232,127,.5),0 0 20px rgba(59,232,127,.26)}
+    50%{text-shadow:0 0 14px rgba(59,232,127,.85),0 0 30px rgba(59,232,127,.45)}
+  }
+  @media(prefers-reduced-motion:reduce){.announce{animation:none}}
   /* Letter-spacing is the first thing to give: it buys more characters per line
      than font-size does, and costs less legibility at these sizes. */
   @media(max-width:560px){.announce{font-size:13px;letter-spacing:.05em;padding:8px 10px}}
   @media(max-width:390px){.announce{font-size:12px;letter-spacing:.01em;padding:8px 7px}}
 
-  /* Two-row fixed header: main bar + deep green category banner underneath */
+  /* Two-row fixed header: main bar + green category banner underneath */
   #nav{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0}
   .nav-main{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px clamp(20px,5vw,54px)}
   .catbar{display:flex;justify-content:center;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
-    background:var(--brand);border-top:1px solid rgba(0,0,0,.18)}
+    background:#1f9e52;border-top:1px solid rgba(0,0,0,.18)}
   .catbar::-webkit-scrollbar{display:none}
   /* on narrower screens the row overflows — scroll it from the left instead of centering */
   @media(max-width:1024px){.catbar{justify-content:flex-start}}
@@ -87,11 +91,11 @@
     text-transform:uppercase;color:#fff;padding:10px 15px;white-space:nowrap;transition:background .15s}
   .catbar a:hover{background:rgba(0,0,0,.16)}
   .catbar .catbar-deals{background:rgba(0,0,0,.20)}
-  .brand{font-family:var(--groovy);font-weight:700;letter-spacing:.02em;font-size:19px;text-transform:uppercase;display:flex;align-items:center;gap:10px;color:var(--white);-webkit-text-stroke:.6px #000}
-  .brand .leaf{width:22px;height:22px;flex:0 0 auto;-webkit-text-stroke:0}
+  .brand{font-family:var(--groovy);font-weight:700;letter-spacing:.02em;font-size:19px;text-transform:uppercase;display:flex;align-items:center;gap:10px;color:var(--white);-webkit-text-stroke:.6px #000;text-shadow:0 0 14px rgba(59,232,127,.5)}
+  .brand .leaf{width:22px;height:22px;flex:0 0 auto;filter:drop-shadow(0 0 8px rgba(59,232,127,.8));-webkit-text-stroke:0}
   .navlinks{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:20px;align-items:center;font-family:var(--mono);font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
   .navlinks a{transition:color .2s}
-  .navlinks a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+  .navlinks a:hover{color:var(--green)}
   .nav-right{display:flex;align-items:center;gap:14px}
 
   /* hamburger — hidden on wide screens, shown under 1360px (see the breakpoint note below) */
@@ -111,7 +115,7 @@
   .nav-drawer a{font-family:var(--groovy);font-weight:700;text-transform:uppercase;font-size:22px;letter-spacing:.02em;
     color:var(--white);padding:14px 0;border-bottom:1px solid var(--line)}
   .nav-drawer a:last-child{border-bottom:0}
-  .nav-drawer a.on{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+  .nav-drawer a.on{color:var(--green)}
   .nav-scrim{position:fixed;inset:0;top:0;z-index:10;background:rgba(4,6,5,.5)}
 
   /* Visually hidden, still read aloud — the search field's label. */
@@ -120,10 +124,10 @@
 
   /* ── Shop search in the header (components/NavSearch.tsx) ── */
   .navsearch{display:flex;align-items:center;gap:4px;padding:0 4px 0 12px;
-    background:rgba(243,247,241,.06);border:1px solid var(--edge);border-radius:100px;
+    background:rgba(243,247,241,.06);border:1px solid var(--green);border-radius:100px;
     transition:border-color .2s,background .2s,box-shadow .2s}
-  /* Outlined always (store's call); brighter while typing. */
-  .navsearch:focus-within{background:rgba(243,247,241,.09);border-color:var(--white)}
+  /* Green outline always (store's call); focus adds a soft green glow. */
+  .navsearch:focus-within{background:rgba(243,247,241,.09);box-shadow:0 0 0 3px rgba(59,232,127,.22)}
   .navsearch-input{width:150px;background:transparent;border:0;outline:none;color:var(--white);
     font-family:var(--mono);font-size:12px;letter-spacing:.04em;padding:9px 0}
   /* Solid white hint (store's call). opacity:1: Firefox fades placeholders by default. */
@@ -134,8 +138,8 @@
   .navsearch-go{display:flex;align-items:center;justify-content:center;width:32px;height:32px;
     border:0;border-radius:100px;background:transparent;color:var(--muted);cursor:pointer;
     transition:color .2s,background .2s}
-  .navsearch-go:hover{color:var(--white);background:rgba(30,122,71,0.16)}
-  .navsearch-go:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+  .navsearch-go:hover{color:var(--green);background:rgba(59,232,127,.1)}
+  .navsearch-go:focus-visible{outline:2px solid var(--green);outline-offset:2px}
   /* It sits in .nav-right, where the 21+ chip used to be — the same place on
      every screen size, which is the whole point of moving it there. It takes
      the row's leftover width rather than a fixed one, so it shrinks instead of
@@ -177,22 +181,22 @@
   .dealbar{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.6vw,18px);
     height:var(--dealbar-h);padding:0 clamp(14px,4vw,40px);
     background:linear-gradient(90deg,#0b2415 0%,#15532f 50%,#0b2415 100%);
-    border-bottom:1px solid var(--brand-line);
+    border-bottom:1px solid rgba(59,232,127,.38);
     color:var(--white);text-decoration:none;white-space:nowrap;overflow:hidden;
     font-size:13.5px;line-height:1;transition:background .25s}
   .dealbar:hover{background:linear-gradient(90deg,#0d2c1a 0%,#1a633a 50%,#0d2c1a 100%)}
-  .dealbar:focus-visible{outline:2px solid var(--white);outline-offset:-3px}
+  .dealbar:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
   .dealbar-tag{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 9px;border-radius:100px;
-    background:var(--brand);color:#fff;font-family:var(--mono);font-size:10.5px;font-weight:700;
+    background:var(--green);color:#08120b;font-family:var(--mono);font-size:10.5px;font-weight:700;
     letter-spacing:.12em;text-transform:uppercase}
   /* "live" pulse — the one piece of motion, and it stops for reduced-motion */
   .dealbar-dot{width:7px;height:7px;border-radius:50%;background:#08120b;animation:dealpulse 1.8s ease-in-out infinite}
   @keyframes dealpulse{0%,100%{opacity:1}50%{opacity:.25}}
   .dealbar-deal{display:inline-flex;align-items:baseline;gap:9px}
   .dealbar-deal b{font-family:var(--groovy);font-weight:800;font-size:16px;letter-spacing:.01em}
-  .dealbar-offer{color:var(--white);font-weight:700}
+  .dealbar-offer{color:var(--green);font-weight:700}
   .dealbar-time{font-family:var(--mono);font-size:12px;color:rgba(243,247,241,.74);font-variant-numeric:tabular-nums}
-  .dealbar-cta{color:var(--white);font-weight:700;font-size:13px}
+  .dealbar-cta{color:var(--green);font-weight:700;font-size:13px}
   /* Two wordings, one line each: the long one needs ~760px, so phones get the short */
   .dealbar-narrow{display:none}
   @media(max-width:759px){
@@ -270,7 +274,7 @@
     color:var(--white);background:rgba(8,9,10,.46);transition:background .25s}
   .storetour-play:hover{background:rgba(8,9,10,.3)}
   .storetour-play span{display:inline-flex;align-items:center;justify-content:center;
-    width:46px;height:46px;border-radius:100px;background:var(--brand);color:#fff;
+    width:46px;height:46px;border-radius:100px;background:var(--green);color:#05130A;
     font-size:15px;padding-left:3px}
 
   /* hero */
@@ -283,11 +287,11 @@
      GPUs tile that layer's texture, showing the seams as horizontal stripes
      through the text. The parallax still works via the transform set in JS. */
   .hero-inner{position:relative;z-index:3;max-width:var(--maxw);margin:0 auto;width:100%;text-align:center}
-  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--white);margin-bottom:30px;display:inline-flex;align-items:center;gap:14px}
-  .eyebrow::before,.eyebrow::after{content:"";width:30px;height:1px;background:var(--brand-hi)}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--green);margin-bottom:30px;display:inline-flex;align-items:center;gap:14px}
+  .eyebrow::before,.eyebrow::after{content:"";width:30px;height:1px;background:var(--green-dim)}
 
   /* nav brand logo */
-  .brand-logo{height:56px;width:auto;display:block}
+  .brand-logo{height:56px;width:auto;display:block;filter:drop-shadow(0 0 10px rgba(59,232,127,.55))}
   @media(max-width:560px){.brand-logo{height:44px}}
   /* Phones: shrink the header actions so cart + sign in + 21+ badge fit on one row */
   @media(max-width:560px){
@@ -321,8 +325,8 @@
   /* Glow + drop via text-shadow, NOT filter:drop-shadow. `filter` renders the
      text into an offscreen GPU texture that tiles (stripes) on weak kiosk GPUs;
      text-shadow draws inline with the glyphs and is robust everywhere. */
-  .hero-h1{font-family:var(--groovy);font-weight:800;text-transform:uppercase;font-size:clamp(44px,9.5vw,128px);line-height:.86;margin:0;color:var(--white);text-shadow:var(--ol-lg);text-wrap:balance}
-  .hero-h1 .g{color:var(--white)}
+  .hero-h1{font-family:var(--groovy);font-weight:800;text-transform:uppercase;font-size:clamp(44px,9.5vw,128px);line-height:.86;margin:0;color:var(--white);text-shadow:var(--ol-lg),0 0 26px rgba(59,232,127,.45);text-wrap:balance}
+  .hero-h1 .g{color:var(--green)}
   .hero-sub{margin:34px auto 0;max-width:52ch;color:var(--muted);font-size:clamp(16px,1.7vw,21px)}
   /* Campaign banner in place of the headline (components/Hero.tsx, heroPromo).
      The artwork carries its own words, so it's shown whole — never cropped — and
@@ -335,21 +339,21 @@
   @media(max-width:560px){.hero-promo{width:100%}}
   .hero-cta{margin-top:36px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
   .btn{font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em;font-size:13px;padding:15px 26px;border-radius:100px;border:1px solid var(--line-2);display:inline-flex;align-items:center;gap:10px;cursor:pointer;transition:.25s;background:transparent;color:var(--white)}
-  .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand-line);font-weight:700}
-  .btn.primary:hover{background:var(--brand-hi);transform:translateY(-2px)}
-  .btn.ghost:hover{border-color:var(--white);background:rgba(243,247,241,.08)}
+  .btn.primary{background:var(--green);color:#05130A;border-color:var(--green);font-weight:700}
+  .btn.primary:hover{box-shadow:var(--glow);transform:translateY(-2px)}
+  .btn.ghost:hover{border-color:var(--green);color:var(--green)}
   /* Add to cart (ProductUI): the buying colour. */
   .btn.primary.addbtn{background:var(--buy);color:var(--buy-ink);border-color:var(--buy)}
-  .btn.primary.addbtn:hover{filter:brightness(1.07)}
+  .btn.primary.addbtn:hover{box-shadow:none;filter:brightness(1.07)}
   .scrollcue{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:2;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:10px}
-  .scrollcue .dot{width:2px;height:42px;background:linear-gradient(var(--brand-hi),transparent);animation:cue 1.8s infinite}
+  .scrollcue .dot{width:2px;height:42px;background:linear-gradient(var(--green),transparent);animation:cue 1.8s infinite}
   @keyframes cue{0%{opacity:.2;transform:scaleY(.4);transform-origin:top}50%{opacity:1}100%{opacity:.2;transform:scaleY(1);transform-origin:top}}
 
   /* DEALS marquee band */
-  .marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--brand);overflow:hidden;padding:18px 0;position:relative}
+  .marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--green);overflow:hidden;padding:18px 0;position:relative}
   .marquee .mtrack{display:flex;gap:0;white-space:nowrap;width:max-content;animation:scrollx 24s linear infinite;will-change:transform}
-  .marquee span{font-family:var(--groovy);font-weight:700;text-transform:uppercase;font-size:clamp(28px,5vw,60px);color:#fff;letter-spacing:.02em;padding:0 26px;display:inline-flex;align-items:center;gap:26px}
-  .marquee .sep{color:#fff;opacity:.55}
+  .marquee span{font-family:var(--groovy);font-weight:700;text-transform:uppercase;font-size:clamp(28px,5vw,60px);color:#05130A;letter-spacing:.02em;padding:0 26px;display:inline-flex;align-items:center;gap:26px}
+  .marquee .sep{color:#05130A;opacity:.55}
   @keyframes scrollx{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   .marquee:hover .mtrack{animation-play-state:paused}
 
@@ -373,30 +377,30 @@
 
   .track{display:flex;gap:26px;padding:6px clamp(20px,5vw,54px);
     overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;
-    scrollbar-width:thin;scrollbar-color:rgba(243,247,241,.3) transparent}
-  .track:focus-visible{outline:2px solid var(--white);outline-offset:-4px}
+    scrollbar-width:thin;scrollbar-color:var(--green-dim) transparent}
+  .track:focus-visible{outline:2px solid var(--green);outline-offset:-4px}
   .track::-webkit-scrollbar{height:8px}
   .track::-webkit-scrollbar-track{background:rgba(243,247,241,.05);border-radius:100px}
-  .track::-webkit-scrollbar-thumb{background:var(--brand-hi);border-radius:100px}
-  .track::-webkit-scrollbar-thumb:hover{background:var(--brand)}
+  .track::-webkit-scrollbar-thumb{background:var(--green-dim);border-radius:100px}
+  .track::-webkit-scrollbar-thumb:hover{background:var(--green)}
 
-  .deal{flex:0 0 clamp(280px,34vw,430px);height:clamp(370px,58vh,540px);border:1px solid var(--line-2);border-radius:18px;padding:30px;background:radial-gradient(120% 80% at 100% 0%,rgba(30,122,71,0.22),transparent 55%),linear-gradient(180deg,var(--panel),#0A0D0B);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
-  .deal::after{content:"";position:absolute;right:-40px;bottom:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(30,122,71,0.32),transparent 70%);filter:blur(6px)}
+  .deal{flex:0 0 clamp(280px,34vw,430px);height:clamp(370px,58vh,540px);border:1px solid var(--line-2);border-radius:18px;padding:30px;background:radial-gradient(120% 80% at 100% 0%,rgba(59,232,127,.14),transparent 55%),linear-gradient(180deg,var(--panel),#0A0D0B);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+  .deal::after{content:"";position:absolute;right:-40px;bottom:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(59,232,127,.2),transparent 70%);filter:blur(6px)}
   .deal .top{display:flex;justify-content:space-between;align-items:flex-start}
-  .deal .tag{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;padding:5px 11px;border-radius:100px;border:1px solid var(--edge);color:var(--white)}
+  .deal .tag{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;padding:5px 11px;border-radius:100px;border:1px solid var(--green-dim);color:var(--green)}
   .deal .idx{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.1em}
   .deal h3{font-family:var(--groovy);font-weight:700;text-transform:uppercase;font-size:clamp(28px,3.6vw,44px);line-height:.92;margin:14px 0 0;text-shadow:var(--ol-md)}
   .deal .desc{color:var(--muted);font-size:15px;line-height:1.6;margin-top:12px;position:relative;z-index:2}
   .deal .meta{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid var(--line);padding-top:18px;position:relative;z-index:2}
-  .deal .val{font-family:var(--groovy);font-weight:700;font-size:clamp(34px,4.4vw,54px);color:var(--white);line-height:1;text-shadow:var(--ol-md)}
+  .deal .val{font-family:var(--groovy);font-weight:700;font-size:clamp(34px,4.4vw,54px);color:var(--green);line-height:1;text-shadow:var(--ol-md)}
   .deal .valid{font-family:var(--mono);font-size:13px;color:var(--white);text-align:right}
   .deal .valid small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em}
   /* deal cards are links now — keep them feeling clickable */
   .deal{scroll-snap-align:start;text-decoration:none;color:inherit;
     transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .3s}
-  .deal:hover{transform:translateY(-4px);border-color:var(--edge)}
-  .deal:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
-  .deal:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+  .deal:hover{transform:translateY(-4px);border-color:var(--green-dim)}
+  .deal:hover h3{color:var(--green)}
+  .deal:focus-visible{outline:2px solid var(--green);outline-offset:3px}
   .deal h3{transition:color .3s}
 
   /* categories */
@@ -406,22 +410,23 @@
   .cat::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,10,.28),rgba(8,9,10,.5) 42%,rgba(8,9,10,.92));z-index:0;transition:background .4s}
   .cat:hover::before{background:linear-gradient(180deg,rgba(8,9,10,.15),rgba(18,59,34,.5) 42%,rgba(8,9,10,.94))}
   .cat>*{position:relative;z-index:1}
-  .cat .cn{font-family:var(--mono);font-size:12px;color:var(--white);letter-spacing:.1em}
+  .cat .cn{font-family:var(--mono);font-size:12px;color:var(--green);letter-spacing:.1em}
   .cat h3{font-family:var(--groovy);font-weight:700;text-transform:uppercase;font-size:clamp(26px,3.4vw,42px);line-height:.92;margin:18px 0 0;text-shadow:var(--ol-md);transition:color .3s}
-  .cat:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+  .cat:hover h3{color:var(--green)}
   .cat p{color:rgba(243,247,241,.82);font-size:13.5px;margin:12px 0 0;max-width:32ch}
   .cat .arrow{position:absolute;top:30px;right:28px;font-family:var(--mono);color:var(--muted);transition:.3s;opacity:0;transform:translateX(-6px)}
-  .cat:hover .arrow{opacity:1;transform:none;color:var(--white)}
+  .cat:hover .arrow{opacity:1;transform:none;color:var(--green)}
   @media(max-width:900px){.catgrid{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:560px){.catgrid{grid-template-columns:1fr}}
 
   /* ---------- homepage point rewards (components/Rewards.tsx) ---------- */
   .rewards{border-top:1px solid var(--line);overflow:hidden;
-    background:radial-gradient(80% 70% at 88% 18%,rgba(30,122,71,0.18),transparent 62%)}
+    background:radial-gradient(80% 70% at 88% 18%,rgba(59,232,127,.11),transparent 62%)}
   .rewards-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:28px 56px}
   .rewards-lead{font-size:clamp(17px,1.6vw,21px);line-height:1.55;color:var(--white);max-width:40ch;margin:24px 0 0}
-  .rewards-lead b{color:var(--white)}
-  .rewards-x2{display:block;width:clamp(180px,24vw,330px);height:auto}
+  .rewards-lead b{color:var(--green)}
+  .rewards-x2{display:block;width:clamp(180px,24vw,330px);height:auto;
+    filter:drop-shadow(0 14px 40px rgba(59,232,127,.32))}
   /* The X2 pops in (springy scale + turn) when ScrollEffects marks it .in, then
      floats. `translate` for the float so it doesn't fight the turn in `transform`. */
   .rewards .rewards-x2.reveal{opacity:0;transform:scale(.3) rotate(-18deg);
@@ -435,25 +440,26 @@
   /* What points are worth: four tiles, the last one "400 points, and so on". */
   .rewards-tiers{list-style:none;margin:52px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
   .rtier{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:28px 14px 24px;
-    border-radius:18px;border:1px solid var(--brand-line);
-    background:linear-gradient(180deg,rgba(30,122,71,0.19),rgba(30,122,71,0.05))}
+    border-radius:18px;border:1px solid rgba(59,232,127,.3);
+    background:linear-gradient(180deg,rgba(59,232,127,.12),rgba(59,232,127,.03))}
   .rtier-pts{font-family:var(--groovy);font-weight:800;font-size:clamp(36px,4.2vw,56px);line-height:1;
     color:var(--white);text-shadow:var(--ol-md);font-variant-numeric:tabular-nums}
   .rtier-unit{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--white)}
-  .rtier-off{margin-top:12px;padding:7px 16px;border-radius:999px;background:var(--brand);color:#fff;
-    font-family:var(--mono);font-weight:800;font-size:clamp(15px,1.5vw,19px);letter-spacing:.05em;text-transform:uppercase}
+  .rtier-off{margin-top:12px;padding:7px 16px;border-radius:999px;background:var(--green);color:#05130A;
+    font-family:var(--mono);font-weight:800;font-size:clamp(15px,1.5vw,19px);letter-spacing:.05em;text-transform:uppercase;
+    box-shadow:0 0 22px rgba(59,232,127,.35)}
   .rtier-more{background:transparent;border-style:dashed}
   .rtier-nobr{white-space:nowrap}
-  .rtier-more .rtier-off{background:transparent;color:var(--white);border:1px solid var(--edge);box-shadow:none}
+  .rtier-more .rtier-off{background:transparent;color:var(--green);border:1px solid var(--green);box-shadow:none}
   @media(max-width:900px){.rewards-tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .rewards-foot{margin-top:44px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:22px 48px}
   .rewards-tag{margin:0;font-family:var(--groovy);font-weight:800;text-transform:uppercase;
-    font-size:clamp(30px,4.4vw,56px);line-height:1;color:var(--white);
-    text-shadow:var(--ol-md)}
+    font-size:clamp(30px,4.4vw,56px);line-height:1;color:var(--green);
+    text-shadow:var(--ol-md),0 0 28px rgba(59,232,127,.45)}
   .rewards-fine{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;
     font-size:14px;line-height:1.5;color:var(--white);max-width:46ch}
   .rewards-fine li{position:relative;padding-left:18px}
-  .rewards-fine li::before{content:"*";position:absolute;left:2px;top:0;color:var(--white);font-weight:800}
+  .rewards-fine li::before{content:"*";position:absolute;left:2px;top:0;color:var(--green);font-weight:800}
   @media(max-width:700px){
     .rewards-head{grid-template-columns:1fr}
     .rewards-x2{width:min(240px,62vw);justify-self:center;order:-1}
@@ -469,17 +475,17 @@
     text-wrap:balance;max-width:20ch}
   .member-nobreak{white-space:nowrap}
   .member-deal{margin:26px 0 0;font-size:clamp(17px,1.6vw,21px);line-height:1.55;color:var(--white)}
-  .member-pct{display:inline-block;margin-right:6px;padding:6px 16px;border-radius:999px;background:var(--brand);
-    color:#fff;font-family:var(--mono);font-weight:800;font-size:clamp(17px,1.7vw,22px);letter-spacing:.05em;
-    text-transform:uppercase;vertical-align:.08em}
+  .member-pct{display:inline-block;margin-right:6px;padding:6px 16px;border-radius:999px;background:var(--green);
+    color:#05130A;font-family:var(--mono);font-weight:800;font-size:clamp(17px,1.7vw,22px);letter-spacing:.05em;
+    text-transform:uppercase;box-shadow:0 0 22px rgba(59,232,127,.35);vertical-align:.08em}
   .member-how{position:relative;margin:16px 0 0;padding-left:18px;font-size:14px;line-height:1.5;color:var(--white);max-width:52ch}
-  .member-how::before{content:"*";position:absolute;left:2px;top:0;color:var(--white);font-weight:800}
+  .member-how::before{content:"*";position:absolute;left:2px;top:0;color:var(--green);font-weight:800}
   .member-groups{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .mgroup{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;
-    min-height:128px;padding:22px 10px 18px;border-radius:18px;border:1px solid var(--brand-line);
-    background:linear-gradient(180deg,rgba(30,122,71,0.19),rgba(30,122,71,0.05))}
-  .mgroup-icon{width:34px;height:34px;flex:none;fill:none;stroke:var(--white);stroke-width:1.7;
-    stroke-linejoin:round;stroke-linecap:round}
+    min-height:128px;padding:22px 10px 18px;border-radius:18px;border:1px solid rgba(59,232,127,.3);
+    background:linear-gradient(180deg,rgba(59,232,127,.12),rgba(59,232,127,.03))}
+  .mgroup-icon{width:34px;height:34px;flex:none;fill:none;stroke:var(--green);stroke-width:1.7;
+    stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 10px rgba(59,232,127,.45))}
   .mgroup-label{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
     color:var(--white);line-height:1.35}
   @media(max-width:900px){.member{grid-template-columns:1fr}}
@@ -487,14 +493,14 @@
      Rewards section below it, which is the homepage's own. */
   .loyalty-hero .wrap{padding-bottom:clamp(36px,5vw,64px)}
   .loyalty-title{margin:0;font-family:var(--groovy);font-weight:800;text-transform:uppercase;
-    font-size:clamp(56px,11vw,148px);line-height:.9;letter-spacing:.01em;color:var(--white);
-    text-shadow:var(--ol-md)}
+    font-size:clamp(56px,11vw,148px);line-height:.9;letter-spacing:.01em;color:var(--green);
+    text-shadow:var(--ol-md),0 0 34px rgba(59,232,127,.45)}
   .loyalty-jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:36px;max-width:760px}
   .loyalty-jump a{display:flex;flex-direction:column;gap:6px;padding:18px 20px;border-radius:16px;
-    border:1px solid var(--brand-line);background:linear-gradient(180deg,rgba(30,122,71,0.19),rgba(30,122,71,0.05));
+    border:1px solid rgba(59,232,127,.3);background:linear-gradient(180deg,rgba(59,232,127,.12),rgba(59,232,127,.03));
     transition:border-color .2s,transform .2s}
-  .loyalty-jump a:hover{border-color:var(--edge);transform:translateY(-2px)}
-  .loyalty-jump b{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--white)}
+  .loyalty-jump a:hover{border-color:var(--green);transform:translateY(-2px)}
+  .loyalty-jump b{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
   .loyalty-jump b::after{content:" ↓"}
   .loyalty-jump span{font-size:15px;line-height:1.4;color:var(--white)}
   @media(max-width:560px){.loyalty-jump{grid-template-columns:1fr}}
@@ -524,7 +530,7 @@
      removed. Put it back to 4 if a fourth is added. */
   .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:50px}
   .stat{background:var(--bg);padding:38px 28px;display:flex;flex-direction:column;gap:10px}
-  .stat .n{font-family:var(--groovy);font-weight:700;font-size:clamp(40px,6vw,70px);line-height:1;color:var(--white);font-variant-numeric:tabular-nums;text-shadow:var(--ol-md)}
+  .stat .n{font-family:var(--groovy);font-weight:700;font-size:clamp(40px,6vw,70px);line-height:1;color:var(--green);font-variant-numeric:tabular-nums;text-shadow:var(--ol-md)}
   .stat .l{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
   /* Straight from 3 to 1. Two columns would strand the third tile alone on a row
      with an empty cell beside it, which is the thing the border makes obvious. */
@@ -540,10 +546,10 @@
   .hours .hr .d{color:var(--muted)}
   /* "Christmas Day" over that day's time (specialHours in data/site.ts) */
   .hours .hr-note{display:block;font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
-    text-align:right;color:var(--white);margin-bottom:3px}
+    text-align:right;color:var(--green);margin-bottom:3px}
   /* "Today" highlight, matched to the store's timezone via <html data-today="N"> */
-  html[data-today="0"] .hours .hr:nth-child(1),html[data-today="1"] .hours .hr:nth-child(2),html[data-today="2"] .hours .hr:nth-child(3),html[data-today="3"] .hours .hr:nth-child(4),html[data-today="4"] .hours .hr:nth-child(5),html[data-today="5"] .hours .hr:nth-child(6),html[data-today="6"] .hours .hr:nth-child(7){background:rgba(30,122,71,0.13);color:var(--white)}
-  html[data-today="0"] .hours .hr:nth-child(1) .d,html[data-today="1"] .hours .hr:nth-child(2) .d,html[data-today="2"] .hours .hr:nth-child(3) .d,html[data-today="3"] .hours .hr:nth-child(4) .d,html[data-today="4"] .hours .hr:nth-child(5) .d,html[data-today="5"] .hours .hr:nth-child(6) .d,html[data-today="6"] .hours .hr:nth-child(7) .d{color:var(--white)}
+  html[data-today="0"] .hours .hr:nth-child(1),html[data-today="1"] .hours .hr:nth-child(2),html[data-today="2"] .hours .hr:nth-child(3),html[data-today="3"] .hours .hr:nth-child(4),html[data-today="4"] .hours .hr:nth-child(5),html[data-today="5"] .hours .hr:nth-child(6),html[data-today="6"] .hours .hr:nth-child(7){background:rgba(59,232,127,.08);color:var(--green)}
+  html[data-today="0"] .hours .hr:nth-child(1) .d,html[data-today="1"] .hours .hr:nth-child(2) .d,html[data-today="2"] .hours .hr:nth-child(3) .d,html[data-today="3"] .hours .hr:nth-child(4) .d,html[data-today="4"] .hours .hr:nth-child(5) .d,html[data-today="5"] .hours .hr:nth-child(6) .d,html[data-today="6"] .hours .hr:nth-child(7) .d{color:var(--green)}
   html[data-today="0"] .hours .hr:nth-child(1) .d::after,html[data-today="1"] .hours .hr:nth-child(2) .d::after,html[data-today="2"] .hours .hr:nth-child(3) .d::after,html[data-today="3"] .hours .hr:nth-child(4) .d::after,html[data-today="4"] .hours .hr:nth-child(5) .d::after,html[data-today="5"] .hours .hr:nth-child(6) .d::after,html[data-today="6"] .hours .hr:nth-child(7) .d::after{content:" · Today"}
   .addr{display:flex;flex-direction:column;gap:20px}
   .addr .big{font-family:var(--groovy);font-weight:700;text-transform:uppercase;font-size:clamp(26px,3vw,38px);line-height:1;color:var(--white);text-shadow:var(--ol-md)}
@@ -551,8 +557,8 @@
      block, and underlining two 38px lines looks like a mistake — so the hover
      and focus states carry it instead. */
   .addr-link{color:inherit;text-decoration:none;transition:color .2s}
-  .addr-link:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-  .addr-link:focus-visible{outline:2px solid var(--white);outline-offset:4px;border-radius:4px}
+  .addr-link:hover{color:var(--green)}
+  .addr-link:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:4px}
   .addr p{color:var(--muted);margin:0;font-size:15px}
   /* Real Google map (StoreMap). Was a decorative grid with a pulsing dot that
      looked like a map but showed nothing — that and its  keyframes are gone. */
@@ -564,24 +570,27 @@
   /* footer */
   footer{border-top:1px solid var(--line);text-align:center;overflow:hidden;position:relative}
   footer .wrap{padding-top:clamp(84px,11vw,140px)}
-  .foot-title{font-family:var(--groovy);font-weight:800;text-transform:uppercase;line-height:.82;color:var(--white);text-shadow:var(--ol-lg)}
+  .foot-title{font-family:var(--groovy);font-weight:800;text-transform:uppercase;line-height:.82;color:var(--white);text-shadow:var(--ol-lg),0 0 22px rgba(59,232,127,.5)}
   .foot-title .a{display:block;font-size:clamp(40px,11vw,150px)}
-  .foot-title .b{display:block;color:var(--white);font-size:clamp(30px,8vw,110px)}
-  /* Store phone — an outlined pill under the big title. */
+  .foot-title .b{display:block;color:var(--green);font-size:clamp(30px,8vw,110px)}
+  /* Store phone — a glowing green pill under the big title, same glow as the top strip. */
   .footphone{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;
-    margin-top:40px;padding:14px 26px;border:2px solid var(--edge);border-radius:999px;
-    font-family:var(--mono);font-weight:700;color:var(--white);text-decoration:none;
+    margin-top:40px;padding:14px 26px;border:2px solid var(--green);border-radius:999px;
+    font-family:var(--mono);font-weight:700;color:var(--green);text-decoration:none;
+    box-shadow:0 0 18px rgba(59,232,127,.28),inset 0 0 12px rgba(59,232,127,.12);
     transition:background .2s,color .2s,box-shadow .2s}
   .footphone-label{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--white)}
-  .footphone-num{font-size:clamp(22px,3.2vw,32px);letter-spacing:.06em;white-space:nowrap}
-  .footphone:hover,.footphone:focus-visible{background:var(--brand);color:#fff}
-  .footphone:hover .footphone-label,.footphone:focus-visible .footphone-label{color:#fff}
+  .footphone-num{font-size:clamp(22px,3.2vw,32px);letter-spacing:.06em;white-space:nowrap;
+    text-shadow:0 0 8px rgba(59,232,127,.5),0 0 20px rgba(59,232,127,.26)}
+  .footphone:hover,.footphone:focus-visible{background:var(--green);color:var(--bg);box-shadow:0 0 28px rgba(59,232,127,.55)}
+  .footphone:hover .footphone-label,.footphone:focus-visible .footphone-label{color:var(--bg)}
+  .footphone:hover .footphone-num,.footphone:focus-visible .footphone-num{text-shadow:none}
   .footmeta{margin-top:56px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;border-top:1px solid var(--line);padding-top:26px;font-family:var(--mono);font-size:15px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
   /* 13px of mono is a mean target for a thumb (the address measured 15px tall).
      The padding grows the hit area without moving anything — the row is a flex
      line with its own gap, so it just absorbs it. */
   .footmeta a{display:inline-block;padding:8px 0}
-  .footmeta a:hover{text-decoration:underline;text-underline-offset:3px}
+  .footmeta a:hover{color:var(--green)}
 
   /* ---------- 21+ age gate ---------- */
   /* No data-age attribute = not verified = gate up + page locked (fails closed) */
@@ -613,7 +622,7 @@
      Uses the ROOT tokens, not --hlc-*, which are scoped to #proteus_shop. */
   .kiosk-cartbar{position:fixed;left:0;right:0;bottom:0;z-index:2147483300;
     display:flex;align-items:center;gap:12px;padding:9px clamp(14px,2.5vw,22px);
-    background:var(--panel);border-top:2px solid var(--edge);
+    background:var(--panel);border-top:2px solid var(--green);
     box-shadow:0 -10px 26px rgba(0,0,0,.5);
     /* Slides up rather than snapping in. The Add buttons sit low on the screen, so a
        bar that appears instantly lands under the finger that just tapped Add — and
@@ -622,15 +631,15 @@
   @keyframes kiosk-cartbar-in{from{transform:translateY(100%)}to{transform:none}}
   @media(prefers-reduced-motion:reduce){.kiosk-cartbar{animation:none}}
   .kiosk-cartbar-count{flex:0 0 auto;min-width:30px;height:30px;padding:0 9px;border-radius:100px;
-    background:var(--brand);color:#fff;font-family:var(--mono);font-weight:800;font-size:15px;
+    background:var(--green);color:#08120b;font-family:var(--mono);font-weight:800;font-size:15px;
     display:inline-flex;align-items:center;justify-content:center}
   .kiosk-cartbar-text{flex:1;color:var(--white);font-size:15.5px;font-weight:600}
   .kiosk-cartbar-btn{flex:0 0 auto;font-family:var(--mono);font-size:14px;letter-spacing:.05em;
-    text-transform:uppercase;font-weight:800;color:#fff;background:var(--brand);
+    text-transform:uppercase;font-weight:800;color:#08120b;background:var(--green);
     border:none;border-radius:11px;padding:12px 22px;min-height:46px;cursor:pointer}
   .kiosk-cartbar-btn:active{transform:scale(.98)}
 
-  /* Kiosk: the website's deep green category bar pinned along the top
+  /* Kiosk: the website's green category bar pinned along the top
      (components/KioskCategoryBar.tsx), and JSCart's full-screen shop container
      starting just below it instead of at the very top. Above the shop
      (z 2147483000); below the Filters drawer and pop-ups (…3200), the cart bar
@@ -673,7 +682,7 @@
   .kiosk-deal img{width:100%;height:100%;object-fit:cover;display:block}
   .kiosk-deal:active{transform:scale(.99)}
   /* Deals with no artwork keep their words, so they're never blank boxes. */
-  .kiosk-deal.no-image{background:radial-gradient(120% 90% at 100% 0%,rgba(30,122,71,0.32),transparent 55%),
+  .kiosk-deal.no-image{background:radial-gradient(120% 90% at 100% 0%,rgba(59,232,127,.20),transparent 55%),
     linear-gradient(180deg,var(--panel),#0A0D0B);display:flex;align-items:center;justify-content:center;padding:20px}
   .kiosk-deal-text{display:flex;flex-direction:column;gap:8px;text-align:center}
   .kiosk-deal-text b{font-family:var(--groovy);font-weight:800;text-transform:uppercase;
@@ -709,13 +718,13 @@
   .agegate{position:fixed;inset:0;z-index:999;background:rgba(6,7,7,.975);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
   html[data-age="ok"] .agegate{display:none}
   .gate-box{max-width:600px;width:100%;display:flex;flex-direction:column;align-items:center;gap:24px}
-  .gate-logo{width:min(400px,78vw);height:auto}
+  .gate-logo{width:min(400px,78vw);height:auto;filter:drop-shadow(0 0 34px rgba(59,232,127,.45))}
   .gate-q{font-family:var(--groovy);font-weight:800;text-transform:uppercase;font-size:clamp(28px,5.6vw,56px);line-height:.9;margin:0;color:var(--white);text-shadow:var(--ol-lg)}
-  .gate-q .g{color:var(--white)}
+  .gate-q .g{color:var(--green)}
   .gate-sub{color:var(--muted);font-size:16.5px;margin:0;max-width:44ch}
   .gate-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:4px}
   .gate-legal{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.04em;line-height:1.8;max-width:52ch;margin:6px 0 0}
-  .btn:focus-visible,.gate-btns .btn:focus-visible,a:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+  .btn:focus-visible,.gate-btns .btn:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 
   /* ---------- compliance warning band ---------- */
   .warnband{background:#FFE900;color:#0A0A0A;border-top:4px solid #0C1A2E;border-bottom:4px solid #0C1A2E}
@@ -739,8 +748,8 @@
     width:100%;padding:14px 18px;border-radius:14px;cursor:pointer;text-align:left;
     border:1px solid var(--line-2);background:rgba(243,247,241,.04);
     transition:border-color .2s,background .2s,transform .2s}
-  .ordertype-option:hover{border-color:var(--edge);background:rgba(30,122,71,0.13);transform:translateY(-1px)}
-  .ordertype-option:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+  .ordertype-option:hover{border-color:var(--green);background:rgba(59,232,127,.08);transform:translateY(-1px)}
+  .ordertype-option:focus-visible{outline:2px solid var(--green);outline-offset:3px}
   .ordertype-label{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.12em;
     text-transform:uppercase;color:var(--white)}
   .ordertype-blurb{font-size:13.5px;color:var(--muted)}
@@ -753,12 +762,12 @@
   html[data-hl-shoptype-pending] #proteus-shoptype-modal{display:none!important}
 
   /* The notice under the Deals heading. Mono and uppercase so it reads as a
-     standing condition rather than part of the sell — and in plain white so
-     it isn't mistaken for the small print at the foot of the page. */
+     standing condition rather than part of the sell — and in the brand green so
+     it isn't mistaken for the greyed-out small print at the foot of the page. */
   .deals-note{margin:16px 0 0;font-family:var(--mono);font-size:12px;font-weight:700;
-    letter-spacing:.17em;text-transform:uppercase;color:var(--white)}
+    letter-spacing:.17em;text-transform:uppercase;color:var(--green)}
   .page-cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:46px}
-  .navlinks a.on{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+  .navlinks a.on{color:var(--green)}
 
   /* deals page */
 
@@ -766,11 +775,11 @@
   a.cat{text-decoration:none;color:inherit}
   /* tiles with no photo yet — deliberate brand gradient, not a broken image */
   .cat.no-photo{background-color:var(--panel);
-    background-image:radial-gradient(120% 90% at 72% 12%,rgba(30,122,71,0.38),transparent 62%)}
+    background-image:radial-gradient(120% 90% at 72% 12%,rgba(59,232,127,.24),transparent 62%)}
   .cat.no-photo::before{background:linear-gradient(180deg,rgba(8,9,10,.1),rgba(8,9,10,.4) 45%,rgba(8,9,10,.85))}
   .cat.no-photo:hover::before{background:linear-gradient(180deg,rgba(8,9,10,.05),rgba(18,59,34,.45) 45%,rgba(8,9,10,.9))}
   .cat-count{position:absolute;top:28px;left:28px;z-index:1;font-family:var(--mono);font-size:10.5px;
-    letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--brand);
+    letter-spacing:.08em;text-transform:uppercase;color:#05130A;background:var(--green);
     padding:4px 10px;border-radius:100px;font-weight:700}
   .page .catgrid{margin-top:44px}
 
@@ -781,18 +790,18 @@
   @media(max-width:820px){.infocards{grid-template-columns:1fr}}
   .infocard{border:1px solid var(--line);border-radius:16px;padding:26px;background:var(--panel)}
   .infocard h3{font-family:var(--groovy);font-weight:700;text-transform:uppercase;font-size:20px;
-    margin:0 0 10px;color:var(--white);text-shadow:var(--ol-sm)}
+    margin:0 0 10px;color:var(--green);text-shadow:var(--ol-sm)}
   .infocard p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}
   .contactline{display:flex;flex-wrap:wrap;gap:14px 34px;margin-top:44px;padding-top:26px;
     border-top:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--muted)}
   .contactline b{color:var(--white);text-transform:uppercase;letter-spacing:.08em;font-size:11px;margin-right:6px}
-  .contactline a{color:var(--white)}
+  .contactline a{color:var(--green)}
 
   /* about page */
   .about-copy{margin-top:44px;max-width:68ch;display:flex;flex-direction:column;gap:20px}
   .about-copy p{margin:0;color:rgba(243,247,241,.8);font-size:16px;line-height:1.75}
   .about-copy .lede-para{color:var(--white);font-size:clamp(17px,2vw,20px);line-height:1.65}
-  .about-copy strong{color:var(--white);font-weight:700}
+  .about-copy strong{color:var(--green);font-weight:700}
   .about-photo{height:clamp(200px,32vw,360px);border-radius:18px;border:1px solid var(--line);margin-top:44px;
     background-image:linear-gradient(180deg,rgba(8,9,10,.15),rgba(8,9,10,.6)),url('/images/storefront.webp');
     background-size:cover;background-position:center}
@@ -802,31 +811,31 @@
   .menu-page{padding-top:70px;border-top:1px solid var(--line)}
   .menu-note{margin:18px 0 0;font-size:14px;font-family:var(--mono);max-width:70ch}
   .menu-note.ok{color:var(--muted)}
-  .menu-note.ok b{color:var(--white)}
+  .menu-note.ok b{color:var(--green)}
   .menu-note.warn{font-weight:700}
 
   .prodgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
   .prod{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);
     display:flex;flex-direction:column;transition:border-color .25s,transform .25s}
-  .prod:hover{border-color:var(--edge);transform:translateY(-3px)}
+  .prod:hover{border-color:var(--green-dim);transform:translateY(-3px)}
   .prod-img{position:relative;aspect-ratio:1/1;background:#0A0D0B;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .prod-img img{width:100%;height:100%;object-fit:contain;padding:10px}
   .prod-noimg{width:100%;height:100%;background:
-    radial-gradient(circle at 50% 45%,rgba(30,122,71,0.26),transparent 65%),var(--panel)}
-  .prod-sale{position:absolute;top:10px;left:10px;background:var(--brand);color:#fff;
+    radial-gradient(circle at 50% 45%,rgba(59,232,127,.16),transparent 65%),var(--panel)}
+  .prod-sale{position:absolute;top:10px;left:10px;background:var(--green);color:#05130A;
     font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
     padding:4px 9px;border-radius:100px;font-weight:700}
   .prod-body{padding:14px 15px 15px;display:flex;flex-direction:column;gap:7px;flex:1}
-  .prod-brand{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--white)}
+  .prod-brand{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
   .prod-name{font-family:var(--body);font-weight:600;font-size:13.5px;line-height:1.35;margin:0;color:var(--white)}
   .prod-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
   .prod-tags .tag{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;
-    padding:3px 8px;border-radius:100px;border:1px solid var(--edge);color:var(--white)}
+    padding:3px 8px;border-radius:100px;border:1px solid var(--green-dim);color:var(--green)}
   .prod-cat{font-family:var(--mono);font-size:10px;color:var(--muted);padding:3px 0}
   .prod-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);
     display:flex;justify-content:space-between;align-items:center;gap:8px}
   .prod-price{font-family:var(--mono);font-size:15px;display:flex;align-items:baseline;gap:7px}
-  .prod-price .now{color:var(--white);font-weight:600}
+  .prod-price .now{color:var(--green);font-weight:600}
   .prod-price .was{color:var(--muted);text-decoration:line-through;font-size:12px}
   .prod-stock{font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap}
   .menu-more{display:flex;justify-content:center;margin-top:34px}
@@ -838,15 +847,15 @@
   /* ---------- clickable product card ---------- */
   .prod.is-clickable{padding:0;overflow:hidden}
   .prod-open{display:block;width:100%;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit}
-  .prod-open:focus-visible{outline:2px solid var(--white);outline-offset:-2px}
+  .prod-open:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
   .prod.is-clickable .prod-body{padding:14px 14px 0}
   .prod.is-clickable .prod-foot{margin:10px 14px 14px;padding-top:10px}
-  .prod.is-clickable:hover .prod-name{text-decoration:underline;text-underline-offset:3px}
+  .prod.is-clickable:hover .prod-name{color:var(--green)}
   .prod-thc{position:absolute;left:8px;top:8px;font-family:var(--mono);font-size:10px;
-    background:rgba(8,9,10,.82);color:var(--white);padding:3px 7px;border-radius:100px;border:1px solid var(--edge)}
+    background:rgba(8,9,10,.82);color:var(--green);padding:3px 7px;border-radius:100px;border:1px solid var(--green-dim)}
 
-  .quickadd{width:32px;height:32px;flex:0 0 auto;border-radius:50%;border:1px solid var(--edge);
-    background:rgba(30,122,71,0.16);color:var(--white);font-size:17px;line-height:1;cursor:pointer;transition:.2s}
+  .quickadd{width:32px;height:32px;flex:0 0 auto;border-radius:50%;border:1px solid var(--green-dim);
+    background:rgba(59,232,127,.1);color:var(--green);font-size:17px;line-height:1;cursor:pointer;transition:.2s}
   .quickadd:hover{background:var(--buy);color:var(--buy-ink);transform:scale(1.08)}
   .quickadd:active{transform:scale(.94)}
 
@@ -859,7 +868,7 @@
     border:1px solid var(--line-2);background:linear-gradient(180deg,var(--panel),#0A0D0B);box-shadow:0 30px 90px rgba(0,0,0,.6)}
   .modal-x{position:absolute;top:14px;right:14px;z-index:2;width:34px;height:34px;border-radius:50%;
     border:1px solid var(--line-2);background:rgba(8,9,10,.7);color:var(--white);cursor:pointer;font-size:13px}
-  .modal-x:hover{border-color:var(--white);background:rgba(243,247,241,.1)}
+  .modal-x:hover{border-color:var(--green);color:var(--green)}
   /* Pop-up promo (components/PromoPopup.tsx): square artwork with the actions
      under it. Everything else — backdrop, close button, scroll lock — is the
      product modal's, reused. */
@@ -874,7 +883,7 @@
      buttons are visible without scrolling on a phone, tablet or laptop. */
   .promo--image{width:min(520px,100%,calc(90vh - 90px))}
   .promo--image .promo-art img{display:block}
-  .promo--image .promo-art:focus-visible{outline:3px solid var(--white);outline-offset:-3px}
+  .promo--image .promo-art:focus-visible{outline:3px solid var(--green);outline-offset:-3px}
   /* Tucked into the corner, smaller, so it doesn't sit on the artwork's badge. */
   .promo--image .modal-x{top:6px;right:6px;width:30px;height:30px;font-size:12px;
     background:rgba(8,9,10,.82);border-color:rgba(255,255,255,.4)}
@@ -892,12 +901,12 @@
   /* The typeset promo message. A green wash at the top so the card still reads as
      an announcement rather than a form, without any artwork to carry it. */
   .promo-msg{padding:34px 28px 6px;text-align:center;
-    background:radial-gradient(120% 100% at 50% 0%,rgba(30,122,71,0.27),transparent 68%)}
+    background:radial-gradient(120% 100% at 50% 0%,rgba(59,232,127,.17),transparent 68%)}
   .promo-title{font-family:var(--groovy);font-weight:800;font-size:clamp(27px,6.2vw,40px);
     line-height:1.06;letter-spacing:.005em;color:var(--white);margin:0;text-wrap:balance}
   .promo-body{margin:16px auto 0;max-width:42ch;font-size:15.5px;line-height:1.6;color:var(--muted)}
   .promo-tagline{margin:18px 0 0;font-family:var(--groovy);font-weight:700;
-    font-size:clamp(17px,3.4vw,21px);color:var(--white);text-wrap:balance}
+    font-size:clamp(17px,3.4vw,21px);color:var(--green);text-wrap:balance}
   .promo-where{margin:16px 0 0;display:flex;flex-direction:column;align-items:center;gap:5px;
     font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
   .promo-dates{color:var(--white);font-weight:700}
@@ -906,8 +915,8 @@
   .promo-address{color:var(--muted);letter-spacing:.1em;text-decoration:underline;
     text-decoration-color:rgba(243,247,241,.32);text-underline-offset:4px;
     padding:6px 10px;margin:-2px 0;border-radius:8px;transition:color .2s,text-decoration-color .2s}
-  .promo-address:hover{color:var(--white);text-decoration-color:var(--white)}
-  .promo-address:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+  .promo-address:hover{color:var(--green);text-decoration-color:var(--green)}
+  .promo-address:focus-visible{outline:2px solid var(--green);outline-offset:2px}
   @media(max-width:520px){.promo-msg{padding:28px 20px 4px}}
   .promo-actions{display:flex;flex-wrap:wrap;gap:10px;padding:16px 18px 18px}
   .promo-actions .btn{flex:1 1 180px;justify-content:center;text-align:center}
@@ -932,20 +941,20 @@
   .canna{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:1px;background:var(--line);
     border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .canna-cell{background:var(--bg);padding:12px 8px;text-align:center}
-  .canna-val{font-family:var(--groovy);font-weight:700;font-size:19px;color:var(--white);line-height:1;font-variant-numeric:tabular-nums}
+  .canna-val{font-family:var(--groovy);font-weight:700;font-size:19px;color:var(--green);line-height:1;font-variant-numeric:tabular-nums}
   .canna-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--muted);margin-top:5px}
 
   /* terpene chart */
   .terp{border:1px solid var(--line);border-radius:12px;padding:16px}
   .terp-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
-  .terp-head h4{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--white);margin:0}
+  .terp-head h4{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0}
   .terp-total{font-family:var(--mono);font-size:11px;color:var(--muted)}
   .terp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
   .terp-list li{display:grid;grid-template-columns:minmax(84px,auto) 1fr auto;gap:10px;align-items:center}
   .terp-name{font-size:12.5px;color:var(--white)}
   .terp-bar{height:7px;border-radius:100px;background:rgba(243,247,241,.08);overflow:hidden}
   .terp-bar i{display:block;height:100%;border-radius:100px;
-    background:linear-gradient(90deg,var(--brand-hi),var(--brand-hi))}
+    background:linear-gradient(90deg,var(--green-dim),var(--green));box-shadow:0 0 10px rgba(59,232,127,.4)}
   .terp-val{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 
   /* ---------- pickup list (cart) ---------- */
@@ -975,13 +984,13 @@
   .legal-doc p{margin:0;color:rgba(243,247,241,.8);font-size:15.5px;line-height:1.75}
   .legal-doc ul{margin:2px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:9px}
   .legal-doc li{color:rgba(243,247,241,.8);font-size:15.5px;line-height:1.7}
-  .legal-doc a{color:var(--white);text-decoration:underline;text-underline-offset:2px}
+  .legal-doc a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
   .legal-doc strong{color:var(--white);font-weight:700}
 
   /* footer legal links — position:static guards against the global nav{position:fixed} rule */
   .footlinks{position:static;margin-top:24px;display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;font-family:var(--mono);font-size:15px;letter-spacing:.05em;text-transform:uppercase}
   .footlinks a{color:var(--muted);transition:color .2s}
-  .footlinks a:hover{text-decoration:underline;text-underline-offset:3px}
+  .footlinks a:hover{color:var(--green)}
 
   /* ══════════ JSCart (Proteus widget) — The High Life brand skin (/order) ══════════
      Scoped to #proteus_shop so it only restyles OUR embed, never the WordPress shop.
@@ -991,6 +1000,7 @@
   #proteus_shop{
     --hlc-bg:#0b0e0b;--hlc-surf:#141a14;--hlc-surf-hi:#1c261c;
     --hlc-line:rgba(233,244,233,.10);--hlc-ink:#f1f5ef;--hlc-muted:#ffffff; /* was #9aa89d grey; white like --muted */
+    --hlc-green:#3ecf7a;--hlc-onpill:#08120b;
     background:var(--hlc-bg)!important;color:var(--hlc-ink)!important;
     border:1px solid var(--hlc-line);border-radius:16px;overflow:clip}
 
@@ -1020,11 +1030,11 @@
   #proteus_shop .proteus-header-favorites{background:var(--hlc-surf)!important;border:1px solid var(--hlc-line)!important;color:var(--hlc-ink)!important}
   /* Sign-in moved to the top nav (.nav-signin) — hide the widget's own small one */
   #proteus_shop .proteus-signin-btn{display:none!important}
-  #proteus_shop .proteus-badge-count{background:var(--brand)!important;color:#fff!important;border:none!important}
+  #proteus_shop .proteus-badge-count{background:var(--hlc-green)!important;color:var(--hlc-onpill)!important;border:none!important}
 
   /* Top-nav "Sign In" — drives JSCart login/account from every page */
   .nav-signin{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;
-    color:#fff;background:var(--brand);border:none;border-radius:999px;padding:9px 18px;cursor:pointer;white-space:nowrap;transition:filter .2s}
+    color:#08120b;background:var(--green);border:none;border-radius:999px;padding:9px 18px;cursor:pointer;white-space:nowrap;transition:filter .2s}
   .nav-signin:hover{filter:brightness(1.08)}
   /* Signed in: the Sign In pill becomes a round chip with the shopper's initials
      (JSCart's getCurrentUser drives it — see Nav.tsx). */
@@ -1032,13 +1042,13 @@
     display:inline-flex;align-items:center;justify-content:center;font-size:13.5px;letter-spacing:.02em}
   @media(max-width:560px){.nav-signin.nav-avatar{width:32px;height:32px;font-size:12px}}
   .nav-cart{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;
-    color:var(--white);background:transparent;border:1px solid var(--edge);border-radius:100px;padding:8px 15px;
+    color:var(--green);background:transparent;border:1px solid var(--green-dim);border-radius:100px;padding:8px 15px;
     cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,border-color .2s}
-  .nav-cart:hover{background:rgba(30,122,71,0.19);border-color:var(--edge)}
-  .nav-cart-count{background:var(--brand);color:#fff;border-radius:100px;min-width:18px;height:18px;padding:0 5px;
+  .nav-cart:hover{background:rgba(64,210,131,.12);border-color:var(--green)}
+  .nav-cart-count{background:var(--green);color:#08120b;border-radius:100px;min-width:18px;height:18px;padding:0 5px;
     display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;line-height:1}
   .drawer-signin{margin-top:16px;font-family:var(--mono);font-size:15px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;
-    color:#fff;background:var(--brand);border:none;border-radius:12px;padding:14px 18px;cursor:pointer;width:100%}
+    color:#08120b;background:var(--green);border:none;border-radius:12px;padding:14px 18px;cursor:pointer;width:100%}
 
   /* search + filters */
   #proteus_shop .proteus-search-box,#proteus_shop .proteus-search-input,
@@ -1058,8 +1068,8 @@
   #proteus_shop .proteus-nav-featured,#proteus_shop .proteus-nav-onsale,
   #proteus_shop .proteus-nav-allproducts{color:var(--hlc-ink)!important}
   #proteus_shop .proteus-tree-count{color:var(--hlc-muted)!important}
-  #proteus_shop .proteus-tree-item:hover,#proteus_shop .proteus-tree-all:hover{background:var(--hlc-surf-hi)!important;color:var(--hlc-ink)!important}
-  #proteus_shop .proteus-tree-item.active,#proteus_shop .proteus-tree-item.selected{color:var(--hlc-ink)!important}
+  #proteus_shop .proteus-tree-item:hover,#proteus_shop .proteus-tree-all:hover{background:var(--hlc-surf-hi)!important;color:var(--hlc-green)!important}
+  #proteus_shop .proteus-tree-item.active,#proteus_shop .proteus-tree-item.selected{color:var(--hlc-green)!important}
 
   /* ── Category list, restyled (look only: same categories, names and order) ──
      JSCart draws a flat list: each row is
@@ -1071,8 +1081,8 @@
      The ⊞ boxes and ● dots meant "opens / doesn't" and read as noise, so: no
      dots, the toggle becomes a chevron on the right (▸ closed, ▾ open), counts
      become quiet pills, an open category is tinted with its subcategories hung
-     off a guide line, and the selected one is a tinted row with a white bar
-     instead of a solid slab. The toggle keeps its own click (open/close)
+     off a guide line, and the selected one is a green-tinted row with a bar
+     instead of a solid green slab. The toggle keeps its own click (open/close)
      separate from the row's (filter), exactly as JSCart wired it. */
   #proteus_shop .proteus-category-tree{display:flex;flex-direction:column;gap:2px}
   #proteus_shop .proteus-tree-divider{margin:12px 4px!important;background:var(--hlc-line)!important}
@@ -1094,7 +1104,7 @@
     content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
     transform:translateX(-1px) rotate(-45deg);transition:transform .2s}
   #proteus_shop .proteus-tree-toggle.expanded::before{transform:translateY(-2px) rotate(45deg)}
-  #proteus_shop .proteus-tree-toggle:hover{background:rgba(241,245,239,.10)!important;color:var(--hlc-ink)!important}
+  #proteus_shop .proteus-tree-toggle:hover{background:rgba(241,245,239,.10)!important;color:var(--hlc-green)!important}
   /* Rows that don't open get an empty slot where the chevron would be, so every
      count pill lines up in one column. */
   #proteus_shop .proteus-tree-item:not(.has-children)::after{content:"";order:3;flex:0 0 28px}
@@ -1108,38 +1118,37 @@
   #proteus_shop .proteus-tree-item.level-1{margin-left:16px!important}
   #proteus_shop .proteus-tree-item.level-2{margin-left:30px!important}
   #proteus_shop .proteus-tree-item.level-3{margin-left:44px!important}
-  /* Selected category (or subcategory): tinted with a white bar, not a slab. */
+  /* Selected category (or subcategory): green-tinted with a bar, not a slab. */
   #proteus_shop .proteus-tree-item.active,#proteus_shop .proteus-tree-item.selected{
-    background:rgba(30,122,71,0.22)!important;box-shadow:inset 3px 0 0 var(--hlc-ink)!important}
+    background:rgba(62,207,122,.14)!important;box-shadow:inset 3px 0 0 var(--hlc-green)!important}
   #proteus_shop .proteus-tree-item.level-1.active,#proteus_shop .proteus-tree-item.level-2.active,
-  #proteus_shop .proteus-tree-item.level-3.active{border-left-color:var(--edge);box-shadow:none!important}
-  #proteus_shop .proteus-tree-item.active .proteus-tree-label{color:var(--hlc-ink)!important}
-  #proteus_shop .proteus-tree-item.active .proteus-tree-count{color:var(--hlc-ink)!important;background:rgba(30,122,71,0.26)}
+  #proteus_shop .proteus-tree-item.level-3.active{border-left-color:var(--hlc-green);box-shadow:none!important}
+  #proteus_shop .proteus-tree-item.active .proteus-tree-label{color:var(--hlc-green)!important}
+  #proteus_shop .proteus-tree-item.active .proteus-tree-count{color:var(--hlc-green)!important;background:rgba(62,207,122,.16)}
   /* "View all …": the first row of an open dropdown (SidebarFilters.tsx,
      viewAllRows). A subcategory-style row whose label reads as an action. */
   #proteus_shop .hl-tree-viewall{cursor:pointer}
   /* Phone Filters panel redrawn while open (a category opened/closed): it's the
      same panel staying put, so don't replay JSCart's slide-up open animation. */
   #proteus_shop .proteus-sidebar.hl-reopened{animation:none!important}
-  #proteus_shop .hl-tree-viewall .proteus-tree-label{color:var(--hlc-ink)!important;font-weight:600!important}
+  #proteus_shop .hl-tree-viewall .proteus-tree-label{color:var(--hlc-green)!important;font-weight:600!important}
   #proteus_shop .hl-tree-viewall .proteus-tree-label::after{content:" \2192"}
-  /* The shortcuts above the list (On Sale, What's New, My Favorites): all one
-     quiet deep green. */
+  /* The shortcuts above the list: On Sale and What's New stand out. */
   #proteus_shop .proteus-tree-all{
     min-height:42px;gap:10px;padding:9px 14px!important;margin:0 0 4px!important;border-radius:10px!important;
     font-size:14px!important;font-weight:600!important;border:1px solid transparent}
   #proteus_shop .proteus-tree-all i{margin:0!important;width:16px;text-align:center;opacity:1!important}
   /* Lines its count pill up with the category counts below (6px pad + 28px slot + 8px gap). */
   #proteus_shop .proteus-tree-all .proteus-tree-count{margin-right:28px}
-  #proteus_shop .proteus-nav-onsale{background:rgba(30,122,71,0.16)!important;border-color:var(--brand-line)}
-  #proteus_shop .proteus-nav-onsale i{color:var(--hlc-ink)}
-  #proteus_shop .proteus-nav-whatsnew{background:rgba(30,122,71,0.16)!important;border-color:var(--brand-line)}
-  #proteus_shop .proteus-nav-whatsnew i{color:var(--hlc-ink)}
+  #proteus_shop .proteus-nav-onsale{background:rgba(62,207,122,.10)!important;border-color:rgba(62,207,122,.30)}
+  #proteus_shop .proteus-nav-onsale i{color:var(--hlc-green)}
+  #proteus_shop .proteus-nav-whatsnew{background:rgba(62,207,122,.10)!important;border-color:rgba(62,207,122,.30)}
+  #proteus_shop .proteus-nav-whatsnew i{color:var(--hlc-green)}
   /* "♥ My Favorites" (components/FavoritesNav.tsx). */
   #proteus_shop .hl-nav-favorites{
-    background:rgba(30,122,71,0.16)!important;border-color:var(--brand-line);color:var(--hlc-ink)!important;cursor:pointer}
-  #proteus_shop .hl-nav-favorites i{color:var(--hlc-ink)}
-  #proteus_shop .hl-nav-favorites:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+    background:rgba(62,207,122,.10)!important;border-color:rgba(62,207,122,.30);color:var(--hlc-ink)!important;cursor:pointer}
+  #proteus_shop .hl-nav-favorites i{color:var(--hlc-green)}
+  #proteus_shop .hl-nav-favorites:focus-visible{outline:2px solid var(--hlc-green);outline-offset:2px}
   /* Sidebar scrolls on its own (computer / tablet, where it sits beside the
      products): it stays put just under the fixed header while the products scroll,
      and its own list scrolls when it's taller than the screen. --hl-header is the
@@ -1150,10 +1159,10 @@
     html:not(.proteus-kiosk-active):not(.proteus-collapse-nav) #proteus_shop .proteus-sidebar{
       position:sticky!important;top:calc(var(--hl-header,161px) + 14px)!important;align-self:start;
       max-height:calc(100vh - var(--hl-header,161px) - 28px);overflow-y:auto;overscroll-behavior:contain;
-      padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(243,247,241,.3) transparent}
+      padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(62,207,122,.45) transparent}
     html:not(.proteus-kiosk-active):not(.proteus-collapse-nav) #proteus_shop .proteus-sidebar::-webkit-scrollbar{width:6px}
     html:not(.proteus-kiosk-active):not(.proteus-collapse-nav) #proteus_shop .proteus-sidebar::-webkit-scrollbar-thumb{
-      background:rgba(30,122,71,0.5);border-radius:6px}
+      background:rgba(62,207,122,.45);border-radius:6px}
   }
   /* Phones: "More" opens the sidebar as a full-screen panel. JSCart means it to be
      position:fixed with its own scroll (its @media 768px rule), but its LATER base
@@ -1171,15 +1180,15 @@
   /* Phones: the "Sort by ▾ … Filters (n)" row and the Filters panel
      (SidebarFilters.tsx, placePhone). One row: Sort by + sort dropdown on the
      left, the Filters button pushed right. Hidden (store's call): JSCart's
-     category and subcategory chips (redundant with the category bar and
+     category and subcategory chips (redundant with the green category bar and
      the category list in the Filters panel) and the "Flower > … - 18 products"
-     count line. The kiosk hides them too (below). A line sets the row off from
+     count line. The kiosk hides them too (below). A green line sets the row off from
      Recently Viewed / Today's Deals above it (only when it was moved below them). */
   @media(max-width:768px){
     html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar{
       display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px 8px!important}
     html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar[data-hl-moved]{
-      border-top:2px solid var(--edge)!important;padding-top:16px!important;margin-top:18px!important}
+      border-top:2px solid var(--hlc-green)!important;padding-top:16px!important;margin-top:18px!important}
     html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar > .proteus-mobile-categories{display:none!important}
     html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar > .hl-sort-label{
       order:1;font-size:14px;color:var(--hlc-ink);opacity:.8;white-space:nowrap}
@@ -1198,7 +1207,7 @@
       font-size:15px!important;font-weight:700!important;gap:8px!important}
     html:not(.proteus-kiosk-active) #proteus_shop .hl-filter-count{
       display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;
-      border-radius:999px;background:var(--brand);color:#fff;font-size:12px;font-weight:800}
+      border-radius:999px;background:var(--hlc-green);color:var(--hlc-onpill);font-size:12px;font-weight:800}
     html:not(.proteus-kiosk-active) #proteus_shop .proteus-toolbar > .proteus-product-count{display:none!important}
     /* The panel: title beside JSCart's ✕, a Show results / Clear all bar that stays
        at the top while the category list scrolls, then Brand. */
@@ -1210,10 +1219,10 @@
       position:sticky;top:0;z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:6px;
       margin:12px -20px 18px;padding:12px 20px;background:var(--hlc-bg);border-bottom:1px solid var(--hlc-line)}
     html:not(.proteus-kiosk-active) #proteus_shop .hl-pf-apply{
-      height:48px;border:0;border-radius:999px;cursor:pointer;background:var(--brand);color:#fff;
+      height:48px;border:0;border-radius:999px;cursor:pointer;background:var(--hlc-green);color:var(--hlc-onpill);
       font-family:var(--mono);font-size:15px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
     html:not(.proteus-kiosk-active) #proteus_shop .hl-pf-clear{
-      background:none;border:0;cursor:pointer;padding:8px;color:var(--hlc-ink);font-size:15px;font-weight:700}
+      background:none;border:0;cursor:pointer;padding:8px;color:var(--hlc-green);font-size:15px;font-weight:700}
     html:not(.proteus-kiosk-active) #proteus_shop .hl-pf-section{padding-bottom:18px;border-bottom:1px solid var(--hlc-line)}
     html:not(.proteus-kiosk-active) #proteus_shop .hl-pf-heading{
       margin:0 0 10px;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.16em;
@@ -1248,11 +1257,11 @@
     font-size:17px!important;font-weight:700!important;gap:10px!important}
   html.proteus-kiosk-active #proteus_shop .hl-filter-count{
     display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;
-    border-radius:999px;background:var(--brand);color:#fff;font-size:14px;font-weight:800}
-  /* Same as phones: no count line; a line under Recently Viewed / Today's Deals. */
+    border-radius:999px;background:var(--hlc-green);color:var(--hlc-onpill);font-size:14px;font-weight:800}
+  /* Same as phones: no count line; a green line under Recently Viewed / Today's Deals. */
   html.proteus-kiosk-active #proteus_shop .proteus-toolbar > .proteus-product-count{display:none!important}
   html.proteus-kiosk-active #proteus_shop .proteus-toolbar[data-hl-moved]{
-    border-top:2px solid var(--edge)!important;padding-top:18px!important;margin-top:20px!important}
+    border-top:2px solid var(--hlc-green)!important;padding-top:18px!important;margin-top:20px!important}
   /* The drawer: title beside JSCart's ✕ (drawer padding-top 60px, ✕ at 15px),
      a Show results / Clear all bar that stays put while the list scrolls, then Brand. */
   html.proteus-kiosk-active #proteus_shop .hl-phone-filters{margin:-45px 0 20px}
@@ -1263,10 +1272,10 @@
     position:sticky;top:0;z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:8px;
     margin:14px -20px 20px;padding:14px 20px;background:var(--hlc-bg);border-bottom:1px solid var(--hlc-line)}
   html.proteus-kiosk-active #proteus_shop .hl-pf-apply{
-    height:58px;border:0;border-radius:999px;cursor:pointer;background:var(--brand);color:#fff;
+    height:58px;border:0;border-radius:999px;cursor:pointer;background:var(--hlc-green);color:var(--hlc-onpill);
     font-family:var(--mono);font-size:17px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
   html.proteus-kiosk-active #proteus_shop .hl-pf-clear{
-    background:none;border:0;cursor:pointer;padding:12px;color:var(--hlc-ink);font-size:17px;font-weight:700}
+    background:none;border:0;cursor:pointer;padding:12px;color:var(--hlc-green);font-size:17px;font-weight:700}
   html.proteus-kiosk-active #proteus_shop .hl-pf-section{padding-bottom:20px;border-bottom:1px solid var(--hlc-line)}
   html.proteus-kiosk-active #proteus_shop .hl-pf-heading{
     margin:0 0 12px;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.16em;
@@ -1290,13 +1299,13 @@
   .hl-lowstock{
     display:flex;align-items:center;gap:7px;width:fit-content;padding:4px 10px;border-radius:999px;
     font-family:var(--body);font-size:13px;font-weight:600;line-height:1.3;
-    color:var(--white);background:rgba(30,122,71,.22);border:1px solid var(--brand-line)}
+    color:#3ecf7a;background:rgba(62,207,122,.12);border:1px solid rgba(62,207,122,.42)}
   .proteus-detail-price-section + .hl-lowstock{margin:10px 0 4px}
   #proteus_shop .proteus-tree-all.active{
-    background:rgba(30,122,71,0.26)!important;border-color:var(--brand-line);
-    box-shadow:inset 3px 0 0 var(--hlc-ink)!important;color:var(--hlc-ink)!important}
+    background:rgba(62,207,122,.16)!important;border-color:rgba(62,207,122,.45);
+    box-shadow:inset 3px 0 0 var(--hlc-green)!important;color:var(--hlc-green)!important}
   #proteus_shop .proteus-mobile-cat-chip{background:var(--hlc-surf)!important;color:var(--hlc-ink)!important;border:1px solid var(--hlc-line)!important}
-  #proteus_shop .proteus-mobile-cat-chip.active{background:var(--brand)!important;color:#fff!important}
+  #proteus_shop .proteus-mobile-cat-chip.active{background:var(--hlc-green)!important;color:var(--hlc-onpill)!important}
 
   /* product + deal cards */
   #proteus_shop .proteus-product-card,#proteus_shop .proteus-deal-card{
@@ -1328,7 +1337,7 @@
   /* Multi-buy deal tag (B1G1, "2 for $50") ProteusCouponPrice adds under a card's
      price: the deal's name, at most two lines, the whole name on hover. */
   #proteus_shop .hl-dealtag{display:block;max-width:100%;box-sizing:border-box;padding:4px 8px;border-radius:6px;
-    background:rgba(30,122,71,.28);color:var(--hlc-ink);font:600 11.5px/1.4 var(--body);text-align:left}
+    background:rgba(62,207,122,.13);color:var(--hlc-green);font:600 11.5px/1.4 var(--body);text-align:left}
   /* The two-line cut lives on the inner span (no padding), so a third line can't
      peek through the box's padding. */
   #proteus_shop .hl-dealtag > span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
@@ -1401,15 +1410,15 @@
   #proteus_shop .proteus-product-brand{color:var(--hlc-ink)!important}
   #proteus_shop .proteus-product-tag,#proteus_shop .proteus-product-tag-dominance{
     background:var(--hlc-surf-hi)!important;color:var(--hlc-muted)!important;border:1px solid var(--hlc-line)!important}
-  #proteus_shop .proteus-deal-discount{color:var(--hlc-ink)!important}
+  #proteus_shop .proteus-deal-discount{color:var(--hlc-green)!important}
 
   /* "View All Deals" button injected after the menu's Today's Deals carousel */
   #proteus_shop .hl-deals-more-wrap{width:100%;display:flex;justify-content:center;margin:8px 0 4px}
   #proteus_shop .hl-deals-more{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);
-    font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--hlc-ink);
-    background:var(--brand);cursor:pointer;
-    border:1px solid var(--brand-line);border-radius:100px;padding:9px 18px;transition:background .2s}
-  #proteus_shop .hl-deals-more:hover{background:var(--brand-hi)}
+    font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--hlc-green);
+    background:transparent;cursor:pointer;
+    border:1px solid rgba(64,210,131,.45);border-radius:100px;padding:9px 18px;transition:background .2s}
+  #proteus_shop .hl-deals-more:hover{background:rgba(64,210,131,.12)}
 
   /* buttons + qty */
   /* Buying buttons: Add, Add to Cart / View Options, the pop-up's Add to Cart and
@@ -1422,7 +1431,7 @@
   #proteus_shop .proteus-add-btn:disabled{background:var(--hlc-surf-hi)!important;color:rgba(241,245,239,.7)!important;border:none!important}
   /* Everything else that's a button there. */
   #proteus_shop .proteus-deal-btn,#proteus_shop .proteus-deals-nav-btn,#proteus_shop .proteus-scroll-arrow{
-    background:var(--brand)!important;color:#fff!important;border:1px solid var(--brand-line)!important}
+    background:var(--hlc-green)!important;color:var(--hlc-onpill)!important;border:none!important}
   #proteus_shop .proteus-qty-btn{background:var(--hlc-surf-hi)!important;color:var(--hlc-ink)!important;border:1px solid var(--hlc-line)!important}
   #proteus_shop .proteus-qty-input{background:var(--hlc-surf)!important;color:var(--hlc-ink)!important;border:1px solid var(--hlc-line)!important}
   /* Card quick-add, softened. The button colour used to paint the WHOLE
@@ -1442,7 +1451,7 @@
     width:32px!important;height:32px!important;padding:0!important;border-radius:50%!important;border:0!important;
     display:flex;align-items:center;justify-content:center;font-size:18px!important;font-weight:700;line-height:1;
     background:transparent!important;color:var(--hlc-ink)!important;transition:background .15s,color .15s}
-  #proteus_shop .proteus-card-quickadd .proteus-qty-btn:hover{background:rgba(30,122,71,0.26)!important;color:var(--hlc-ink)!important}
+  #proteus_shop .proteus-card-quickadd .proteus-qty-btn:hover{background:rgba(62,207,122,.16)!important;color:var(--hlc-green)!important}
   #proteus_shop .proteus-card-quickadd .proteus-qty-input{
     width:30px!important;height:32px;padding:0!important;border:0!important;background:transparent!important;
     font-size:15px!important;font-weight:700!important;text-align:center}
@@ -1461,13 +1470,13 @@
   #proteus_shop .proteus-card-quickadd .proteus-add-btn:active,
   #proteus_shop .proteus-product-card > .proteus-view-options-btn:active{transform:scale(.98)}
   /* ♥ Favourite, on every product photo: a dark outline heart on a white button,
-     with a firm shadow so the button stands off white photos. Saved: a white heart
-     on deep green. */
+     with a firm shadow so the button stands off white photos. Saved: a dark heart
+     on green. */
   #proteus_shop .proteus-wishlist-btn{
     width:34px!important;height:34px!important;font-size:15px!important;
     background:#fff!important;color:#2b332d!important;border:1px solid rgba(0,0,0,.12)!important;
     box-shadow:0 2px 8px rgba(0,0,0,.30)!important}
-  #proteus_shop .proteus-wishlist-btn.active{background:var(--brand)!important;color:#fff!important;border-color:var(--brand-line)!important}
+  #proteus_shop .proteus-wishlist-btn.active{background:var(--hlc-green)!important;color:var(--hlc-onpill)!important;border-color:var(--hlc-green)!important}
   html.proteus-kiosk-active #proteus_shop .proteus-wishlist-btn{width:44px!important;height:44px!important;font-size:21px!important}
 
   /* ══ Product cards (components/ProductCards.tsx) ══════════════════════════════
@@ -1494,7 +1503,7 @@
   #proteus_shop .hl-card-line{font-size:12.5px;font-weight:500;line-height:1.45;color:rgba(241,245,239,.8);
     min-height:1.45em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #proteus_shop .hl-card-lab span + span{margin-left:10px}
-  #proteus_shop .hl-card-lab b{font-weight:700;color:var(--hlc-ink)}
+  #proteus_shop .hl-card-lab b{font-weight:700;color:var(--hlc-green)}
   #proteus_shop .hl-card .proteus-xref-match{grid-area:xref;justify-self:start;margin:6px 0 0}
   #proteus_shop .hl-card .hl-dealtag{grid-area:deal;justify-self:start;margin:8px 0 0}
   /* Price: what they pay first and big, the old price struck through after it. */
@@ -1515,7 +1524,7 @@
      (components/ProteusSearchFix.tsx), when a search only found something after a
      misspelling was corrected or an unknown word left out. */
   #proteus_shop .hl-searchnote{margin:0 0 16px;padding:10px 14px;border-radius:10px;
-    background:rgba(30,122,71,.22);border:1px solid var(--brand-line);color:var(--hlc-ink);
+    background:rgba(62,207,122,.10);border:1px solid rgba(62,207,122,.35);color:var(--hlc-ink);
     font:600 14px/1.45 var(--body)}
 
   /* ══ Cards / List view (components/ProductViewToggle.tsx) ══════════════════════
@@ -1541,7 +1550,7 @@
     min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;cursor:pointer;
     color:var(--hlc-ink);font:600 15px/1 var(--body);text-align:left}
   #proteus_shop .hl-view-opt:hover,#proteus_shop .hl-view-opt:focus-visible{background:var(--hlc-surf-hi);outline:none}
-  #proteus_shop .hl-view-opt[aria-checked="true"]{background:var(--brand)}
+  #proteus_shop .hl-view-opt[aria-checked="true"]{color:var(--hlc-green)}
   html.proteus-kiosk-active #proteus_shop .hl-view-btn{min-height:52px;padding:8px 10px;font-size:18px;gap:10px}
   html.proteus-kiosk-active #proteus_shop .hl-view-icon svg{width:22px;height:22px}
   html.proteus-kiosk-active #proteus_shop .hl-view-menu{min-width:220px}
@@ -1686,14 +1695,14 @@
     border:1px solid rgba(233,244,233,.14)!important;border-radius:10px!important}
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-form-input::placeholder{color:#67746c!important}
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-auth-tab{color:#ffffff!important}
-  :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-auth-tab.active{color:var(--white)!important;border-bottom-color:var(--white)!important}
+  :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-auth-tab.active{color:#3ecf7a!important;border-bottom-color:#3ecf7a!important}
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-login-btn{
-    background:var(--brand)!important;color:#fff!important;border:none!important;border-radius:10px!important;font-weight:700}
+    background:#3ecf7a!important;color:#08120b!important;border:none!important;border-radius:10px!important;font-weight:700}
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-choice-btn{
     background:#1c261c!important;color:#f1f5ef!important;
     border:1px solid rgba(233,244,233,.12)!important;border-radius:12px!important}
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-modal-close{color:#ffffff!important}
-  /* Product pop-up only: the small × becomes a "← Back" pill, in the same
+  /* Product pop-up only: the small × becomes a green "← Back" pill, in the same
      top-right spot the × had. Same button, same click (closeProductModal);
      the × glyph is sized to 0 and the label drawn in its place. The sign-in and
      other pop-ups keep their ×. */
@@ -1701,8 +1710,8 @@
   :where(html:not([data-proteus-stock])) #proteus-product-modal .proteus-modal-close{
     flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
     font-size:0!important;line-height:1!important;padding:8px 14px 8px 11px!important;opacity:1!important;
-    color:var(--white)!important;background:rgba(30,122,71,0.16)!important;
-    border:1px solid var(--brand-line)!important;border-radius:999px!important;transition:background .15s,color .15s}
+    color:#3ecf7a!important;background:rgba(62,207,122,.10)!important;
+    border:1px solid rgba(62,207,122,.45)!important;border-radius:999px!important;transition:background .15s,color .15s}
   :where(html:not([data-proteus-stock])) #proteus-product-modal .proteus-modal-close::before{
     content:"← Back";font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
   /* The matching "← Back" at the bottom of the pop-up (components/ProductModalBack.tsx),
@@ -1712,31 +1721,34 @@
     display:flex;align-items:center;justify-content:center;width:min(320px,100%);margin:28px auto 8px;
     padding:13px 22px;border-radius:999px;cursor:pointer;
     font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-    color:var(--white);background:rgba(30,122,71,0.16);border:1px solid var(--brand-line);
+    color:#3ecf7a;background:rgba(62,207,122,.10);border:1px solid rgba(62,207,122,.45);
     transition:background .15s,color .15s}
   #proteus-product-modal .hl-modal-back:hover,
-  #proteus-product-modal .hl-modal-back:focus-visible{background:var(--brand);color:#fff}
+  #proteus-product-modal .hl-modal-back:focus-visible{background:#3ecf7a;color:#08120b}
   :where(html:not([data-proteus-stock])) #proteus-product-modal .proteus-modal-close:hover,
   :where(html:not([data-proteus-stock])) #proteus-product-modal .proteus-modal-close:focus-visible{
-    background:var(--brand)!important;color:#fff!important}
+    background:#3ecf7a!important;color:#08120b!important}
   :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-login-footer a,
-  :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-forgot-help a{color:var(--white)!important}
+  :where(html:not([data-proteus-stock])) .proteus-modal-overlay .proteus-forgot-help a{color:#3ecf7a!important}
 
   /* ── Lab Results: Cannabinoids + Terpenes boxes (components/ProteusLabColors.tsx) ──
      Proteus builds these boxes on their server and ships their own <style> written
      for a WHITE page (#212529 / #333 / #6c757d), which went dark-on-dark here.
-     Readable colours, on the data-cann tag the component adds. Keyed on Proteus's class names (.cnp / .tpp), so it covers
+     Readable colours, on the data-cann tag the component adds.
+     Keyed on Proteus's class names (.cnp / .tpp), so it covers
      every product, and not scoped to #proteus_shop because the product pop-up is
      appended to <body>. Off in stock-Proteus mode, whose light theme needs theirs. */
-  /* Every place a cannabinoid shows (this box, the lab badges) is plain white. */
-  :where(html:not([data-proteus-stock])) [data-cann]{--cann-ink:#f1f5ef;--cann-soft:#d3dccf;--cann:#f1f5ef}
+  /* Every place a cannabinoid shows (this box, the lab badges): names in the shop's
+     green, figures in white. */
+  :where(html:not([data-proteus-stock])) [data-cann]{--cann-ink:#f1f5ef;--cann-soft:#d3dccf;--cann:#3ecf7a}
   :where(html:not([data-proteus-stock])) .cnp{--cann-ink:#f1f5ef;--cann-soft:#d3dccf;color:var(--cann-ink)!important}
   :where(html:not([data-proteus-stock])) .cnp .cnp-title{
     color:#c9d3c6!important;font-weight:700!important;letter-spacing:.14em!important;margin-bottom:10px!important}
-  /* The big THC / CBD figures: a deep green pill. */
+  /* The big THC / CBD figures: a green-tinted pill. */
   :where(html:not([data-proteus-stock])) .cnp .cnp-head{
     align-items:center!important;gap:10px!important;margin-bottom:6px!important;padding:8px 12px;border-radius:10px;
-    background:rgba(30,122,71,.22);border:1px solid var(--brand-line)}
+    background:color-mix(in srgb,var(--cann,var(--cann-soft)) 13%,transparent);
+    border:1px solid color-mix(in srgb,var(--cann,var(--cann-soft)) 40%,transparent)}
   :where(html:not([data-proteus-stock])) .cnp .cnp-head span{
     color:var(--cann,var(--cann-ink))!important;font-weight:700!important;font-size:15px!important}
   :where(html:not([data-proteus-stock])) .cnp .cnp-head b{color:var(--cann,var(--cann-ink))!important;font-size:22px!important}
@@ -1744,7 +1756,7 @@
   :where(html:not([data-proteus-stock])) .cnp .cnp-head--plain{background:none;border:0;padding:8px 0 2px}
   :where(html:not([data-proteus-stock])) .cnp .cnp-head--plain span{
     color:#c9d3c6!important;font-size:12px!important;letter-spacing:.12em;text-transform:uppercase}
-  /* Each line: a dot and the name, value in white. */
+  /* Each line: green dot and name, value in white. */
   :where(html:not([data-proteus-stock])) .cnp .cnp-row{
     color:var(--cann-soft)!important;border-top-color:rgba(241,245,239,.08)!important;align-items:center}
   :where(html:not([data-proteus-stock])) .cnp .cnp-row span{
@@ -1756,10 +1768,10 @@
   /* Terpenes box: same white-page colours, made readable. Its own per-terpene
      dot and chart colours are kept. */
   :where(html:not([data-proteus-stock])) .tpp{
-    color:#f1f5ef!important;background:rgba(30,122,71,.12)!important;border-color:var(--brand-line)!important}
+    color:#f1f5ef!important;background:rgba(62,207,122,.07)!important;border-color:rgba(62,207,122,.40)!important}
   :where(html:not([data-proteus-stock])) .tpp .tpp-head,
   :where(html:not([data-proteus-stock])) .tpp .tpp-sum-label,
-  :where(html:not([data-proteus-stock])) .tpp .tpp-sum-right b{color:#f1f5ef!important}
+  :where(html:not([data-proteus-stock])) .tpp .tpp-sum-right b{color:#3ecf7a!important}
   :where(html:not([data-proteus-stock])) .tpp .tpp-chart-mid b,
   :where(html:not([data-proteus-stock])) .tpp .tpp-sum-top{color:#f1f5ef!important}
   :where(html:not([data-proteus-stock])) .tpp .tpp-chart-mid span,
@@ -1769,7 +1781,7 @@
      under the open list — removed at the store's request. */
   :where(html:not([data-proteus-stock])) .tpp .tpp-note{display:none!important}
   :where(html:not([data-proteus-stock])) .tpp .tpp-bar{background:rgba(241,245,239,.10)!important}
-  :where(html:not([data-proteus-stock])) .tpp .tpp-more{color:var(--white)!important}
+  :where(html:not([data-proteus-stock])) .tpp .tpp-more{color:#3ecf7a!important}
   :where(html:not([data-proteus-stock])) .tpp svg circle:first-child{stroke:rgba(241,245,239,.10)}
   /* Folded strip: Proteus packs donut · TERPENES · top terpenes · "% total / All N"
      into ONE row, and each top terpene is nowrap. In a narrower pop-up (iPad) a
@@ -1785,44 +1797,47 @@
      line to show it. */
   :where(html:not([data-proteus-stock])) .proteus-all-labs-accordion{display:none!important}
   /* Lab badges (THC / CBD / CBN… label + value), shown under Lab Results when a
-     product has no Cannabinoids box: label on deep green. */
+     product has no Cannabinoids box: label in green, value in white. */
   :where(html:not([data-proteus-stock])) .proteus-lab-badge[data-cann]{
-    border-color:var(--brand-line)!important}
+    border-color:color-mix(in srgb,var(--cann) 40%,transparent)!important}
   :where(html:not([data-proteus-stock])) .proteus-lab-badge[data-cann] .proteus-lab-label{
-    color:var(--cann)!important;background:var(--brand)!important}
+    color:var(--cann)!important;background:color-mix(in srgb,var(--cann) 14%,transparent)!important}
   :where(html:not([data-proteus-stock])) .proteus-lab-badge[data-cann] .proteus-lab-value{color:var(--cann-ink)!important}
   /* Strain chip on the product page / pop-up (JSCart ships pale ones for a white
-     page): deep green like the other tags. The :is(#proteus_shop,body) is only there
+     page): green like the other tags. The :is(#proteus_shop,body) is only there
      for weight — it matches everywhere, but counts as an id. */
   :where(html:not([data-proteus-stock])) :is(#proteus_shop,body) .proteus-detail-dominance{
-    color:var(--white)!important;font-weight:700!important;
-    background:var(--brand)!important;border:1px solid var(--brand-line)!important}
+    color:#3ecf7a!important;font-weight:700!important;
+    background:rgba(62,207,122,.14)!important;border:1px solid rgba(62,207,122,.45)!important}
 
   /* ── JSCart's accent colour ──
-     JSCart paints its own fills AND some of its text with the accentColor we pass
-     it (ProteusShop.tsx, the deep green of --brand). The fills are right; the text
-     would be dark green on black, so it turns white here. Prices too: JSCart draws
+     JSCart paints its links, icons and small labels with its accentColor, a middling
+     #4CAF50. Here they take the shop's brighter green. Prices are white: JSCart draws
      sale prices red on a card and green in the pop-up. */
   :where(html:not([data-proteus-stock])) :is(#proteus_shop,body) :is(.proteus-mini-auth button,.proteus-location-selector i,.proteus-shoptype-selector i,
-    .proteus-confirm-icon,.proteus-location-service.available,.proteus-location-shoptype-btn,.proteus-filters-label,.proteus-nearmiss-item,
+    .proteus-confirm-icon,.proteus-location-service.available,.proteus-location-shoptype-btn,.proteus-nearmiss-item,
     .proteus-product-category,.proteus-price-view-options,.proteus-detail-share-corner:hover,.proteus-detail-brand,.proteus-lab-label,
     .proteus-labs-title i,.proteus-coa-link,.proteus-wc-ideal a,.proteus-wc-docs a,.proteus-tab-btn.active,.proteus-related-price,
     .proteus-option-btn small,.proteus-weight-btn small,.proteus-variant-btn small,.proteus-powered-by a:hover,.proteus-user-dropdown-discount,
     .proteus-choice-btn i,.proteus-choice-footer a,.proteus-login-footer a,.proteus-reg-file i,.proteus-verify-icon,.proteus-member-badge,
-    .proteus-member-price-value,.proteus-pagination-btn:hover,.proteus-price-sale,.proteus-detail-price,.proteus-category-view-all,
-    [style*="color:#14402a"]:not([style*="background"]),[style*="color: #14402a"]:not([style*="background"])){color:var(--white)!important}
+    .proteus-member-price-value,.proteus-pagination-btn:hover,.proteus-category-view-all,
+    [style*="color:#4caf50" i]:not([style*="background"]),[style*="color: #4caf50" i]:not([style*="background"])){color:#3ecf7a!important}
+  :where(html:not([data-proteus-stock])) :is(#proteus_shop,body) :is(.proteus-price-sale,.proteus-detail-price){color:var(--white)!important}
   /* "SALE" beside the strain in the pop-up: the % OFF badge under it is the red one. */
   :where(html:not([data-proteus-stock])) :is(#proteus_shop,body) .proteus-badge-sale{
-    background:var(--brand)!important;color:#fff!important;border:1px solid var(--brand-line)!important}
-  :where(html:not([data-proteus-stock])) :is(#proteus_shop,body) .proteus-coupon-banner{background:var(--brand)!important}
-  /* The picked size, photo and tab: a white outline, not dark green on black. */
+    background:#3ecf7a!important;color:#08120b!important;border:none!important}
+  /* JSCart writes white on its accent here, which is hard to read. */
+  :where(html:not([data-proteus-stock])) :is(#proteus_shop,body) :is(.proteus-product-count,.proteus-reg-submit){
+    background:#3ecf7a!important;color:#08120b!important}
+  :where(html:not([data-proteus-stock])) :is(#proteus_shop,body) .proteus-coupon-banner{background:#1f9e52!important}
+  /* The picked size, photo and tab. */
   :where(html:not([data-proteus-stock])) :is(#proteus_shop,body) :is(.proteus-option-btn,.proteus-weight-btn,.proteus-variant-btn,.proteus-tab-btn).active{
-    border-color:var(--white)!important}
-  #proteus_shop .proteus-load-more-sentinel::before{border-top-color:var(--white)!important}
-  /* Small bright leftovers of JSCart's: review stars, "Added 1 item!", the ♥ on the
+    border-color:#3ecf7a!important}
+  #proteus_shop .proteus-load-more-sentinel::before{border-top-color:var(--hlc-green)!important}
+  /* Small red and orange leftovers of JSCart's: review stars, "Added 1 item!", the ♥ on the
      favorites page's heading, the cart badge's red glow. */
   :where(html:not([data-proteus-stock])) :is(#proteus_shop,body) :is(.proteus-modal-overlay .fa-star,.proteus-product-detail .fa-star,
-    .proteus-card-quickadd-success,h2 > .fa-heart){color:var(--white)!important}
+    .proteus-card-quickadd-success,h2 > .fa-heart){color:#3ecf7a!important}
   #proteus_shop .proteus-badge-count{box-shadow:none!important}
   #proteus_shop .proteus-line-size{color:rgba(241,245,239,.8)!important}
 
@@ -1951,25 +1966,25 @@
      Scoped by their own classes because the auth modal is appended to <body>,
      outside #proteus_shop. */
   .hl-account-link{margin:14px 0 4px;padding:16px 18px;border-radius:12px;text-align:left;
-    background:rgba(30,122,71,0.16);border:1px solid var(--brand-line)}
+    background:rgba(64,210,131,.10);border:1px solid rgba(64,210,131,.42)}
   .hl-account-link-title{font-family:var(--groovy);font-weight:800;text-transform:uppercase;
-    font-size:16px;letter-spacing:.02em;color:var(--white);margin-bottom:6px}
+    font-size:16px;letter-spacing:.02em;color:var(--green);margin-bottom:6px}
   .hl-account-link-body{font-size:14.5px;line-height:1.6;color:var(--white);margin:0 0 12px}
   .hl-account-link-actions{display:flex;flex-wrap:wrap;gap:8px}
   .hl-account-link-btn{display:inline-flex;align-items:center;justify-content:center;
     font-family:var(--mono);font-size:13px;letter-spacing:.05em;text-decoration:none;
-    text-transform:uppercase;font-weight:800;color:#fff;background:var(--brand);
-    border:1px solid var(--brand-line);border-radius:10px;padding:12px 18px;min-height:44px;cursor:pointer}
-  .hl-account-link-btn--quiet{background:transparent;color:var(--white)}
+    text-transform:uppercase;font-weight:800;color:#08120b;background:var(--green);
+    border:1px solid var(--green);border-radius:10px;padding:12px 18px;min-height:44px;cursor:pointer}
+  .hl-account-link-btn--quiet{background:transparent;color:var(--green)}
   .hl-account-link-btn:active{transform:scale(.98)}
   .hl-instore-hint{margin:18px 0 0;padding:14px 16px;border-radius:12px;text-align:left;
-    border:1px dashed var(--brand-line);background:rgba(30,122,71,0.1)}
-  .hl-instore-hint-title{font-weight:800;font-size:14.5px;color:var(--white);margin-bottom:4px}
+    border:1px dashed rgba(64,210,131,.45);background:rgba(64,210,131,.06)}
+  .hl-instore-hint-title{font-weight:800;font-size:14.5px;color:var(--green);margin-bottom:4px}
   .hl-instore-hint-body{font-size:13.5px;line-height:1.55;color:var(--white);margin:0 0 10px}
   .hl-instore-hint-btn{font-family:var(--mono);font-size:12.5px;font-weight:800;letter-spacing:.05em;
-    text-transform:uppercase;color:var(--white);background:transparent;border:1px solid var(--edge);
+    text-transform:uppercase;color:var(--green);background:transparent;border:1px solid var(--green);
     border-radius:10px;padding:10px 14px;min-height:40px;cursor:pointer}
-  .hl-instore-hint-btn:hover{background:var(--brand);color:#fff}
+  .hl-instore-hint-btn:hover{background:var(--green);color:#08120b}
 
   /* ---------- kiosk idle attract screen (app/components/KioskAttract.tsx) ----------
      Sits above the shop, cart bar and deals panel, but BELOW JSCart's own overlays
@@ -1979,7 +1994,7 @@
     padding:clamp(18px,3vh,34px) clamp(18px,3vw,40px);overflow:hidden}
   .kiosk-attract-brand{font-family:var(--groovy);font-weight:800;text-transform:uppercase;
     font-size:clamp(26px,4.4vw,54px);line-height:1;color:var(--white);
-    text-shadow:var(--ol-md);flex:0 0 auto}
+    text-shadow:var(--ol-md),0 0 30px rgba(59,232,127,.35);flex:0 0 auto}
   .kiosk-attract-stage{flex:1 1 auto;width:100%;display:flex;align-items:center;justify-content:center;
     padding:clamp(12px,2.5vh,28px) 0;min-height:0}
   .kiosk-attract-frame{position:relative;display:flex;align-items:center;justify-content:center;
@@ -1990,7 +2005,7 @@
   .kiosk-attract-text{max-width:22ch;text-align:center;display:flex;flex-direction:column;gap:14px;
     animation:kiosk-attract-in .5s ease both}
   .kiosk-attract-text b{font-family:var(--groovy);font-weight:800;text-transform:uppercase;
-    font-size:clamp(38px,7vw,86px);line-height:.95;color:var(--white);text-shadow:var(--ol-lg)}
+    font-size:clamp(38px,7vw,86px);line-height:.95;color:var(--green);text-shadow:var(--ol-lg)}
   .kiosk-attract-text em{font-style:normal;font-size:clamp(16px,2vw,24px);color:var(--white)}
   @keyframes kiosk-attract-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
   @media(prefers-reduced-motion:reduce){
@@ -2000,20 +2015,20 @@
     margin:clamp(10px,1.8vh,20px) 0 clamp(4px,1vh,12px);
     font-family:var(--mono);font-size:clamp(15px,1.9vw,26px);letter-spacing:.1em;
     text-transform:uppercase;font-weight:800;white-space:nowrap;
-    color:#fff;background:var(--brand);border-radius:100px;
+    color:#08120b;background:var(--green);border-radius:100px;
     padding:clamp(11px,1.6vh,18px) clamp(20px,2.6vw,38px);
     animation:kiosk-attract-glow 2.2s ease-in-out infinite}
   @keyframes kiosk-attract-glow{
-    0%,100%{box-shadow:0 0 16px 2px rgba(243,247,241,.12),0 0 42px 8px rgba(243,247,241,.04)}
-    50%{box-shadow:0 0 34px 6px rgba(243,247,241,.34),0 0 86px 20px rgba(243,247,241,.10)}}
+    0%,100%{box-shadow:0 0 16px 2px rgba(59,232,127,.32),0 0 42px 8px rgba(59,232,127,.10)}
+    50%{box-shadow:0 0 34px 6px rgba(59,232,127,.80),0 0 86px 20px rgba(59,232,127,.28)}}
   /* No breathing for reduced-motion, but keep a steady halo so it still reads as
      an invitation rather than a flat label. */
   @media(prefers-reduced-motion:reduce){
-    .kiosk-attract-cue{animation:none}}
+    .kiosk-attract-cue{animation:none;box-shadow:0 0 26px 4px rgba(59,232,127,.55)}}
   .kiosk-attract-dots{display:flex;gap:8px}
   .kiosk-attract-dots i{width:8px;height:8px;border-radius:100px;background:rgba(243,247,241,.22);
     transition:background .3s,width .3s}
-  .kiosk-attract-dots i.on{width:26px;background:var(--white)}
+  .kiosk-attract-dots i.on{width:26px;background:var(--green)}
 
   /* ---------- homepage deals band: heading + buttons on top, deals line below ----------
      The deals sit on ONE full-width swiping line (components/DealSlider.tsx). If the
@@ -2037,8 +2052,8 @@
     border:1px solid var(--line-2);background:var(--panel);
     transition:border-color .25s} /* no drop shadow: the scrolling track would clip it */
   .dealslide img{object-fit:cover}
-  .dealslide:hover{border-color:var(--edge)}
-  .dealslide:focus-visible{outline:3px solid var(--white);outline-offset:-3px}
+  .dealslide:hover{border-color:var(--green-dim)}
+  .dealslide:focus-visible{outline:3px solid var(--green);outline-offset:-3px}
   @media(max-width:1100px){.dealslide{flex-basis:calc((100% - var(--deal-gap)) / 2)}}
   @media(max-width:700px){.dealslider-track{--deal-gap:12px}.dealslide{flex-basis:86%}}
   /* Arrows sit over the line's ends; hidden at the start / end (disabled). */
@@ -2049,7 +2064,7 @@
     backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.45);transition:background .2s,color .2s,opacity .2s}
   .dealslider-arrow.prev{left:-8px}
   .dealslider-arrow.next{right:-8px}
-  .dealslider-arrow:hover,.dealslider-arrow:focus-visible{background:var(--brand);color:#fff;border-color:var(--brand-line)}
+  .dealslider-arrow:hover,.dealslider-arrow:focus-visible{background:var(--green);color:#05130A;border-color:var(--green)}
   .dealslider-arrow:disabled{opacity:0;pointer-events:none}
   @media(max-width:700px){
     .dealslider-arrow{width:38px;height:38px;font-size:26px}
@@ -2058,7 +2073,7 @@
   }
   .dealslider-count{margin-top:12px;text-align:right;font-family:var(--mono);font-size:13px;font-weight:700;
     letter-spacing:.06em;text-transform:uppercase;color:var(--white);font-variant-numeric:tabular-nums}
-  .dealslider-hint{color:var(--white)}
+  .dealslider-hint{color:var(--green)}
   /* Swiping is the touch way in; on a mouse the arrows say it. */
   @media(hover:hover) and (pointer:fine){.dealslider-hint{display:none}}
 
@@ -2078,12 +2093,12 @@
     flex-wrap:wrap;margin:26px 0 0}
   .liverow-tabs{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
   .liverow-tab{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;
-    color:var(--white);border:1px solid var(--brand-line);border-radius:999px;padding:8px 15px;
-    background:rgba(30,122,71,0.1);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
-  .liverow-tab:hover:not(:disabled){background:rgba(30,122,71,0.26)}
-  .liverow-tab.on{background:var(--brand);color:#fff;border-color:var(--brand-line);font-weight:700}
+    color:var(--green);border:1px solid rgba(64,210,131,.42);border-radius:999px;padding:8px 15px;
+    background:rgba(64,210,131,.06);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+  .liverow-tab:hover:not(:disabled){background:rgba(64,210,131,.16)}
+  .liverow-tab.on{background:var(--green);color:#08120b;border-color:var(--green);font-weight:700}
   .liverow-tab:disabled{opacity:.45;cursor:default}
-  .liverow-tab:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+  .liverow-tab:focus-visible{outline:2px solid var(--green);outline-offset:2px}
   .liverow-head .onsale-all{flex:0 0 auto}
   @media(max-width:640px){
     /* One line of chips that scrolls, rather than three rows of wrapped chips. */
@@ -2125,9 +2140,9 @@
   .onsale-shop #proteus_shop .proteus-products-grid{display:flex!important;flex-wrap:nowrap!important;
     grid-template-columns:none!important;gap:14px!important;padding:4px 2px 12px!important;
     overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
-    scrollbar-width:thin;scrollbar-color:rgba(243,247,241,.3) transparent}
+    scrollbar-width:thin;scrollbar-color:rgba(64,210,131,.5) transparent}
   .onsale-shop #proteus_shop .proteus-products-grid::-webkit-scrollbar{height:6px}
-  .onsale-shop #proteus_shop .proteus-products-grid::-webkit-scrollbar-thumb{background:rgba(30,122,71,0.5);border-radius:6px}
+  .onsale-shop #proteus_shop .proteus-products-grid::-webkit-scrollbar-thumb{background:rgba(64,210,131,.5);border-radius:6px}
   .onsale-shop #proteus_shop .proteus-product-card{flex:0 0 clamp(190px,22vw,236px)!important;
     width:auto!important;max-width:none!important;scroll-snap-align:start}
   @media(max-width:640px){
@@ -2140,12 +2155,12 @@
      that matches the site. */
   .faq-lead{margin:14px 0 0;max-width:70ch;color:rgba(243,247,241,.8);
     font-size:clamp(15px,1.8vw,17px);line-height:1.7}
-  .faq-lead a{color:var(--white);text-decoration:underline;text-underline-offset:2px}
+  .faq-lead a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
 
   .faq{margin-top:38px;max-width:82ch;display:flex;flex-direction:column;gap:34px}
   .faq-group{display:flex;flex-direction:column;gap:10px}
   .faq-group h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;
-    font-size:12px;font-weight:800;color:var(--white);margin:0 0 4px}
+    font-size:12px;font-weight:800;color:var(--green);margin:0 0 4px}
 
   .faq-item{background:var(--panel);border:1px solid var(--line);border-radius:14px;
     overflow:hidden;transition:border-color .18s ease,background .18s ease}
@@ -2161,12 +2176,12 @@
     min-height:44px;
     color:var(--white);font-weight:650;font-size:clamp(15px,1.8vw,16.5px);line-height:1.45}
   .faq-item summary::-webkit-details-marker{display:none}
-  .faq-item summary:focus-visible{outline:2px solid var(--white);outline-offset:-2px}
+  .faq-item summary:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
 
   /* The +/− drawn with two bars: the vertical one rotates away when open. */
   .faq-mark{position:relative;flex:0 0 auto;width:15px;height:15px}
   .faq-mark::before,.faq-mark::after{content:"";position:absolute;inset:0;margin:auto;
-    background:var(--white);border-radius:2px}
+    background:var(--green);border-radius:2px}
   .faq-mark::before{width:15px;height:2px}
   .faq-mark::after{width:2px;height:15px;transition:transform .2s ease}
   .faq-item[open] .faq-mark::after{transform:scaleY(0)}
@@ -2185,8 +2200,8 @@
   .hl-pickup-hint{
     display:flex;flex-direction:column;gap:3px;
     margin:0 0 12px;padding:11px 13px;
-    background:rgba(30,122,71,0.11);
-    border:1px solid var(--brand-line);
+    background:rgba(59,232,127,.07);
+    border:1px solid rgba(59,232,127,.26);
     border-radius:10px;
     font-size:13px;line-height:1.5}
   .hl-pickup-hint strong{color:var(--hlc-ink,#f1f5ef);font-weight:650}
@@ -2208,14 +2223,14 @@
 
   /* "Check in with a budtender." The one problem the screen cannot solve for
      itself: a register-scanned record missing a phone or birthdate can never
-     match here, and registering again collides with the email on file. Not
-     red — it is a way forward, not a failure — and tinted so it reads as a
+     match here, and registering again collides with the email on file. Green,
+     not red — it is a way forward, not a failure — and tinted so it reads as a
      note rather than another line of form copy. Appears under Continue and at
      the top of the registration form. */
   html.proteus-kiosk-active .hl-auth-caption{
     margin:14px 0 0;padding:12px 14px;border-radius:10px;
-    background:rgba(30,122,71,0.14);border:1px solid var(--brand-line);
-    color:var(--white);font-size:13.5px;line-height:1.5;text-align:center}
+    background:rgba(59,232,127,.09);border:1px solid rgba(59,232,127,.22);
+    color:var(--green);font-size:13.5px;line-height:1.5;text-align:center}
   /* At the top of the register panel it needs to clear the panel edge. */
   html.proteus-kiosk-active #proteus-register-panel > .hl-auth-caption{
     margin:0 20px 14px}
@@ -2230,7 +2245,7 @@
     margin:0;font-size:14px;color:rgba(255,255,255,.62)}
   html.proteus-kiosk-active .hl-auth-link{
     background:none;border:0;padding:0;cursor:pointer;
-    font-size:14px;font-weight:700;color:var(--white);
+    font-size:14px;font-weight:700;color:var(--green);
     text-decoration:underline;text-underline-offset:3px}
 
   /* "Create an account", appended inside the not-found error. That message is the
@@ -2239,7 +2254,7 @@
   html.proteus-kiosk-active .hl-auth-newbtn{
     display:block;width:100%;margin:12px 0 2px;padding:14px 18px;
     border:0;border-radius:10px;cursor:pointer;
-    background:var(--brand);color:#fff;
+    background:var(--green);color:#08120b;
     font-family:var(--groovy);font-weight:800;font-size:15px;
     text-transform:uppercase;letter-spacing:.03em}
   html.proteus-kiosk-active .hl-auth-newbtn:active{transform:scale(.98)}
@@ -2290,8 +2305,8 @@
   .hl-bundle-result{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;
     padding:10px 12px;border-radius:10px;font-size:14.5px;font-weight:700;line-height:1.35;text-align:center}
   .hl-bundle-result[hidden]{display:none!important}
-  .hl-bundle-result[data-state="done"]{background:rgba(30,122,71,0.22);color:var(--white);border:1px solid var(--brand-line)}
-  .hl-bundle-result[data-state="partial"]{background:rgba(243,247,241,.08);color:var(--white);border:1px solid var(--edge)}
+  .hl-bundle-result[data-state="done"]{background:rgba(59,232,127,.14);color:var(--green);border:1px solid rgba(59,232,127,.45)}
+  .hl-bundle-result[data-state="partial"]{background:rgba(243,247,241,.08);color:var(--white);border:1px solid rgba(243,247,241,.32)}
   #proteus_shop .hl-bundle-viewcart,
   .hl-bundle-viewcart{
     display:inline-flex!important;align-items:center!important;min-height:36px!important;margin:0!important;
@@ -2310,7 +2325,7 @@
   /* /deals — "Bundle Deals" tiles above the regular deal tiles */
   .bundles{margin:28px 0 8px}
   .bundles-h{margin:0 0 14px;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--white)}
+    text-transform:uppercase;color:var(--green)}
   .bundles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
   /* Holiday season (lib/holiday.ts: Dec 1 – Jan 1): a dark-green panel with a
      string of Christmas lights around it (components/HolidayLights.tsx). The
@@ -2335,7 +2350,7 @@
   /* "$85" struck through, beside the bundle price */
   .bundle-was{font-family:var(--mono);font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;
     color:rgba(243,247,241,.78);text-decoration:line-through;text-decoration-thickness:2px}
-  .bundle-badge{flex:0 0 auto;padding:5px 12px;border-radius:999px;background:var(--brand);color:#fff;
+  .bundle-badge{flex:0 0 auto;padding:5px 12px;border-radius:999px;background:var(--green);color:#08120b;
     font-family:var(--mono);font-size:15px;font-weight:800;line-height:1.2;white-space:nowrap}
   .bundle-items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
   .bundle-item{display:flex;flex-direction:column;gap:6px;min-width:0}

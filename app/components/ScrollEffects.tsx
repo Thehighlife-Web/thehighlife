@@ -127,8 +127,8 @@ export default function ScrollEffects() {
               continue;
             }
             const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-            g.addColorStop(0, `rgba(90,150,115,${p.a})`);
-            g.addColorStop(1, "rgba(90,150,115,0)");
+            g.addColorStop(0, `rgba(59,232,127,${p.a})`);
+            g.addColorStop(1, "rgba(59,232,127,0)");
             ctx.fillStyle = g;
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);

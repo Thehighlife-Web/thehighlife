@@ -5,8 +5,8 @@ import { useEffect } from "react";
 /**
  * Tags every cannabinoid the cart prints so globals.css can keep it readable: the
  * Cannabinoids box under "Lab Results", the lab badges, and the "THC: 8.5995mg"
- * chips on product cards. (Each used to have its own colour; they are all white
- * now, so the blue buying buttons are the only thing that stands out.)
+ * chips on product cards. (Each used to have its own colour; they are all the
+ * shop's green now, so nothing competes with the blue buying buttons.)
  *
  * Proteus builds the Cannabinoids box on THEIR server (product.cannabinoidPanel)
  * and ships it with its own <style> written for a white page — #212529 / #333 /

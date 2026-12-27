@@ -34,7 +34,7 @@ export default function Visit() {
               Questions?{" "}
               <a
                 href={`mailto:${store.email}`}
-                style={{ textDecoration: "underline", textUnderlineOffset: 3 }}
+                style={{ color: "var(--green)" }}
               >
                 {store.email}
               </a>

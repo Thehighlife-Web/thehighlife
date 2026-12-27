@@ -66,12 +66,13 @@ const SKIN = String.raw`@import url("https://fonts.googleapis.com/css2?family=Ba
   --hl-panel: #101512;
   --hl-panel-2: #151b17;
   /* Same rule as globals.css: --hl-buy is only for the buttons that move an order
-     along (Proceed to Payment, Complete Order); everything else is deep green or
-     white. Red is only the discount tag and errors. */
+     along (Proceed to Payment, Complete Order, GreenCard's Pay); --hl-green is
+     the store's colour, for everything else that should be bright. Red is only
+     the discount tag and errors. */
   --hl-buy: #2ea8ff;
   --hl-on-buy: #08120b;
-  --hl-brand: #14402a;
-  --hl-brand-line: rgba(120, 190, 150, 0.35);
+  --hl-green: #3be87f;
+  --hl-on-green: #08120b;
   --hl-white: #f3f7f1;
   --hl-muted: #a9b0a0;
   --hl-line: rgba(243, 247, 241, 0.09);
@@ -83,7 +84,7 @@ const SKIN = String.raw`@import url("https://fonts.googleapis.com/css2?family=Ba
 /* Native controls (radio buttons, scrollbars, date pickers) render dark too. */
 html {
   color-scheme: dark !important;
-  accent-color: #4f9a74 !important;
+  accent-color: var(--hl-green) !important;
 }
 
 /* ── PAGE ─────────────────────────────────────────────────────────────────── */
@@ -180,8 +181,7 @@ html body #shop_topnav a {
   color: var(--hl-muted) !important;
 }
 html body #shop_topnav a:hover {
-  color: var(--hl-white) !important;
-  text-decoration: underline !important;
+  color: var(--hl-green) !important;
 }
 html body #shop_topnav .form-control {
   background: var(--hl-bg-2) !important;
@@ -190,8 +190,8 @@ html body #shop_topnav .form-control {
 }
 html body #scquantity,
 html body .scquantity {
-  background: var(--hl-brand) !important;
-  color: #fff !important;
+  background: var(--hl-green) !important;
+  color: var(--hl-on-green) !important;
 }
 
 /* ── CARDS ────────────────────────────────────────────────────────────────── */
@@ -267,9 +267,9 @@ html body :is(.minimal-checkout .checkout-content,
 html body .modern-checkout-wrapper .checkout-header::before {
   display: none !important;
 }
-/* Their bright green rule under section headings, quieter. */
+/* Their green rule under section headings, in our green. */
 html body :is(.checkout-column.left) .section-header {
-  border-bottom: 2px solid var(--hl-brand-line) !important;
+  border-bottom: 2px solid var(--hl-green) !important;
 }
 /* "👤 Contact Information" */
 html body :is(.minimal-checkout .checkout-content,
@@ -282,7 +282,7 @@ html body :is(.minimal-checkout .checkout-content,
               .modern-checkout-wrapper .checkout-container,
               .checkout-column.left,
               .checkout-container .checkout-box) :is(.section-title i, .checkout-header i) {
-  color: var(--hl-white) !important;
+  color: var(--hl-green) !important;
 }
 
 /* ── INFO PANELS ──────────────────────────────────────────────────────────── */
@@ -332,8 +332,8 @@ html body :is(.minimal-checkout .checkout-content,
               .checkout-column.left,
               .checkout-container .checkout-box)
   :is(input, select, textarea):focus {
-  border-color: var(--hl-white) !important;
-  box-shadow: 0 0 0 3px rgba(243, 247, 241, 0.16) !important;
+  border-color: var(--hl-green) !important;
+  box-shadow: 0 0 0 3px rgba(59, 232, 127, 0.18) !important;
   outline: none !important;
 }
 html body :is(.minimal-checkout .checkout-content,
@@ -350,20 +350,20 @@ html body :is(.minimal-checkout .checkout-content) .auth-pill {
   color: var(--hl-muted) !important;
 }
 html body :is(.minimal-checkout .checkout-content) .auth-pill:hover {
-  border-color: var(--hl-brand-line) !important;
-  background-color: rgba(30, 122, 71, 0.14) !important;
+  border-color: var(--hl-green) !important;
+  background-color: rgba(59, 232, 127, 0.06) !important;
   color: var(--hl-white) !important;
 }
 html body :is(.minimal-checkout .checkout-content) .auth-pill.active {
-  background-color: var(--hl-brand) !important;
-  border-color: var(--hl-brand-line) !important;
-  color: #fff !important;
+  background-color: var(--hl-green) !important;
+  border-color: var(--hl-green) !important;
+  color: var(--hl-on-green) !important;
   font-weight: 700 !important;
 }
 
 /* ── BUTTONS ──────────────────────────────────────────────────────────────── */
 /* "Proceed to Payment", "Complete Order" — the shop's buying blue. "Quick Login"
-   has the same class; it gets the deep green further down. */
+   has the same class; it gets the green further down. */
 html body :is(.minimal-checkout .checkout-content,
               .modern-checkout-wrapper .checkout-container,
               .checkout-column.left,
@@ -398,17 +398,16 @@ html body :is(.minimal-checkout .checkout-content,
 }
 
 /* The card with the sign-in tabs in it is the sign-in step: its button isn't a
-   buying one, so it's deep green like Sign In on the site. */
+   buying one, so it's green like Sign In on the site. */
 html body .minimal-checkout .checkout-content:has(.auth-pill) :is(.btn-submit, .btn-primary, .button) {
-  background-color: var(--hl-brand) !important;
-  border: 1px solid var(--hl-brand-line) !important;
-  color: #fff !important;
+  background-color: var(--hl-green) !important;
+  color: var(--hl-on-green) !important;
 }
 html body .minimal-checkout .checkout-content:has(.auth-pill) :is(.btn-submit, .btn-primary, .button) * {
-  color: #fff !important;
+  color: var(--hl-on-green) !important;
 }
 html body .minimal-checkout .checkout-content:has(.auth-pill) :is(.btn-submit, .btn-primary, .button):hover {
-  background-color: #1d5a3c !important;
+  background-color: #52f08f !important;
 }
 
 /* ── ORDER SUMMARY TABLE ──────────────────────────────────────────────────── */
@@ -420,9 +419,9 @@ html body :is(.checkout-column.left) .order-review-table thead th {
 html body :is(.checkout-column.left) .order-review-table td.checkouttext_bottom {
   background-color: var(--hl-panel-2) !important;
 }
-/* Prices: white for what they pay, muted and struck through for what it was. */
+/* Prices: green for what they pay, muted and struck through for what it was. */
 html body :is(.checkout-column.left) .order-review-table :is(td.checkoutlinetotal, .price-sale) {
-  color: var(--hl-white) !important;
+  color: var(--hl-green) !important;
   font-weight: 700 !important;
 }
 html body :is(.checkout-column.left) .order-review-table .price-original {
@@ -448,13 +447,13 @@ html body :is(.minimal-checkout .checkout-content,
               .checkout-column.left,
               .checkout-container .checkout-box)
   a:not(.btn-submit):not(.btn-primary):not(.button):not(.auth-pill) {
-  color: var(--hl-white) !important;
+  color: var(--hl-green) !important;
   text-decoration: underline !important;
   text-underline-offset: 3px !important;
 }
 html body #continue_shop,
 html body #continue_shop * {
-  color: var(--hl-white) !important;
+  color: var(--hl-green) !important;
 }
 
 /* ── NOTES ────────────────────────────────────────────────────────────────── */
@@ -469,7 +468,7 @@ html body :is(.checkout-column.left) .notes-section {
 html body .container > h4.relateditemstitle {
   color: var(--hl-white) !important;
   font-family: var(--hl-groovy) !important;
-  border-bottom-color: var(--hl-brand-line) !important;
+  border-bottom-color: var(--hl-green) !important;
 }
 html body .container .row .relatedproducts {
   background: var(--hl-panel) !important;
@@ -482,7 +481,7 @@ html body .container .row .relatedproducts span:not(.related-price) {
   color: var(--hl-muted) !important;
 }
 html body .container .row .relatedproducts .related-price {
-  color: var(--hl-white) !important;
+  color: var(--hl-green) !important;
 }
 `;
 
@@ -496,7 +495,7 @@ html body .container .row .relatedproducts .related-price {
  * screenshot (Dec 27, 2026) showed that Pay takes the net's outline (so it is on the
  * page itself, not in an iframe), isn't an <a> or <input>, and has none of the classes
  * in BUTTONS. So it's found by name OR by place, and if both miss, the last rule
- * still makes it a solid deep-green button. Once someone has the real HTML, replace
+ * still makes it a solid green button. Once someone has the real HTML, replace
  * all of this with its actual id or class.
  *
  * No "display" is ever set on it: the page may hide the button until it's needed.
@@ -527,9 +526,9 @@ const GREENCARD = `
 /* ── GREENCARD ────────────────────────────────────────────────────────────── */
 /* Last resort: any other plain button beside the order is at least a button. */
 html body .checkout-column.left button${NOT_PAY} {
-  background-color: var(--hl-brand) !important;
-  border: 1px solid var(--hl-brand-line) !important;
-  color: #fff !important;
+  background-color: var(--hl-green) !important;
+  border: 0 !important;
+  color: var(--hl-on-green) !important;
   font-weight: 700 !important;
 }
 /* Pay moves the order along, so it's the buying blue. Its own words are "Pay $48.03";
@@ -600,7 +599,7 @@ ${CARDS} :is(
 ):not(.btn-submit):not(.btn-primary):not(.button):not(.order-review-table *) {
   border: 0 !important;
   padding: 0 !important;
-  color: var(--hl-muted) !important;
+  color: var(--hl-green) !important;
   font-size: 13px !important;
   font-weight: 500 !important;
 }
