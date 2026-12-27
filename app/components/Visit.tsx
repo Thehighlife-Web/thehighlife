@@ -1,56 +1,27 @@
 import { store } from "@/data/site";
 import StoreMap from "./StoreMap";
+import StoreTour from "./StoreTour";
 import Hours from "./Hours";
 
 export default function Visit() {
   return (
-    <section className="visit" id="visit">
-      <div className="wrap">
-        <h2 className="reveal">Visit The Shop</h2>
-        <div className="visit-grid">
-          <Hours />
-          <div className="addr reveal">
-            <div className="big">
-              {/* The address itself opens directions, not just the button below it —
-                  on a phone the address is the thing people reach for. */}
-              <a
-                className="addr-link"
-                href={store.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Get directions to ${store.addressLine1}, ${store.addressLine2}`}
-              >
-                {store.addressLine1}
-                <br />
-                {store.addressLine2}
-              </a>
-            </div>
-            <p>
-              Look for the green neon leaf. Come as you are — just bring a
-              valid, government-issued 21+ ID every visit. No medical card
-              required for adult-use.
-              <br />
-              <br />
-              Questions?{" "}
-              <a
-                href={`mailto:${store.email}`}
-                style={{ color: "var(--green)" }}
-              >
-                {store.email}
-              </a>
-            </p>
-            <StoreMap />
-            <a
-              className="btn ghost"
-              style={{ alignSelf: "flex-start" }}
-              href={store.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Get Directions →
-            </a>
-          </div>
+    <section className="hl-visit" id="visit">
+      <div>
+        <p className="hl-kicker">Visit the shop</p>
+        <h2>West Babylon, NY</h2>
+        <a className="addr-link" href={store.mapsUrl} target="_blank" rel="noopener noreferrer">
+          {store.addressLine1}, {store.addressLine2}
+        </a>
+        <Hours />
+        <p>Adults 21+ only. Bring a valid government-issued ID.</p>
+        <div className="hl-contact">
+          <a className="hl-more" href={store.mapsUrl} target="_blank" rel="noopener noreferrer">Get directions</a>
+          <a className="hl-more" href={`mailto:${store.email}`}>Email the shop</a>
         </div>
+      </div>
+      <div className="hl-visit-media">
+        <StoreTour />
+        <StoreMap />
       </div>
     </section>
   );

@@ -26,7 +26,7 @@ import ProteusShop from "./ProteusShop";
  * ── FOUR GUARDS FOR A FULL SHOP ON A PAGE THAT ISN'T THE SHOP ────────────────
  *
  *  1. LOADED LATE. The widget is ~585KB. It's only mounted once the section is
- *     within ~900px of the screen, so a visitor who never scrolls that far never
+ *     within ~200px of the screen, so a visitor who never scrolls that far never
  *     downloads it.
  *
  *  2. IT MUST NOT SCROLL THE PAGE. JSCart's scrollToResults() drags the window to
@@ -51,6 +51,8 @@ import ProteusShop from "./ProteusShop";
  * otherwise), so the CSS leaves it in place.
  */
 
+// A stable array prevents restarting the loading effect on every render.
+const regularTabs = liveRowTabs.filter((t) => t.key !== "onsale");
 /** Hashes JSCart writes always carry a view — "#view=products&onsale=1". */
 const WIDGET_HASH = /(^#|&)view=/;
 
@@ -66,12 +68,13 @@ const tabCta = (t: LiveRowTab) =>
 
 export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
   // Nothing on sale today: drop that tab rather than open on an empty row.
-  const tabs = hasOnSale ? liveRowTabs : liveRowTabs.filter((t) => t.key !== "onsale");
+  const tabs = hasOnSale ? liveRowTabs : regularTabs;
 
   const hostRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   const [ready, setReady] = useState(false);
+  const [delayed, setDelayed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [active, setActive] = useState(0);
   const sortedByPopular = useRef(false);
@@ -91,13 +94,7 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
           io.disconnect();
         }
       },
-      // 900px used to be safe because the hero pushed this row a full screen
-      // further down. With the hero gone the row sits ~260px below the fold on a
-      // phone, so a 900px margin fired AT LANDING — and the first thing a new
-      // visitor met was JSCart's "How would you like to shop?" dialog, which the
-      // widget raises as soon as it starts and finds more than one way to shop.
-      // 200px still loads the row before anyone reaches it, without it starting
-      // while they are still looking at the top of the page.
+      // Begin loading as the shelf approaches the viewport.
       { rootMargin: "200px 0px" },
     );
     io.observe(el);
@@ -158,6 +155,7 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
     if (!mounted || !tabs.length) return;
     let cancelled = false;
     let tries = 0;
+    const timeout = window.setTimeout(() => setDelayed(true), 12000);
 
     const go = async () => {
       const w = window.ProteusWidget;
@@ -172,12 +170,14 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
         return;
       }
       await apply(tabs[0]);
+      window.clearTimeout(timeout);
       if (!cancelled) setReady(true);
     };
 
     go();
     return () => {
       cancelled = true;
+      window.clearTimeout(timeout);
     };
   }, [mounted, tabs, apply]);
 
@@ -223,7 +223,7 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
 
         {current && (
           <a className="btn ghost onsale-all" href={tabHref(current)}>
-            {tabCta(current)} →
+            {tabCta(current)}
           </a>
         )}
       </div>
@@ -231,11 +231,13 @@ export default function LiveShopRow({ hasOnSale }: { hasOnSale: boolean }) {
       <div
         ref={hostRef}
         className={ready ? "onsale-shop is-ready" : "onsale-shop"}
-        aria-busy={!ready || busy}
+        aria-busy={(!ready && !delayed) || busy}
       >
         {!ready && (
-          <div className="onsale-shop-loading" aria-hidden="true">
-            Loading the shelf…
+          <div className="onsale-shop-loading" role="status">
+            {delayed ? (
+              <span>The shelf is taking longer than usual. <a className="hl-more" href="/menu">Open the menu</a></span>
+            ) : "Loading the shelf…"}
           </div>
         )}
         {mounted && <ProteusShop />}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import styles from "./deals.module.css";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
 import ProteusShop from "../components/ProteusShop";
@@ -35,23 +36,13 @@ export default function DealsPage() {
 
       <section className="page">
         <div className="wrap order-wrap">
-          <h2>
-            This Week&rsquo;s
-            <br />
-            Deals
-          </h2>
-          {/* The small print at the foot of the page says this too, at length.
-              It's repeated here because that's the bottom of a long page and
-              almost nobody reads it before they've picked something. */}
-          <p className="deals-note">Deals are subject to change</p>
-          <p className="page-lead">
-            Our current deals. <b>Click the tiles</b> to view the items on each deal.
-          </p>
+          <h1 className={styles.title}>This week&rsquo;s deals</h1>
+          <p className={styles.note}>Choose a deal to see eligible items. Offers may change.</p>
 
           {/* Bundle deals ("… BUNDLE …" in Proteus): one tap adds the whole bundle. */}
           <BundleDeals />
 
-          <div className="deals-only">
+          <div className={`deals-only ${styles.grid}`}>
             {!PROTEUS_STOCK_WEBSITE && <DealsLinkBridge />}
             <ProteusShop />
           </div>

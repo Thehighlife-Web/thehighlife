@@ -1,14 +1,7 @@
 import Image from "next/image";
 
 /**
- * Homepage: the points rewards program, just before "Retail, Done Right".
- *
- * 1 point per $1; every 100 points is $5 off. The chrome "X2" art
- * (public/images/rewards-x2.webp — cut out of its white background so the green
- * glow sits on the dark page) pops in when the section scrolls into view: it's a
- * .reveal, so ScrollEffects adds .in, and globals.css ("point rewards") gives it
- * its own springy entrance and a slow float.
- *
+ * The homepage shows a summary. The loyalty page has the full program.
  * Under the points: MEMBER DISCOUNTS — 15% off for first responders, medical
  * staff, veterans, seniors and teachers. Proof is shown at the counter once and
  * the discount is saved to their account profile, so it applies every visit.
@@ -49,7 +42,33 @@ const GROUPS = [
   },
 ];
 
-export default function Rewards() {
+// Keep the full points table and every discount condition on /loyalty.
+export default function Rewards({ compact = false }: { compact?: boolean }) {
+  if (compact) {
+    return (
+      <section className="hl-rewards" id="rewards">
+        <div>
+          <p className="hl-kicker">High Life Rewards</p>
+          <h2>{TIERS[0].points} points. ${TIERS[0].off} off.</h2>
+          <p>Earn 1 point for every $1 spent. Redeem in $5 increments.</p>
+          <div className="hl-contact">
+            <a href="/loyalty#rewards" className="hl-pill hl-white">How it works</a>
+            <a href="/loyalty#member-discounts" id="member-discounts">{MEMBER_OFF} for eligible groups</a>
+          </div>
+        </div>
+        <div className="hl-card-art" aria-hidden="true">
+          <div className="hl-member-card">
+            <Image src="/images/logo.webp" alt="" width={260} height={112} unoptimized />
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M6 9q2 3 0 6m4-8q3 5 0 10m4-12q4 7 0 14m4-16q5 9 0 18" />
+            </svg>
+            <div>Member <span>High Life Rewards</span></div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="rewards" id="rewards">
       <div className="wrap">

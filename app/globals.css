@@ -1,4 +1,19 @@
+@font-face {
+  font-family: "HL DM Sans";
+  src: url("/fonts/dm-sans.woff") format("woff");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "HL Caprasimo";
+  src: url("/fonts/caprasimo.woff") format("woff");
+  font-display: swap;
+}
 :root{
+    --hl-body:"HL DM Sans",system-ui,sans-serif;
+    --hl-display:"HL Caprasimo",Georgia,serif;
+    --hl-width:min(91%,92rem);
+    --hl-green:#53f88a;
     --bg:#08090A;
     --bg-2:#0E110F;
     --panel:#101512;
@@ -1373,8 +1388,8 @@
   .deals-only #proteus_shop .proteus-mobile-filter-btn,
   .deals-only #proteus_shop .proteus-featured-header,
   .deals-only #proteus_shop .proteus-nav-browsetitle,
-  .deals-only #proteus_shop .proteus-products-grid,
-  .deals-only #proteus_shop .proteus-powered-by{display:none!important}
+  .deals-only #proteus_shop .proteus-products-grid{display:none!important}
+  /* Leave the native attribution visible for JSCart checkout on this page. */
   .deals-only #proteus_shop .proteus-layout,
   .deals-only #proteus_shop .proteus-main{display:block!important;padding:0!important;margin:0!important;width:100%!important}
   /* stack the deals into a responsive grid instead of a horizontal carousel */

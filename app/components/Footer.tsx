@@ -1,33 +1,34 @@
+import Image from "next/image";
+
 import { store } from "@/data/site";
+
+// Full navigation lets JSCart dispose of its per-page listeners.
+const home = "/";
 
 export default function Footer() {
   return (
-    <footer>
+    <footer className="hl-footer">
       <div className="wrap">
-        <div className="foot-title reveal">
-          <span className="a">Live The</span>
-          <span className="b">High Life</span>
-        </div>
-        {/* The store phone, big and glowing so nobody has to hunt for it. No
-            "reveal" class on purpose: it must show even if scroll effects don't run.
-            Tapping it on a phone opens the dialer. */}
-        <a className="footphone" href={`tel:${store.phoneTel}`}>
-          <span className="footphone-label">Call us</span>
-          <span className="footphone-num">{store.phone}</span>
-        </a>
-        <div className="footmeta">
-          <span>
-            {/* Tapping the address opens directions — on a phone, in the Maps app. */}
-            <a href={store.mapsUrl} target="_blank" rel="noopener noreferrer">
-              {store.addressLine1}, {store.addressLine2}
-            </a>
-          </span>
-          <span>
+        <div className="hl-footer-top">
+          <a href={home} aria-label="The High Life home">
+            <Image alt={store.name} src="/images/logo.webp" width={138} height={60} unoptimized />
+          </a>
+          <div role="navigation" aria-label="Shop">
+            <a href="/menu">Menu</a>
+            <a href="/deals">Deals</a>
+            <a href="/loyalty">Rewards</a>
+            <a href="/merch">Merch</a>
+          </div>
+          <div>
+            <a href={`tel:${store.phoneTel}`}>{store.phone}</a>
             <a href={`mailto:${store.email}`}>{store.email}</a>
-          </span>
-          <span>
-            <a href="#top">Back to top ↑</a>
-          </span>
+          </div>
+        </div>
+        <div className="hl-footer-row">
+          <a href={store.mapsUrl} target="_blank" rel="noopener noreferrer">
+            {store.addressLine1}, {store.addressLine2}
+          </a>
+          <a href="#top">Back to top</a>
         </div>
         <div className="footlinks" role="navigation" aria-label="Legal">
           <a href="/about">About</a>
@@ -37,20 +38,7 @@ export default function Footer() {
           <a href="/privacy">Privacy Policy</a>
           <a href="/terms">Terms of Service</a>
         </div>
-        <p
-          style={{
-            marginTop: 28,
-            color: "var(--muted)",
-            fontSize: 14,
-            maxWidth: "70ch",
-            marginLeft: "auto",
-            marginRight: "auto",
-            fontFamily: "var(--mono)",
-            lineHeight: 1.7,
-          }}
-        >
-          {store.legal}
-        </p>
+        <p>{store.legal}</p>
       </div>
     </footer>
   );

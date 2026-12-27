@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Baloo_2 } from "next/font/google";
 import "./globals.css";
+import "./storefront.css";
+import "./store-products.css";
 import AgeGate from "./components/AgeGate";
 import PromoPopup from "./components/PromoPopup";
 import OrderTypeGate from "./components/OrderTypeGate";
@@ -197,9 +199,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* Asks pickup / curbside / delivery once, after the gate, before any
             shopping — so JSCart doesn't ask mid-browse. Options come from
             Proteus, so a service the shop has switched off is never offered. */}
-        <OrderTypeGate options={await getOrderTypes()} />
-        {/* The real cart/checkout is Proteus's JSCart, embedded on /menu. */}
-        {children}
+        <OrderTypeGate options={await getOrderTypes()}>
+          {children}
+        </OrderTypeGate>
         {/* Colour-codes every cannabinoid the cart shows (Lab Results box, lab
             badges, the THC/CBD chips on product cards), on every page. Makes no
             requests. */}

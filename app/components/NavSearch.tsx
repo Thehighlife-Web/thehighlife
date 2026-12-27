@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 /**
@@ -30,10 +30,14 @@ import { usePathname } from "next/navigation";
  *
  * An empty box does nothing rather than loading every product.
  */
-export default function NavSearch() {
+export default function NavSearch({ expanded, close }: { expanded: boolean; close: () => void }) {
   const path = usePathname() ?? "";
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (expanded) inputRef.current?.focus();
+  }, [expanded]);
 
   // Where JSCart is mounted and can show results without leaving the page.
   const onShop = path.startsWith("/menu");
@@ -57,6 +61,7 @@ export default function NavSearch() {
         field.value = term;
         widget._submitSearch();
         inputRef.current?.blur();
+        close();
         return;
       }
     }
@@ -77,7 +82,8 @@ export default function NavSearch() {
         id="navsearch-input"
         type="search"
         className="navsearch-input"
-        placeholder="Search products"
+        placeholder="Search products, brands…"
+        enterKeyHint="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
         autoComplete="off"

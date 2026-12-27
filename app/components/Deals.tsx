@@ -3,42 +3,16 @@ import DealSlider from "./DealSlider";
 import { getShopDeals, listOtherDeals, pickFeaturedDeal } from "@/lib/deals";
 import { activeEventStrip } from "@/lib/promo";
 
-/**
- * Homepage deals section: a scrolling marquee + a bold band with every live deal
- * picture on one full-size sliding line (DealSlider). No hand-kept deal artwork
- * lives here — every picture is the deal's own artwork, pulled live from Proteus.
- */
-
-/** Standing lines: always-true energy, no brand or percent claim that could go stale. */
-const DEAL_LINES = [
-  "Deals Deals Deals",
-  "BOGO All Week",
-  "2 For $40",
-  "25% Off",
-  "Bundles",
-  "Fresh Markdowns",
-];
-
-/**
- * How long one trip round the strip should take.
- *
- * The animation moves the track a fixed fraction of its own width, so a FIXED
- * duration means more words scroll FASTER. Adding the Grand Opening lines nearly
- * doubled the content and would have doubled the speed. Working the seconds out
- * from the text length instead keeps the pace identical however much is on it —
- * the standing lines are ~68 characters and read nicely over 24s, which sets the
- * rate below.
- */
+// Preserve the existing scroll speed when the scheduled event copy changes.
 const SECONDS_PER_CHAR = 24 / 68;
 const marqueeSeconds = (lines: string[]) =>
   Math.max(24, Math.round(lines.join("").length * SECONDS_PER_CHAR));
 
 export function Marquee() {
-  // The event goes in front of the standing lines, so the strip cycles through
-  // what's on this weekend and then the usual deals, over and over. It drops out
-  // by itself at eventStrip.endsAt (data/site.ts).
+  // Reserve the moving strip for scheduled events.
   const event = activeEventStrip();
-  const lines = event ? [...event.lines, ...DEAL_LINES] : DEAL_LINES;
+  if (!event) return null;
+  const lines = event.lines;
 
   const unit = (
     <span>
@@ -70,25 +44,7 @@ export function Marquee() {
 
 const nameOf = (d: { name?: string; message?: string }) => d.name || d.message || "this deal";
 
-/**
- * The homepage deals moment: the heading and the two ways in across the top, then
- * every live deal's picture, big, on ONE full-width swiping line (DealSlider) —
- * several visible at once so the next deals are always in view.
- *
- * Which deal comes FIRST is decided per request by pickFeaturedDeal (lib/deals):
- * the deal pinned in data/site.ts (`featuredDeal`) until its end time, then the
- * NEWEST deal in Proteus that has a picture. The rest follow, newest first
- * (listOtherDeals). So a new deal uploaded with artwork shows up on its own, and
- * nothing here needs editing when a deal ends.
- *
- * Pictures go through next/image. Proteus's originals are full-size PNGs averaging
- * ~1.8MB; next/image serves a WebP at the size shown instead (28–60KB each at this
- * size). Allow-listed in next.config.ts. Lazy by default, so only the slides
- * someone scrolls near are fetched.
- *
- * If Proteus can't be reached there are no pictures, and the band shows just the
- * heading and buttons rather than broken images.
- */
+// Keep the pinned deal first and use only current artwork returned by Proteus.
 export async function DealsBand() {
   const deals = await getShopDeals();
   const featured = pickFeaturedDeal(deals);
@@ -101,24 +57,14 @@ export async function DealsBand() {
   return (
     <section className="deals-band" id="deals">
       <div className="wrap">
-        <div className="deals-band-head">
-          <h2 className="reveal">
-            This Week&rsquo;s
-            <br />
-            Deals
-          </h2>
-
-          <div className="page-cta reveal">
-            <a className="btn primary" href="/deals">
-              View All Deals →
-            </a>
-            <a className="btn ghost" href="/menu">
-              Shop The Menu
-            </a>
-          </div>
+        <div className="hl-heading">
+          <h2>This week&rsquo;s deals</h2>
+          <a className="hl-more" href="/deals">View all deals</a>
         </div>
 
-        {slides.length > 0 && <DealSlider slides={slides} />}
+        {slides.length > 0 ? <DealSlider slides={slides} /> : (
+          <p>Check the deals page for current offers and availability.</p>
+        )}
       </div>
     </section>
   );

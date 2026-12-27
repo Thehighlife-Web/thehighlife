@@ -14,7 +14,13 @@ export default async function ShopPage() {
   const { products, live } = await getMenu();
 
   const counts = new Map<string, number>();
-  for (const p of products) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+  for (const p of products) {
+    counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+    // The category strip also links directly to Drinks, a child of Edibles.
+    if (p.category !== "drinks" && /drink|beverage/i.test(p.proteusCategory ?? "")) {
+      counts.set("drinks", (counts.get("drinks") ?? 0) + 1);
+    }
+  }
 
   return (
     <>

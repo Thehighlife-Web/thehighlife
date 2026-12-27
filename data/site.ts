@@ -551,22 +551,28 @@ export const categories: Category[] = [
     slug: "edibles",
   },
   {
-    name: "Concentrate",
+    name: "Concentrates",
     desc: "Rosin, badder, diamonds, sauce & sugar",
     image: "/images/categories/concentrate-clouds.webp",
     slug: "concentrate",
-  },
-  {
-    name: "Topicals",
-    desc: "Balms, lotions & roll-ons for targeted relief",
-    image: "/images/categories/topicals-clouds.webp",
-    slug: "topicals",
   },
   {
     name: "Accessories",
     desc: "Batteries, grinders, papers, lighters & tips",
     image: "/images/categories/accessories-clouds.webp",
     slug: "accessories",
+  },
+  {
+    name: "Drinks",
+    desc: "Cannabis beverages, from seltzers to sodas",
+    image: "/images/categories/drinks-clouds.webp",
+    slug: "drinks",
+  },
+  {
+    name: "Topicals",
+    desc: "Balms, lotions & roll-ons for targeted relief",
+    image: "/images/categories/topicals-clouds.webp",
+    slug: "topicals",
   },
   {
     name: "Tinctures",
@@ -592,6 +598,7 @@ const CATEGORY_CAT_ID: Record<string, number> = {
   "pre-rolls": 9,
   vapes: 6,
   edibles: 4,
+  drinks: 13,
   concentrate: 11,
   topicals: 7,
   accessories: 15,
