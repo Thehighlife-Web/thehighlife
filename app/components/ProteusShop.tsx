@@ -91,9 +91,6 @@ export default function ProteusShop({
   useEffect(() => installCheckoutTracking(() => window.ProteusWidget?.getCart?.()), []);
 
   useEffect(() => {
-    if (started.current) return; // guard React 18/19 StrictMode double-run
-    started.current = true;
-
     // init() resolves after the initial products render. getBrands() can
     // return data much earlier, while a pending render can still erase a cart.
     const start = async () => {
@@ -222,23 +219,36 @@ export default function ProteusShop({
       void start().then(onReady).catch(failed);
     };
 
-    if (window.ProteusWidget) {
-      init();
-      return;
-    }
-
-    let script = document.querySelector<HTMLScriptElement>(`script[src="${WIDGET_SRC}"]`);
-    if (script) {
-      script.addEventListener("load", init);
-      script.addEventListener("error", failed);
-      return;
-    }
-    script = document.createElement("script");
-    script.src = WIDGET_SRC;
-    script.async = true;
-    script.onload = init;
-    script.onerror = failed;
-    document.body.appendChild(script);
+    // While the age gate is up, CSS hides the rest of the document. The
+    // widget expects a visible host and can lock up while trying to render
+    // inside that hidden tree. Load only once the storefront is visible.
+    const html = document.documentElement;
+    const load = () => {
+      if (started.current || (!kiosk && html.getAttribute("data-age") !== "ok")) return;
+      started.current = true;
+      observer.disconnect();
+      if (window.ProteusWidget) {
+        init();
+        return;
+      }
+      let script = document.querySelector<HTMLScriptElement>(`script[src="${WIDGET_SRC}"]`);
+      if (script) {
+        script.addEventListener("load", init, { once: true });
+        script.addEventListener("error", failed, { once: true });
+        return;
+      }
+      script = document.createElement("script");
+      script.src = WIDGET_SRC;
+      script.async = true;
+      script.onload = init;
+      script.onerror = failed;
+      document.body.appendChild(script);
+    };
+    if (started.current) return;
+    const observer = new MutationObserver(load);
+    observer.observe(html, { attributes: true, attributeFilter: ["data-age"] });
+    load();
+    return () => observer.disconnect();
   }, [kiosk, kioskTimeout, stock, onReady]);
 
   if (stock) {
