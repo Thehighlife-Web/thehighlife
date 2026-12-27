@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { reviewLinks } from "@/data/site";
 import type { GoogleReview, GoogleReviews } from "@/lib/google-reviews";
+import { useOrderChoice } from "./OrderTypeGate";
 import css from "./Reviews.module.css";
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
@@ -153,6 +154,27 @@ function Cards({ reviews, example }: { reviews: GoogleReview[]; example: boolean
 export default function ReviewCarousel({ connected, example }: { connected: boolean; example: GoogleReviews | null }) {
   const section = useRef<HTMLElement>(null);
   const [data, setData] = useState<GoogleReviews | null>(example);
+  const hasPicker = (useOrderChoice()?.options.length ?? 0) > 1;
+
+  // A new tab locks scrolling until the entrance and first shopping choice
+  // finish. Restore only an explicit #reviews destination, once, after unlock.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (location.hash !== "#reviews" || root.dataset.age === "ok") return;
+    const pending = "data-hl-shoptype-pending";
+    let frame = 0;
+    const observer = new MutationObserver(changes => {
+      if (root.dataset.age !== "ok") return;
+      if (hasPicker && (!changes.some(c => c.attributeName === pending) || root.hasAttribute(pending))) return;
+      observer.disconnect();
+      frame = requestAnimationFrame(() => {
+        if (location.hash === "#reviews") section.current?.scrollIntoView({ behavior: "instant" });
+      });
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ["data-age", pending] });
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+  }, [hasPicker]);
+
   useEffect(() => {
     const el = section.current;
     if (!connected || !el) return;
