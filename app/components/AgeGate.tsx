@@ -94,7 +94,9 @@ export default function AgeGate() {
       setAccepted(true);
     };
     finishFlight.current = finish;
-    const timer = window.setTimeout(finish, 1800);
+    // Let the last cloud layer finish even if the first paint takes a beat.
+    // The timeout also unlocks the page if CSS animations are unavailable.
+    const timer = window.setTimeout(finish, 2250);
     html.dataset.age = "entering";
     document.addEventListener("visibilitychange", finish);
     motion.addEventListener("change", finish);
@@ -132,7 +134,7 @@ export default function AgeGate() {
           <video ref={flight} muted playsInline preload="none" disablePictureInPicture
             onPlaying={(event) => { event.currentTarget.dataset.playing = ""; }} />
         )}
-        <div className="gate-light" />
+        <div className="gate-light" onAnimationEnd={() => finishFlight.current?.()} />
         <div className="gate-front front-left" />
         <div className="gate-front front-right" />
       </div>
