@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { store } from "@/data/site";
 
 const KEY = "hl_age_verified";
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 /**
  * NY requires digital cannabis advertising to keep under-21 visitors out.
@@ -35,6 +36,9 @@ const KEY = "hl_age_verified";
 export default function AgeGate() {
   const [denied, setDenied] = useState(false);
   const [accepted, setAccepted] = useState(false);
+  const gate = useRef<HTMLDivElement>(null);
+  const flight = useRef<HTMLVideoElement>(null);
+  const finishFlight = useRef<(() => void) | null>(null);
 
   // Already said yes in THIS tab: put the attribute back, in case hydration
   // dropped the one the boot script set. CSS does the hiding from there
@@ -43,30 +47,97 @@ export default function AgeGate() {
   // that. Setting state here is also what react-hooks/set-state-in-effect
   // rightly objects to.
   useEffect(() => {
+    const html = document.documentElement;
+    if (html.dataset.age) return;
     try {
       if (sessionStorage.getItem(KEY) === "1") {
-        document.documentElement.setAttribute("data-age", "ok");
+        html.dataset.age = "ok";
+        return;
       }
     } catch {
       /* storage blocked: stay closed and let them answer again */
     }
+    // Only fetch the silent clip when the visitor is actually seeing the gate.
+    const clip = flight.current;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (clip && !window.matchMedia(REDUCED_MOTION).matches && !connection?.saveData) {
+      clip.preload = "auto";
+      clip.src = "/images/entrance/flight.mp4";
+    }
+    return () => { finishFlight.current?.(); };
   }, []);
 
   function accept() {
+    const html = document.documentElement;
+    if (html.dataset.age || denied) return;
     try {
       sessionStorage.setItem(KEY, "1");
     } catch {
       /* blocked: it holds for this page via React state below, and the next
          page asks again — which is the safe way round for an age gate */
     }
-    document.documentElement.setAttribute("data-age", "ok");
-    setAccepted(true);
+    const motion = window.matchMedia(REDUCED_MOTION);
+    if (motion.matches || document.hidden) {
+      html.dataset.age = "ok";
+      setAccepted(true);
+      return;
+    }
+
+    // The CSS and video are decorative. Never wait for a media event to unlock
+    // the page (especially when an iPhone blocks playback in Low Power Mode).
+    const finish = () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", finish);
+      motion.removeEventListener("change", finish);
+      finishFlight.current = null;
+      html.dataset.age = "ok";
+      setAccepted(true);
+    };
+    finishFlight.current = finish;
+    // Let the last cloud layer finish even if the first paint takes a beat.
+    // The timeout also unlocks the page if CSS animations are unavailable.
+    const timer = window.setTimeout(finish, 2250);
+    html.dataset.age = "entering";
+    document.addEventListener("visibilitychange", finish);
+    motion.addEventListener("change", finish);
+    gate.current?.focus({ preventScroll: true });
+    const clip = flight.current;
+    if (clip?.src) void clip.play().catch(() => { /* The cloud layers still fly. */ });
   }
 
   if (accepted) return null;
 
   return (
-    <div className="agegate" role="dialog" aria-modal="true" aria-labelledby="gateQ">
+    <div
+      className="agegate"
+      ref={gate}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="gateQ"
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        if (!finishFlight.current) return;
+        if (event.key === "Tab") event.preventDefault();
+        if (event.key === "Escape") finishFlight.current();
+      }}
+    >
+      <div className="gate-scene" aria-hidden="true">
+        <div className="gate-sky" />
+        <div className="gate-horizon">
+          <div className="gate-bank bank-west" />
+          <div className="gate-bank bank-east" />
+          <div className="gate-bank bank-low" />
+          <div className="gate-bank bank-high" />
+        </div>
+        <div className="gate-shade" />
+        {!denied && (
+          <video ref={flight} muted playsInline preload="none" disablePictureInPicture
+            onPlaying={(event) => { event.currentTarget.dataset.playing = ""; }} />
+        )}
+        <div className="gate-light" onAnimationEnd={() => finishFlight.current?.()} />
+        <div className="gate-front front-left" />
+        <div className="gate-front front-right" />
+      </div>
       <div className="gate-box">
         {denied ? (
           <>
@@ -100,7 +171,7 @@ export default function AgeGate() {
               <button className="btn primary" type="button" onClick={accept}>
                 Yes, I&rsquo;m 21+
               </button>
-              <button className="btn ghost" type="button" onClick={() => setDenied(true)}>
+              <button className="btn ghost" type="button" onClick={() => { if (!finishFlight.current) setDenied(true); }}>
                 No, I&rsquo;m Under 21
               </button>
             </div>

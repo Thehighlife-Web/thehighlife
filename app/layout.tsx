@@ -4,6 +4,7 @@ import "./globals.css";
 import "./storefront.css";
 import "./info-pages.css";
 import "./store-products.css";
+import "./entrance.css";
 import AgeGate from "./components/AgeGate";
 import PromoPopup from "./components/PromoPopup";
 import OrderTypeGate from "./components/OrderTypeGate";
@@ -131,6 +132,14 @@ try{if(location.pathname.indexOf("/signage")===0||location.pathname.indexOf("/ki
 // tab, so every new tab asks again. The old cookie lasted a year across every
 // tab, which is why the gate looked like it had stopped working on desktop.
 var aged=false;
+${process.env.HL_DEPLOY_PREVIEW === "true" ? `
+// On this preview link only, refresh to test both prompts from the beginning.
+// This can only request a new confirmation, never grant one.
+try{if(location.pathname==="/"&&new URLSearchParams(location.search).get("intro")==="1"){
+  sessionStorage.removeItem("hl_age_verified");
+  sessionStorage.removeItem("hl_shoptype_asked");
+}}catch(e){}
+` : ""}
 try{aged=sessionStorage.getItem("hl_age_verified")==="1";
 if(aged){document.documentElement.setAttribute("data-age","ok")}}catch(e){
 // Only when sessionStorage itself is unavailable: in-app browsers
