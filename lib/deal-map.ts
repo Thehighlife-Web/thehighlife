@@ -3,19 +3,24 @@
  * notes there first: why it exists, and the Proteus rate-limit rules it keeps).
  *
  * Also report the number of products returned for each category so /shop can
- * show the same totals without another round of category requests.
+ * show the same totals without another round of category requests, and which
+ * products are sativa, indica, hybrid, CBD… for the menu's store-wide filters
+ * (lib/facets.ts), read from the same lists.
  */
 
+import { facetsOf, type Facet, type FacetProduct } from "./facets";
 import { eligibleSellers, MENU_API as BASE, type SellerProduct } from "./topSellers";
 
 const PARAMS = "accountId=1204&locationId=1";
 const TIMEOUT_MS = 20_000;
 
-type Product = SellerProduct & { coupons?: { id?: number | string }[] | null };
+type Product = SellerProduct & FacetProduct & { coupons?: { id?: number | string }[] | null };
 export type DealMap = {
   coupons: Record<string, number[]>;
   counts?: Record<string, number>;
   bestSellerCandidates?: number[];
+  /** Strain type / cannabinoid -> the products that have it, Promos left out. */
+  facets?: Partial<Record<Facet, number[]>>;
 };
 
 export function menuCategoryUrl(cat: number) {
@@ -39,6 +44,7 @@ export async function loadDealMap(revalidate: number): Promise<DealMap> {
   // Keep the Promos row in the existing coupon map, never in the ranking.
   const pending = new Set(categories.filter(c => Number(c?.id) !== 45 && !/promos/i.test(c?.name ?? "")).map(c => Number(c?.id)));
   const candidates = new Set<number>();
+  const facets = new Map<Facet, Set<number>>();
 
   const counts: Record<string, number> = {};
   const byCoupon = new Map<number, Set<number>>();
@@ -61,6 +67,13 @@ export async function loadDealMap(revalidate: number): Promise<DealMap> {
         if (pending.has(cat)) {
           // Extra candidates let the live lookup replace recent sellouts.
           for (const row of eligibleSellers(data.products, 20)) candidates.add(Number(row.id));
+          for (const row of eligibleSellers(data.products, Infinity)) {
+            for (const facet of facetsOf(row)) {
+              const ids = facets.get(facet);
+              if (ids) ids.add(Number(row.id));
+              else facets.set(facet, new Set([Number(row.id)]));
+            }
+          }
           pending.delete(cat);
         }
       }
@@ -86,6 +99,7 @@ export async function loadDealMap(revalidate: number): Promise<DealMap> {
   const coupons: Record<string, number[]> = {};
   for (const [cid, ids] of byCoupon) coupons[String(cid)] = [...ids];
   const result: DealMap = { coupons, counts };
+  if (facets.size) result.facets = Object.fromEntries([...facets].map(([facet, ids]) => [facet, [...ids]]));
   if (rows.success && !pending.size && candidates.size) {
     // The pool is deliberately unordered by sales. Proteus ranks it globally
     // for the current shopper, after the browser requests the Top Sellers tab.

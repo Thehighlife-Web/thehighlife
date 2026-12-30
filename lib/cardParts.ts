@@ -39,7 +39,7 @@ const SIZE = new RegExp(
   String.raw`^(?:(?:\(?${AMOUNT}\)?(?:\s*(?:multi-?dose|total|each))?|${RATIO_TEXT})[\s/x,]*)+$|^\d*\.\d+$`,
   "i",
 );
-const STRAIN = /^(?:indica|sativa|hybrid|(?:indica|sativa)[ -](?:dominant|hybrid)|cbd)$/i;
+const STRAIN = /^(?:indica|sativa|hybrid|hybrid \([is]\)|(?:indica|sativa)[ -](?:dominant|hybrid)|cbd)$/i;
 
 const TYPE_WORDS = [
   "small batch", "micro", "exotic", "indoor", "flowers?", "ground flower", "smalls", "small buds", "mixed bud", "bud", "eighth",

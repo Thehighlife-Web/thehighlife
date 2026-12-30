@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import HeaderClearance from "./HeaderClearance";
+import { activeFacetCount, applyFacetDraft, clearFacets, paintFacets } from "./MenuFacets";
 
 /**
  * Puts the shop's Filters (All Brands, the sort order, any admin-defined filter
@@ -27,6 +28,9 @@ import HeaderClearance from "./HeaderClearance";
  * On the kiosk the sidebar is always a drawer behind "More" (JSCart's
  * collapseCategories, html.proteus-collapse-nav), so the kiosk gets the phone
  * treatment below at every width. No requests.
+ *
+ * The strain type and cannabinoid buttons are drawn by MenuFacets.tsx into the same
+ * two places; place() calls it last, so both land in one pass.
  */
 const BOX = "hl-side-filters";
 
@@ -69,7 +73,7 @@ const drawerMode = () =>
 function activeFilterCount(): number {
   const f = filterWidget()?.getFilters?.();
   if (!f) return 0;
-  return (f.brand ? 1 : 0) + (Array.isArray(f.websiteFilters) ? f.websiteFilters.length : 0);
+  return (f.brand ? 1 : 0) + (Array.isArray(f.websiteFilters) ? f.websiteFilters.length : 0) + activeFacetCount();
 }
 
 function buildPhoneBox(): HTMLElement {
@@ -86,13 +90,16 @@ function buildPhoneBox(): HTMLElement {
   apply.type = "button";
   apply.className = "hl-pf-apply";
   apply.textContent = "Show results";
-  apply.addEventListener("click", () => filterWidget()?.toggleMobileFilters?.());
+  apply.addEventListener("click", () => {
+    if (!applyFacetDraft()) filterWidget()?.toggleMobileFilters?.();
+  });
   const clear = document.createElement("button");
   clear.type = "button";
   clear.className = "hl-pf-clear";
   clear.textContent = "Clear all";
   clear.addEventListener("click", () => {
     const w = filterWidget();
+    if (clearFacets()) return; // takes the brand with it
     if (w?.getFilters?.()?.brand) {
       document.body.style.overflow = ""; // the redraw closes the panel; JSCart doesn't unlock the page
       w.filterByBrand?.("");
@@ -261,6 +268,11 @@ function viewAllRows(shop: HTMLElement): void {
 }
 
 function place(shop: HTMLElement): void {
+  arrange(shop);
+  paintFacets(shop, drawerMode());
+}
+
+function arrange(shop: HTMLElement): void {
   // Rename JSCart's "Filters" heading, wherever it is (sidebar, or the toolbar on
   // phones). Only on a real change, so the observer settles.
   for (const label of Array.from(shop.querySelectorAll(".proteus-filters-label"))) {

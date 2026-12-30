@@ -9,6 +9,7 @@ import ProteusDateInputFix from "./ProteusDateInputFix";
 import ProteusCouponPrice from "./ProteusCouponPrice";
 import ProductCards from "./ProductCards";
 import ProteusSearchFix from "./ProteusSearchFix";
+import MenuFacets from "./MenuFacets";
 import ProteusSortFix from "./ProteusSortFix";
 import ProteusConfigFix from "./ProteusConfigFix";
 import PickupTimeHint from "./PickupTimeHint";
@@ -278,6 +279,10 @@ export default function ProteusShop({
       {/* Search: corrects the 404 path JSCart uses for suggestions, and puts the typed
           words the way Proteus can match them ("flyweight" → "fly weight"). */}
       <ProteusSearchFix />
+      {/* Filter by Sativa / Indica / Hybrid and by cannabinoid. Must sit between the
+          search and sort fixes (see the component). Menu and kiosk only, like the
+          Cards / List switch: the other embeds hide the shop's filters. */}
+      {viewToggle && <MenuFacets />}
       {/* Puts "Price" and "Name" sorts in the right order — Proteus returns them mixed. */}
       <ProteusSortFix />
       {/* Shows what a percent-off coupon brings a product down to, on the card,
