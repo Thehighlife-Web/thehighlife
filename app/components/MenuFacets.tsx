@@ -2,16 +2,18 @@
 
 import { useEffect } from "react";
 import {
-  CANNABINOIDS, STRAINS, countFacets, facetLabel, facetsOf, facetValue, isStrain, joinSorted, labelOf,
-  matches, parseFacets, splitIds, toggle, type Facet, type FacetProduct,
+  CANNABINOIDS, STRAINS, TERPENES, countFacets, facetLabel, facetsOf, facetValue, isStrain, isTerp, joinSorted,
+  labelOf, matches, parseFacets, splitIds, toggle, type Facet, type FacetProduct,
 } from "@/lib/facets";
 import { sortProducts } from "@/lib/sortProducts";
 import { eligibleSellers, type SellerProduct } from "@/lib/topSellers";
 
 /**
- * Filter the menu by strain type (Sativa / Indica / Hybrid) and by cannabinoid
- * (THC, CBD, CBN, CBG, CBC, THCV). /menu and the kiosk. What each product counts
- * as is decided in lib/facets.ts.
+ * Filter the menu by strain type (Sativa / Indica / Hybrid), by cannabinoid
+ * (THC, CBD, CBN, CBG, CBC, THCV) and by terpene (Limonene, Myrcene, …). /menu
+ * and the kiosk. What each product counts as is decided in lib/facets.ts;
+ * terpenes come by product id from our /api/terps, since the shop's own lists
+ * don't carry them. Until that loads (or if it can't) there is no terpene group.
  *
  * ── WHERE THE CHOICE LIVES ───────────────────────────────────────────────────
  * In JSCart's own `strain` filter, as "sativa.cbn". This site hides JSCart's
@@ -34,11 +36,13 @@ import { eligibleSellers, type SellerProduct } from "@/lib/topSellers";
  * Both are kept for five minutes, as JSCart does with its own lists.
  *
  * ── ON SCREEN ────────────────────────────────────────────────────────────────
- *   computer       two groups of buttons in the sidebar under Filter By, applied
- *                  at once; what's on is repeated above the products.
+ *   computer       groups of buttons in the sidebar under Filter By, applied at
+ *                  once; what's on is repeated above the products.
  *   phone, kiosk   a row to swipe right above the products, applied at once; and
  *                  the same groups in the Filters panel, where the choice waits
  *                  for "Show 42 results" so several can be picked in one go.
+ * Terpenes fold away, closed at first: eight more buttons would push the
+ * category list off the screen.
  * Every button says how many products it would show. SidebarFilters calls
  * paintFacets after each JSCart redraw, so the two place things in one pass.
  *
@@ -51,6 +55,7 @@ const TITLE = "hl-facet-title";
 const RESET = "hl-facet-reset";
 const RETRY = "hl-facet-retry";
 const STATUS = "hl-facet-status";
+const FOLD = "hl-facet-fold";
 const KEEP_MS = 5 * 60_000;
 /** Proteus answers 404 past 2,048 characters after the "?". */
 const MAX_QUERY = 2000;
@@ -92,6 +97,8 @@ let draft: Facet[] | null = null;
 /** Put the keyboard focus back on this button once JSCart has redrawn. */
 let refocus: { box: string; facet: string; until: number } | null = null;
 let barScroll = 0;
+/** The Terpenes group is unfolded. null = not touched yet: open only if one is on. */
+let unfolded: boolean | null = null;
 
 // ── What is in each list ───────────────────────────────────────────────────────
 
@@ -103,8 +110,32 @@ const failed = new Set<string>();
 /** Store-wide lists load one after another: two quick taps can't cross, and
  *  Proteus is never asked for both at once. */
 let queue: Promise<unknown> = Promise.resolve();
+/** Terpenes by product id (from /api/terps). */
+let terps: Map<number, Facet[]> | null = null;
+let terpsRequest: Promise<void> | null = null;
+
+type Row = { id: number; has: Facet[] };
 /** Everything on each list seen so far, unfiltered, for the counts. */
-const lists = new Map<string, Facet[][]>();
+const lists = new Map<string, Row[]>();
+
+const withTerps = (id: number, has: Facet[]) => {
+  const more = terps?.get(id);
+  return more ? [...has, ...more] : has;
+};
+/** Everything a product counts as, terpenes included. */
+const allOf = (p: Item) => withTerps(Number(p.id), facetsOf(p));
+
+/** The list on screen, ready to count. Kept until it changes: a redraw asks several times. */
+let counted: { from: unknown; terps: unknown; rows: Facet[][] } | null = null;
+function rowsOf(name: string): Facet[][] | undefined {
+  const from = name ? lists.get(name) : store;
+  if (!from) return undefined;
+  if (counted?.from !== from || counted.terps !== terps) {
+    const rows = from instanceof Map ? [...from].map(([id, has]) => withTerps(id, has)) : from.map((r) => withTerps(r.id, r.has));
+    counted = { from, terps, rows };
+  }
+  return counted.rows;
+}
 
 type Kept<T> = Map<string, { at: number; value: T }>;
 const bodies: Kept<Payload> = new Map();
@@ -144,20 +175,27 @@ function repaint(): void {
   if (shop) paintFacets(shop);
 }
 
+/** { sativa: [ids], … } from our own server, turned round: id -> what it has. */
+async function loadIds(url: string, field: string): Promise<Map<number, Facet[]>> {
+  const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!res.ok) throw new Error(`${url} ${res.status}`);
+  const groups = ((await res.json()) as Record<string, Record<string, unknown> | undefined>)[field] ?? {};
+  const found = new Map<number, Facet[]>();
+  for (const [name, ids] of Object.entries(groups)) {
+    const facet = parseFacets(name)?.[0];
+    if (!facet || !Array.isArray(ids)) continue;
+    for (const raw of ids) {
+      const id = Number(raw);
+      if (Number.isSafeInteger(id) && id > 0) found.set(id, [...(found.get(id) ?? []), facet]);
+    }
+  }
+  if (!found.size) throw new Error(`${url} is empty`);
+  return found;
+}
+
 function loadStore(): Promise<Map<number, Facet[]> | null> {
-  storeRequest ??= fetch("/api/deal-map", { signal: AbortSignal.timeout(8000) })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((data: { facets?: Record<string, unknown> } | null) => {
-      const found = new Map<number, Facet[]>();
-      for (const [name, ids] of Object.entries(data?.facets ?? {})) {
-        const facet = parseFacets(name)?.[0];
-        if (!facet || !Array.isArray(ids)) continue;
-        for (const raw of ids) {
-          const id = Number(raw);
-          if (Number.isSafeInteger(id) && id > 0) found.set(id, [...(found.get(id) ?? []), facet]);
-        }
-      }
-      if (!found.size) throw new Error("no facets");
+  storeRequest ??= loadIds("/api/deal-map", "facets")
+    .then((found) => {
       store = found;
       repaint();
       return found;
@@ -167,6 +205,18 @@ function loadStore(): Promise<Map<number, Facet[]> | null> {
       return null;
     });
   return storeRequest;
+}
+
+function loadTerps(): Promise<void> {
+  terpsRequest ??= loadIds("/api/terps", "terps")
+    .then((found) => {
+      terps = found;
+      repaint();
+    })
+    .catch(() => {
+      terpsRequest = null;
+    });
+  return terpsRequest;
 }
 
 // ── Answering the shop's requests ──────────────────────────────────────────────
@@ -186,7 +236,7 @@ function noteList(q: URLSearchParams, key: string, data: Payload | null): void {
   if (!data?.success || !Array.isArray(data.products) || data.pagination?.hasMore) return;
   keep(bodies, key, data, 6);
   const name = requestList(q);
-  if (name) lists.set(name, data.products.map(facetsOf));
+  if (name) lists.set(name, data.products.map((p) => ({ id: Number(p.id), has: facetsOf(p) })));
   repaint();
 }
 
@@ -205,7 +255,7 @@ async function narrowed(send: typeof fetch, input: RequestInfo | URL, init: Requ
     if (!data.success || !Array.isArray(data.products)) throw new Error("no list");
     noteList(q, key, data);
   }
-  const products = page > 1 ? [] : (data.products ?? []).filter((p) => matches(facetsOf(p), picked));
+  const products = page > 1 ? [] : (data.products ?? []).filter((p) => matches(allOf(p), picked));
   return answer({ ...data, products, count: products.length, pagination: undefined });
 }
 
@@ -218,7 +268,7 @@ async function storeWide(send: typeof fetch, input: RequestInfo | URL, init: Req
   for (const name of ["cat", "page", "limit", "ids"]) q.delete(name);
   const all = store ?? (await loadStore());
   if (!all) throw new Error("the store's list isn't available");
-  const ids = [...all].filter(([, has]) => matches(has, picked)).map(([id]) => id);
+  const ids = [...all].filter(([id, has]) => matches(withTerps(id, has), picked)).map(([id]) => id);
 
   // By its products, not the choice: Sativa and Sativa + THC are the same list.
   const key = keyOf(`${at.href}#${ids.join()}`, input, init);
@@ -235,7 +285,7 @@ async function storeWide(send: typeof fetch, input: RequestInfo | URL, init: Req
       if (!part?.success || !Array.isArray(part.products)) throw new Error(`Proteus ${res.status}`);
       data = part;
       // The ids lookup is made for favorites and includes sold-out products.
-      parts.push(eligibleSellers(part.products, Infinity, wanted).filter((p) => matches(facetsOf(p), picked)));
+      parts.push(eligibleSellers(part.products, Infinity, wanted).filter((p) => matches(allOf(p), picked)));
     }
     list = { data, products: sortProducts(joinSorted(parts, sortby), sortby) };
     keep(wholeLists, key, list, 4);
@@ -277,6 +327,8 @@ function patch(original: typeof fetch): PatchedFetch {
     const list = requestList(q);
     const name = viewName(list, picked, q.get("sortby"));
     try {
+      if (!terps && picked.some(isTerp)) await loadTerps();
+      if (!terps && picked.some(isTerp)) throw new Error("no terpenes");
       let res: Response;
       if (list) res = await narrowed(original, input, init, plain, picked);
       else {
@@ -351,19 +403,28 @@ export function clearFacets(): boolean {
 
 // ── Drawing ────────────────────────────────────────────────────────────────────
 
-const GROUPS = [
+const GROUPS: { name: string; options: readonly { id: Facet; scent?: string }[] }[] = [
   { name: "Strain type", options: STRAINS },
   { name: "Cannabinoids", options: CANNABINOIDS },
+  { name: "Terpenes", options: TERPENES },
 ];
+const OPTIONS = GROUPS.flatMap((g) => g.options.map((o) => o.id));
+const SCENTS = new Map<Facet, string>(TERPENES.map((t) => [t.id, t.scent]));
 
-function button(f: Facet): HTMLButtonElement {
+function button(f: Facet, scent?: string): HTMLButtonElement {
   const b = document.createElement("button");
   b.type = "button";
   b.className = "hl-facet";
   b.dataset.facet = f;
   const name = document.createElement("span");
   name.textContent = labelOf(f);
-  b.append(name, document.createElement("small"));
+  b.append(name);
+  if (scent) {
+    const smell = document.createElement("i");
+    smell.textContent = scent;
+    b.append(smell);
+  }
+  b.append(document.createElement("small"));
   return b;
 }
 
@@ -376,14 +437,15 @@ function sync(b: HTMLButtonElement, on: boolean, count: number | undefined): voi
   const small = b.querySelector("small");
   const text = count === undefined ? "" : String(count);
   if (small && small.textContent !== text) small.textContent = text;
-  const name = labelOf(b.dataset.facet as Facet);
+  const f = b.dataset.facet as Facet;
+  const name = [labelOf(f), SCENTS.get(f)].filter(Boolean).join(", ");
   const label = count === undefined ? name : `${name}, ${count} product${count === 1 ? "" : "s"}`;
   if (b.getAttribute("aria-label") !== label) b.setAttribute("aria-label", label);
 }
 
 const buttonsIn = (el: Element) => Array.from(el.querySelectorAll<HTMLButtonElement>(".hl-facet"));
 
-/** The two groups of buttons (sidebar, Filters panel). */
+/** The groups of buttons (sidebar, Filters panel). */
 function buildBox(): HTMLElement {
   const box = document.createElement("div");
   box.className = BOX;
@@ -392,13 +454,27 @@ function buildBox(): HTMLElement {
     group.className = "hl-facet-group";
     group.setAttribute("role", "group");
     group.setAttribute("aria-label", name);
-    const heading = document.createElement("div");
+    const folds = options.some((o) => isTerp(o.id));
+    const heading = document.createElement(folds ? "button" : "div");
     heading.className = "hl-facet-name";
     heading.textContent = name;
     const tiles = document.createElement("div");
     tiles.className = "hl-facet-tiles";
-    tiles.append(...options.map((o) => button(o.id)));
+    tiles.append(...options.map((o) => button(o.id, o.scent)));
     group.append(heading, tiles);
+    if (folds) {
+      group.classList.add("hl-facet-terps");
+      heading.classList.add(FOLD);
+      heading.setAttribute("type", "button");
+      heading.setAttribute("aria-controls", "hl-facet-terps");
+      const body = document.createElement("div");
+      body.id = "hl-facet-terps";
+      const note = document.createElement("p");
+      note.className = "hl-facet-note";
+      note.textContent = "Top 3 from the lab report. Some products aren’t included.";
+      body.append(tiles, note);
+      group.append(body);
+    }
     box.append(group);
   }
   return box;
@@ -424,6 +500,21 @@ function paintBox(shop: HTMLElement, on: Facet[], rows: Facet[][] | undefined): 
 
   const picked = panel ? (draft ?? on) : on;
   const counts = rows && countFacets(rows, picked);
+
+  // No terpenes known, or none in this list (Accessories, most edibles): no group.
+  const group = box.querySelector<HTMLElement>(".hl-facet-terps")!;
+  const chosen = picked.filter(isTerp).length;
+  const hide = !chosen && !(terps && rows?.some((has) => has.some(isTerp)));
+  if (group.hidden !== hide) group.hidden = hide;
+  const open = unfolded ?? chosen > 0;
+  const fold = group.querySelector<HTMLElement>(`.${FOLD}`)!;
+  const title = chosen ? `Terpenes (${chosen})` : "Terpenes";
+  if (fold.textContent !== title) fold.textContent = title;
+  if (fold.getAttribute("aria-expanded") !== String(open)) {
+    fold.setAttribute("aria-expanded", String(open));
+    group.querySelector<HTMLElement>("#hl-facet-terps")!.hidden = !open;
+  }
+
   for (const b of buttonsIn(box)) {
     const f = b.dataset.facet as Facet;
     sync(b, picked.includes(f), counts?.[f]);
@@ -459,8 +550,7 @@ function paintBar(shop: HTMLElement, on: Facet[], rows: Facet[][] | undefined, d
   // has (THC, among flower). The panel lists them all.
   const counts = rows && countFacets(rows, on);
   const now = rows?.filter((has) => matches(has, on)).length ?? Infinity;
-  const shown = [...STRAINS, ...CANNABINOIDS]
-    .map((o) => o.id)
+  const shown = OPTIONS
     .filter((f) => on.includes(f) || (drawer && (!counts || (counts[f] > 0 && (isStrain(f) || counts[f] < now)))));
 
   let bar = shop.querySelector<HTMLElement>(`.${BAR}`);
@@ -472,11 +562,11 @@ function paintBar(shop: HTMLElement, on: Facet[], rows: Facet[][] | undefined, d
     bar = document.createElement("div");
     bar.className = BAR;
     bar.setAttribute("role", "group");
-    bar.setAttribute("aria-label", "Filter by strain type and cannabinoid");
+    bar.setAttribute("aria-label", "Filter by strain type, cannabinoid and terpene");
   }
   const have = buttonsIn(bar).map((b) => b.dataset.facet).join();
   if (have !== shown.join()) {
-    bar.replaceChildren(...shown.map(button));
+    bar.replaceChildren(...shown.map((f) => button(f)));
   }
   for (const b of buttonsIn(bar)) sync(b, on.includes(b.dataset.facet as Facet), counts?.[b.dataset.facet as Facet]);
 
@@ -486,7 +576,7 @@ function paintBar(shop: HTMLElement, on: Facet[], rows: Facet[][] | undefined, d
     b.type = "button";
     b.className = RESET;
     b.textContent = "Clear";
-    b.setAttribute("aria-label", "Clear strain and cannabinoid filters");
+    b.setAttribute("aria-label", "Clear strain, cannabinoid and terpene filters");
     bar.append(b);
   } else if (on.length < 2) clear?.remove();
 
@@ -527,7 +617,7 @@ export function paintFacets(shop: HTMLElement, drawer = drawerNow): void {
   if (!shop.querySelector("#proteus-sidebar.mobile-open")) draft = null;
   const on = parseFacets(f.strain) ?? [];
   const name = viewList(f);
-  const rows = name ? lists.get(name) : store ? [...store.values()] : undefined;
+  const rows = rowsOf(name);
   paintBox(shop, on, rows);
   paintBar(shop, on, rows, drawer);
   const broken = failed.has(viewName(name, on, f.sortby));
@@ -557,10 +647,17 @@ export default function MenuFacets() {
       window.fetch = patched;
     }
     void loadStore();
+    void loadTerps();
 
     const onClick = (e: MouseEvent) => {
       const target = e.target as Element | null;
       if (!target?.closest?.("#proteus_shop")) return;
+      const fold = target.closest(`.${FOLD}`);
+      if (fold) {
+        unfolded = fold.getAttribute("aria-expanded") !== "true";
+        repaint();
+        return;
+      }
       const b = target.closest<HTMLButtonElement>(".hl-facet");
       if (b && !b.disabled) {
         const f = b.dataset.facet as Facet;

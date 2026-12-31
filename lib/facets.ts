@@ -18,6 +18,8 @@
  *                 is a CBD product: measured on the full menu, the traces stop
  *                 at 2% of the THC figure and the real ones start at 10%.
  *   THC           a lab figure, the name, or a strain type.
+ *   terpenes      the three strongest on the lab report. Not in the product
+ *                 list: they come by product id from /api/terps (terpeneOf).
  *
  * ⚠️ Never read the product DESCRIPTION for this. Many are generated copy that
  * claims CBD in products whose lab result says 0.
@@ -40,7 +42,21 @@ export const CANNABINOIDS = [
   { id: "thcv", label: "THCV" },
 ] as const;
 
-export type Facet = (typeof STRAINS)[number]["id"] | (typeof CANNABINOIDS)[number]["id"];
+/** The eight cannabis is usually described by, each with what it smells of (as
+ *  on the product page). Smell only, never an effect: that would be a health claim. */
+export const TERPENES = [
+  { id: "limonene", label: "Limonene", scent: "Citrus" },
+  { id: "caryophyllene", label: "Caryophyllene", scent: "Pepper, spice" },
+  { id: "myrcene", label: "Myrcene", scent: "Earthy, musky" },
+  { id: "humulene", label: "Humulene", scent: "Hoppy, woody" },
+  { id: "linalool", label: "Linalool", scent: "Floral, lavender" },
+  { id: "pinene", label: "Pinene", scent: "Pine" },
+  { id: "terpinolene", label: "Terpinolene", scent: "Herbal, piney" },
+  { id: "ocimene", label: "Ocimene", scent: "Sweet, herbal" },
+] as const;
+
+export type Terp = (typeof TERPENES)[number]["id"];
+export type Facet = (typeof STRAINS)[number]["id"] | (typeof CANNABINOIDS)[number]["id"] | Terp;
 
 export type FacetProduct = {
   id?: number | string;
@@ -51,12 +67,14 @@ export type FacetProduct = {
   cbd?: number | string | null;
 };
 
-const ALL = [...STRAINS, ...CANNABINOIDS];
+const ALL = [...STRAINS, ...CANNABINOIDS, ...TERPENES];
 const ORDER: Facet[] = ALL.map((f) => f.id);
 const LABELS = new Map<string, string>(ALL.map((f) => [f.id, f.label]));
 const STRAIN_IDS = new Set<string>(STRAINS.map((f) => f.id));
+const TERP_IDS = new Set<string>(TERPENES.map((f) => f.id));
 
 export const isStrain = (f: Facet) => STRAIN_IDS.has(f);
+export const isTerp = (f: Facet): f is Terp => TERP_IDS.has(f);
 export const labelOf = (f: Facet) => LABELS.get(f) ?? f;
 
 const figure = (v: unknown) => {
@@ -72,7 +90,14 @@ function strainWords(text: unknown): Facet[] {
   );
 }
 
-/** Everything a product counts as. "Sativa-Hybrid" is both: it shows under either. */
+/** A lab report's name for one of the terpenes above: "Beta-caryophyllene", "alpha-Pinene". */
+export function terpeneOf(name: string): Terp | null {
+  if (/oxide/i.test(name)) return null; // caryophyllene oxide is another compound
+  // Whole words: "terpinene" is not a pinene.
+  return TERPENES.find((t) => new RegExp(`\\b${t.id}\\b`, "i").test(name))?.id ?? null;
+}
+
+/** Everything a product counts as, terpenes aside. "Sativa-Hybrid" is both: it shows under either. */
 export function facetsOf(p: FacetProduct): Facet[] {
   const named = [p.name, p.dominance, p.shortDescription].map(strainWords);
   const strain = named.find((words) => words.length > 0) ?? [];
@@ -108,14 +133,14 @@ export function parseFacets(value: unknown): Facet[] | null {
 /** ["sativa","hybrid","cbn"] -> "Sativa & Hybrid, CBN" */
 export function facetLabel(picked: readonly Facet[]): string {
   const strains = picked.filter(isStrain).map(labelOf).join(" & ");
-  const cannabinoids = picked.filter((f) => !isStrain(f)).map(labelOf).join(" + ");
-  return [strains, cannabinoids].filter(Boolean).join(", ");
+  const contents = picked.filter((f) => !isStrain(f)).map(labelOf).join(" + ");
+  return [strains, contents].filter(Boolean).join(", ");
 }
 
 /**
- * Strain types widen (Sativa + Hybrid = either one); cannabinoids narrow
- * (THC + CBN = made with both), because one product carries several and nearly
- * all of them carry THC.
+ * Strain types widen (Sativa + Hybrid = either one); cannabinoids and terpenes
+ * narrow (THC + CBN = made with both), because one product carries several and
+ * nearly all of them carry THC.
  */
 export function matches(has: readonly Facet[], picked: readonly Facet[]): boolean {
   const strains = picked.filter(isStrain);
