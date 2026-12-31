@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The High Life//Store events//EN
+BEGIN:VEVENT
+UID:gudtrip-20261231@thehighlifeny.com
+DTSTAMP:20261231T010000Z
+DTSTART:20261231T200000Z
+DTEND:20261231T230000Z
+SUMMARY:Gudtrip Pop-Up at The High Life
+LOCATION:1300 N Wellwood Ave\, West Babylon\, NY 11704
+DESCRIPTION:In store only. Ages 21+ with valid government-issued ID.
+URL:https://thehighlifeny.com/visit
+END:VEVENT
+END:VCALENDAR

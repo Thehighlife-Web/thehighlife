@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import Nav from "../components/Nav";
+import GudtripEvent from "../components/GudtripEvent";
 import HeaderClearance from "../components/HeaderClearance";
 import Footer from "../components/Footer";
 import Hours from "../components/Hours";
@@ -28,6 +29,7 @@ export default async function VisitPage() {
 
       <main className="page hl-info" id="top">
         <div className="wrap">
+          <GudtripEvent />
           <h1>Visit The Shop</h1>
           <p className="page-lead">
             We&rsquo;re on Wellwood Ave with parking on site. Walk in, take your time, ask

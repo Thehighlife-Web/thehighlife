@@ -176,7 +176,8 @@ export default function AgeGate() {
               </button>
             </div>
             <p className="gate-legal">
-              By entering, you confirm you are 21 or older and agree to consume responsibly.
+              By entering, you confirm you are 21 or older, consent to view cannabis products and
+              promotions, and agree to consume responsibly.
               Licensed by the New York State Office of Cannabis Management. NYS OCM# {store.license}.
             </p>
           </>

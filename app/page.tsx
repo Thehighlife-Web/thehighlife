@@ -1,6 +1,7 @@
 import ScrollEffects from "./components/ScrollEffects";
 import Nav from "./components/Nav";
 import PromoBanner from "./components/PromoBanner";
+import GudtripEvent from "./components/GudtripEvent";
 import HeaderClearance from "./components/HeaderClearance";
 import StorefrontHero from "./components/StorefrontHero";
 import { Marquee, DealsBand } from "./components/Deals";
@@ -23,6 +24,7 @@ export default function Page() {
       <Nav />
       <HeaderClearance />
       <main className="hl-home below-header" id="top">
+        <GudtripEvent home />
         <PromoBanner />
         <StorefrontHero />
         <Categories />

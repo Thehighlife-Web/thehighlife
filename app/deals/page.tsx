@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import styles from "./deals.module.css";
 import Nav from "../components/Nav";
+import GudtripEvent from "../components/GudtripEvent";
 import Footer from "../components/Footer";
 import ProteusShop from "../components/ProteusShop";
 import DealsLinkBridge from "../components/DealsLinkBridge";
@@ -36,6 +37,7 @@ export default function DealsPage() {
 
       <main className="page" id="top">
         <div className="wrap order-wrap">
+          <GudtripEvent />
           <h1 className={styles.title}>This week&rsquo;s deals</h1>
           <p className={styles.note}>Choose a deal to see eligible items. Offers may change.</p>
 
