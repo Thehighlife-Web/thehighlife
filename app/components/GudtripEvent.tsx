@@ -48,44 +48,25 @@ export default function GudtripEvent({ home = false }: { home?: boolean }) {
   return (
     <aside aria-label="Gudtrip in-store pop-up" className={`${styles.event} ${home ? styles.home : ""}`}>
       <a href={directions} className={styles.poster} target="_blank" rel="noopener noreferrer"
-        aria-label={`${artwork} Get directions.`}>
+        aria-label={`${artwork} ${phase === "live" ? "Happening now. " : ""}Get directions.`}>
         <picture>
           <source media="(max-width: 850px)" srcSet="/images/events/gudtrip-dec31-mobile.webp" width="1080" height="432" />
           {/* Both supplied WebPs are already sized and compressed for their layouts. */}
           <img src="/images/events/gudtrip-dec31-desktop.webp" width="1920" height="320" alt={artwork} fetchPriority="high" />
         </picture>
       </a>
-      <div className={styles.actions}>
-        {phase === "live" ? (
-          <strong role="status">Now until 6 PM</strong>
-        ) : (
-          <a href="/events/Gudtrip-Dec-31.ics" download="Gudtrip-Dec-31.ics" aria-label="Add Gudtrip, December 31, 3 to 6 PM Eastern, to calendar">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3" y="5" width="18" height="16" rx="3" />
-              <path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5" />
-            </svg>
-            Add to calendar
-          </a>
-        )}
-        <span className={styles.divider} />
-        <a href={directions} target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z" />
-            <circle cx="12" cy="10" r="2.7" />
-          </svg>
-          Get directions
-        </a>
-      </div>
-      <div className={styles.info}>
-        <span>{store.name} · <span className={styles.license}>{store.license}</span></span>
-        <span>Concerned about cannabis use? Call 1-877-8-HOPENY, text HOPENY or visit{" "}
-          <a href="https://oasas.ny.gov/hopeline" target="_blank" rel="noopener noreferrer">oasas.ny.gov/hopeline</a>.
-        </span>
-      </div>
-      <div className={styles.warning}>
-        <b>For use only by persons 21 years of age and older.</b>{" "}
-        Keep out of reach of children and pets. If someone accidentally consumes cannabis, contact the Poison Center.
-        Consume responsibly. Cannabis can be addictive.
+      <div className={styles.caption}>
+        <div className={styles.details}>
+          <span>{store.name} <span>{store.license}</span></span>
+          <span>HOPEline <span>1-877-8-HOPENY</span> <span>Text HOPENY</span>{" "}
+            <a href="https://oasas.ny.gov/hopeline" target="_blank" rel="noopener noreferrer">oasas.ny.gov/hopeline</a>
+          </span>
+        </div>
+        <div className={styles.notice}>
+          For use only by persons 21 years of age and older. Keep out of reach of children and pets.
+          If someone accidentally consumes cannabis, contact the Poison Center. Consume responsibly.
+          Cannabis can be addictive.
+        </div>
       </div>
     </aside>
   );
