@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { facetLabel, parseFacets } from "@/lib/facets";
 import { TOP_SELLER_LIMIT } from "@/lib/topSellers";
 
 /**
@@ -92,7 +93,8 @@ function place(shop: HTMLElement): void {
       !filters.websiteFilters?.length && !filters.search && !filters.startswith &&
       !filters.coupon && !filters.onsale && !filters.whatsnew;
     const count = ranked ? Number(shop.dataset.hlTopSellers) : 0;
-    const label = count === TOP_SELLER_LIMIT ? "Top 10 sellers" : count > 0 ? "Top sellers" : "Featured products";
+    const picked = parseFacets(filters.strain); // "Sativa": see MenuFacets
+    const label = picked ? facetLabel(picked) : count === TOP_SELLER_LIMIT ? "Top 10 sellers" : count > 0 ? "Top sellers" : "Featured products";
     title.append(document.createTextNode(label));
   }
   const box = build();
