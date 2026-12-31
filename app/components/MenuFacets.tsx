@@ -471,7 +471,7 @@ function buildBox(): HTMLElement {
       body.id = "hl-facet-terps";
       const note = document.createElement("p");
       note.className = "hl-facet-note";
-      note.textContent = "Top 3 on the lab report. Not every product has one.";
+      note.textContent = "Top 3 from the lab report. Some products aren’t included.";
       body.append(tiles, note);
       group.append(body);
     }

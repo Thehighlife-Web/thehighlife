@@ -285,8 +285,10 @@ async function fetchEnrichment(): Promise<Map<string, Enrichment>> {
  * report, for the menu's terpene filter (app/api/terps/route.ts). Only ids leave
  * this function: the same rows carry our wholesale cost.
  *
- * About half the flower, vapes, pre-rolls and concentrates have a report. The
- * rest have no lab results in Proteus at all, on the product page either.
+ * Not complete. On 31 Dec 2026 it had terpenes for 81% of the flower on the menu,
+ * 63% of the vapes, 54% of the pre-rolls and 55% of the concentrates. Of 12
+ * sampled products it lacked, 4 did show terpenes on their own product page. Those
+ * can only be read one product at a time, which is far too many Proteus requests.
  */
 export async function getTerpeneIds(revalidate: number): Promise<Partial<Record<Terp, number[]>>> {
   const res = (await call(
