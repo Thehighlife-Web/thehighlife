@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  countFacets, facetLabel, facetsOf, facetValue, joinSorted, matches, parseFacets, splitIds, toggle,
+  countFacets, facetLabel, facetsOf, facetValue, joinSorted, matches, parseFacets, splitIds, terpeneOf, toggle,
 } from "../lib/facets.ts";
 
 const of = (name, rest = {}) => facetsOf({ name, dominance: "", ...rest }).join();
@@ -48,7 +48,8 @@ test("strain types widen, cannabinoids narrow, and the counts say what a tap wil
   assert.ok(matches(["hybrid", "thc"], ["sativa", "hybrid"]));
   assert.ok(!matches(["sativa", "thc"], ["thc", "cbn"]));
   const list = [["sativa", "thc"], ["sativa", "thc", "cbn"], ["indica", "thc", "cbn"], ["thc", "cbd"], []];
-  assert.deepEqual(countFacets(list, []), { sativa: 2, indica: 1, hybrid: 0, thc: 4, cbd: 1, cbn: 2, cbg: 0, cbc: 0, thcv: 0 });
+  const { sativa, indica, hybrid, thc, cbd, cbn, cbg, cbc, thcv } = countFacets(list, []);
+  assert.deepEqual({ sativa, indica, hybrid, thc, cbd, cbn, cbg, cbc, thcv }, { sativa: 2, indica: 1, hybrid: 0, thc: 4, cbd: 1, cbn: 2, cbg: 0, cbc: 0, thcv: 0 });
   const next = countFacets(list, ["sativa"]);
   assert.equal(next.cbn, 1);
   assert.equal(next.indica, 1); // "or Indica": that many more
@@ -71,4 +72,17 @@ test("the pieces of a long list are put back in one order", () => {
   assert.deepEqual(joinSorted([a, b], "popular").map((p) => p.id), [9, 7, 2]);
   assert.deepEqual(joinSorted([a], "popular"), a);
   assert.deepEqual(joinSorted([], "popular"), []);
+});
+
+test("terpenes: however the lab writes them, and only the eight on the menu", () => {
+  assert.equal(terpeneOf("Beta-caryophyllene"), "caryophyllene");
+  assert.equal(terpeneOf("alpha-Pinene"), "pinene");
+  assert.equal(terpeneOf("Beta-Myrcene"), "myrcene");
+  assert.equal(terpeneOf("Terpinolene"), "terpinolene");
+  for (const other of ["Terpinene", "Guaiol", "Caryophyllene Oxide", ""]) assert.equal(terpeneOf(other), null);
+  assert.equal(facetValue(["myrcene", "limonene", "indica"]), "indica.limonene.myrcene");
+  assert.deepEqual(parseFacets("indica.limonene.myrcene"), ["indica", "limonene", "myrcene"]);
+  assert.equal(facetLabel(["indica", "cbd", "limonene"]), "Indica, CBD + Limonene");
+  assert.ok(matches(["indica", "thc", "limonene", "myrcene"], ["indica", "limonene", "myrcene"]));
+  assert.ok(!matches(["indica", "thc", "limonene"], ["limonene", "myrcene"]));
 });

@@ -18,6 +18,7 @@
  */
 
 import { menuCategoryUrl } from "./deal-map";
+import { terpeneOf, type Terp } from "./facets";
 import type {
   LabData,
   MenuResult,
@@ -279,7 +280,45 @@ async function fetchEnrichment(): Promise<Map<string, Enrichment>> {
   return out;
 }
 
-async function call(file: string, params: Record<string, string>): Promise<unknown> {
+/**
+ * Which products have each terpene among the three strongest on their lab
+ * report, for the menu's terpene filter (app/api/terps/route.ts). Only ids leave
+ * this function: the same rows carry our wholesale cost.
+ *
+ * About half the flower, vapes, pre-rolls and concentrates have a report. The
+ * rest have no lab results in Proteus at all, on the product page either.
+ */
+export async function getTerpeneIds(revalidate: number): Promise<Partial<Record<Terp, number[]>>> {
+  const res = (await call(
+    "products_json.cfm",
+    { action: "categoryListProducts" },
+    { next: { revalidate }, signal: AbortSignal.timeout(20000) },
+  )) as { categories?: { products?: RawProduct[] }[] };
+
+  const found = new Map<Terp, Set<number>>();
+  for (const cat of res?.categories ?? []) {
+    for (const raw of cat.products ?? []) {
+      const id = Number(raw.id);
+      if (!Number.isSafeInteger(id) || id <= 0) continue;
+      for (const { name } of parseTerps(decode(raw.top3terps))) {
+        const terp = terpeneOf(name);
+        if (!terp) continue;
+        const ids = found.get(terp);
+        if (ids) ids.add(id);
+        else found.set(terp, new Set([id]));
+      }
+    }
+  }
+  return Object.fromEntries([...found].map(([terp, ids]) => [terp, [...ids]]));
+}
+
+async function call(
+  file: string,
+  params: Record<string, string>,
+  // Proteus needs POST, and Next only caches GET unless told otherwise — so the
+  // catalog is cached in-process below.
+  init: RequestInit = { cache: "no-store" },
+): Promise<unknown> {
   const res = await fetch(`${BASE}/${file}`, {
     method: "POST",
     headers: {
@@ -287,8 +326,7 @@ async function call(file: string, params: Record<string, string>): Promise<unkno
       Accept: "application/json",
     },
     body: new URLSearchParams({ AppName: APP_NAME, webservicepass: PASS, ...params }),
-    // Proteus needs POST, and Next only caches GET — so we cache in-process below.
-    cache: "no-store",
+    ...init,
   });
   if (!res.ok) throw new Error(`Proteus ${file} returned ${res.status} ${res.statusText}`);
   const text = await res.text();
