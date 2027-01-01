@@ -77,7 +77,7 @@ const groups: Group[] = [
       {
         id: "price-match",
         q: "Do you match prices at other Long Island dispensaries?",
-        a: "Yes. Show us a lower advertised price for the same product at any other licensed dispensary on Long Island and we’ll match it. We’ll also give you a $4.20 credit toward your next purchase.",
+        a: "Yes. Show us a lower advertised price for the same product at any other licensed dispensary on Long Island and we’ll match it.",
       },
       {
         q: "Can I pay with a credit card at The High Life?",
