@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Nav from "../components/Nav";
-import GudtripEvent from "../components/GudtripEvent";
+import StorePromotion from "../components/StorePromotion";
 import Footer from "../components/Footer";
 import ProteusShop from "../components/ProteusShop";
 import MenuDealsMore from "../components/MenuDealsMore";
@@ -26,7 +26,7 @@ export default function MenuPage() {
 
       <main className="page" id="top">
         <div className="wrap order-wrap">
-          <GudtripEvent />
+          <StorePromotion />
           {/* Our "View All Deals" button — off while running stock Proteus. */}
           {!PROTEUS_STOCK_WEBSITE && <MenuDealsMore />}
           <ProteusShop viewToggle />

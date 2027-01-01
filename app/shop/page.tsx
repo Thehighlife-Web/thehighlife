@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Nav from "../components/Nav";
-import GudtripEvent from "../components/GudtripEvent";
+import StorePromotion from "../components/StorePromotion";
 import HeaderClearance from "../components/HeaderClearance";
 import Footer from "../components/Footer";
 import CategoryGrid from "./CategoryGrid";
@@ -20,7 +20,7 @@ export default function ShopPage() {
 
       <main className="page hl-info" id="top">
         <div className="wrap">
-          <GudtripEvent />
+          <StorePromotion />
           <h1>Shop by category</h1>
           <p className="page-lead">
             Pick a category to see what’s available. Counts update about every 15 minutes.

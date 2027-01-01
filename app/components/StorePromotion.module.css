@@ -1,0 +1,43 @@
+.promotion, .home {
+  color: #fff8e9;
+  background: #001c23;
+  border-radius: clamp(.72rem, 1.3vw, 1.3rem);
+  overflow: hidden;
+  margin: 0 auto clamp(1rem, 1.65vw, 1.7rem);
+  box-shadow: 0 0 0 1px #4fdba451;
+}
+.home {
+  width: var(--hl-width);
+  margin-block: clamp(1rem, 1.6vw, 1.7rem) 0;
+}
+.poster, .poster img { display: block; width: 100%; height: auto; }
+
+/* Keep the required ad disclosure within the artwork frame, without a full-width bar. */
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.45rem, 1.5vw, 1.25rem);
+  padding: .25rem .6rem .4rem;
+  font: 400 .6875rem/1.25 Arial, Helvetica, sans-serif;
+  text-align: center;
+  text-wrap: balance;
+}
+.details { flex: 0 1 21rem; color: #d5e8e6; }
+.details > span { display: block; }
+.details span span, .details a { display: inline-block; }
+.details a { color: inherit; text-decoration: underline; }
+.notice {
+  flex: 0 1 34rem;
+  padding: .2rem .38rem;
+  border-radius: .32rem;
+  background: #ffff00;
+  color: #101010;
+}
+@media (max-width: 560px) {
+  .caption { font-size: .65625rem; line-height: 1.2; }
+}
+@media (max-width: 319px) {
+  .caption { flex-direction: column; gap: .28rem; }
+  .details, .notice { flex: none; }
+}
