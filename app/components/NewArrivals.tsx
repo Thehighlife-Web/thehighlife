@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Arrival } from "@/lib/arrivals";
-import { PromotionNotice, useAgeConfirmed } from "./StorePromotion";
+import { useAgeConfirmed } from "./StorePromotion";
 import css from "./NewArrivals.module.css";
 
 const pad = (index: number) => String(index).padStart(2, "0");
@@ -167,7 +167,6 @@ function Slideshow({ items, menu, discard }: { items: Arrival[]; menu: string; d
               </div>
             )}
           </div>
-          <PromotionNotice />
         </div>
       </div>
     </section>

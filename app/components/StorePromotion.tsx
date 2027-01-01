@@ -36,7 +36,7 @@ export default function StorePromotion({ home = false }: { home?: boolean }) {
   );
 }
 
-export function PromotionNotice() {
+function PromotionNotice() {
   return (
     <div className={styles.caption}>
       <div className={styles.details}>
