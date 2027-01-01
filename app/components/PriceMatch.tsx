@@ -1,6 +1,9 @@
+import { priceMatchEnabled } from "@/data/site";
 import styles from "./PriceMatch.module.css";
 
 export default function PriceMatch({ home = false }: { home?: boolean }) {
+  if (!priceMatchEnabled) return null;
+
   return (
     <a className={home ? styles.banner : styles.compact} href="/faq#price-match">
       <svg className={styles.tag} viewBox="0 0 72 64" aria-hidden="true">

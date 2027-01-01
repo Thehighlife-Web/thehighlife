@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Nav from "../components/Nav";
 import HeaderClearance from "../components/HeaderClearance";
 import Footer from "../components/Footer";
-import { store } from "@/data/site";
+import { priceMatchEnabled, store } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "FAQ | The High Life Dispensary — West Babylon, NY",
@@ -13,6 +13,12 @@ export const metadata: Metadata = {
 
 type QA = { id?: string; q: string; a: string };
 type Group = { h: string; items: QA[] };
+
+const priceMatch: QA = {
+  id: "price-match",
+  q: "Do you match prices at other Long Island dispensaries?",
+  a: "Yes. Show us a lower advertised price for the same product at any other licensed dispensary on Long Island and we’ll match it.",
+};
 
 /**
  * The FAQ content, in one place, used TWICE on this page: once for the visible
@@ -74,11 +80,7 @@ const groups: Group[] = [
         q: "Does The High Life offer cannabis deals or daily specials?",
         a: "Yes. The High Life offers ongoing promotions, grand opening specials, and our “Every Day Is 4/20” daily deals program featuring rotating offers on top cannabis products. Promotions may vary based on availability and New York compliance guidelines.",
       },
-      {
-        id: "price-match",
-        q: "Do you match prices at other Long Island dispensaries?",
-        a: "Yes. Show us a lower advertised price for the same product at any other licensed dispensary on Long Island and we’ll match it.",
-      },
+      ...(priceMatchEnabled ? [priceMatch] : []),
       {
         q: "Can I pay with a credit card at The High Life?",
         a: "Payment options may vary depending on current cannabis retail payment processing availability. Contact The High Life or check in-store for current accepted payment methods.",
@@ -153,7 +155,7 @@ export default function FaqPage() {
                      (and without) hydration, the keyboard and screen-reader
                      behaviour is the browser's own, and every answer sits in the
                      HTML where crawlers read it even while collapsed. */
-                  <details className="faq-item" key={item.q} id={item.id} open={item.id === "price-match"}>
+                  <details className="faq-item" key={item.q} id={item.id} open={item === priceMatch}>
                     <summary>
                       <span className="faq-q">{item.q}</span>
                       <span className="faq-mark" aria-hidden="true" />

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Nav from "../components/Nav";
 import HeaderClearance from "../components/HeaderClearance";
 import Footer from "../components/Footer";
-import { store } from "@/data/site";
+import { priceMatchEnabled, store } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Terms of Use | The High Life Dispensary",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 /** Change this whenever the terms are edited. */
-const UPDATED = "August 14, 2026";
+const UPDATED = "January 1, 2027";
 
 const LEAD =
   "Welcome to The High Life (“The High Life,” “Company,” “we,” “our,” or “us”). These Terms of " +
@@ -20,6 +20,20 @@ const LEAD =
 
 type Block = string | { list: string[] };
 type Section = { h: string; blocks: Block[] };
+
+const priceMatchDetails: Block[] = [
+  "The High Life may offer a Best Price Guarantee subject to separate promotional terms. Eligibility may require:",
+  {
+    list: [
+      "Matching identical product",
+      "Same brand",
+      "Same package size",
+      "Same potency where applicable",
+      "Competitor licensed in New York",
+      "Publicly advertised and verifiable pricing",
+    ],
+  },
+];
 
 const sections: Section[] = [
   {
@@ -63,19 +77,9 @@ const sections: Section[] = [
     ],
   },
   {
-    h: "Best Price Guarantee",
+    h: priceMatchEnabled ? "Best Price Guarantee" : "Promotional offers",
     blocks: [
-      "The High Life may offer a Best Price Guarantee subject to separate promotional terms. Eligibility may require:",
-      {
-        list: [
-          "Matching identical product",
-          "Same brand",
-          "Same package size",
-          "Same potency where applicable",
-          "Competitor licensed in New York",
-          "Publicly advertised and verifiable pricing",
-        ],
-      },
+      ...(priceMatchEnabled ? priceMatchDetails : []),
       "We reserve the right to modify or discontinue promotional offers.",
     ],
   },

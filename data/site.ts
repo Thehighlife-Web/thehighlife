@@ -31,6 +31,9 @@ export const gaId = "G-PH4NLJ1L7X";
  */
 export const elfsightReviewsId = "b3f076b7-5481-4b9b-8c8b-8305fa726f10";
 
+/** Switch the storefront notices, FAQ (including structured data) and terms together. */
+export const priceMatchEnabled = false;
+
 const ADDRESS_1 = "1300 Wellwood Ave";
 const ADDRESS_2 = "West Babylon, NY 11704";
 
