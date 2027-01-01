@@ -54,9 +54,11 @@ export function inArrivalWindow(day: number, now: Date): boolean {
 export function currentCreationDays(csv: string | undefined, now: Date): Map<number, number> {
   const days = new Map<number, number>();
   if (!csv?.trim()) return days;
-  const [header, ...rows] = csv.trim().split(/\r?\n/);
-  const pair = /^\s*(?:"([^"]*)"|([^",\t]*))\s*[,\t]\s*(?:"([^"]*)"|([^",\t]*))\s*$/;
+  // Hosting dashboards can store multi-line values with escaped newlines.
+  const [header, ...rows] = csv.trim().replace(/\\r\\n|\\n/g, "\n").split(/\r\n?|\n/);
+  const pair = /^ *(?:"([^"]*)"|([^",\t]*)) *[,\t] *(?:"([^"]*)"|([^",\t]*)) *$/;
   function fields(line: string) {
+    if (line.length > 150) return [];
     const m = pair.exec(line);
     return m ? [(m[1] ?? m[2]).trim(), (m[3] ?? m[4]).trim()] : [];
   }

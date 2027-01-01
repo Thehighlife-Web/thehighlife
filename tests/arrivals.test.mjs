@@ -40,6 +40,7 @@ test("two-column import keeps the exact 50-day window and ignores restocks or am
   assert.deepEqual([...currentCreationDays(csv, new Date("2027-01-02T05:00:00Z")).keys()], [14, 15]);
   assert.deepEqual([...currentCreationDays('Created At,Product ID\n"December, 24 2026 12:03:04",23', now).keys()], [23]);
   assert.equal(currentCreationDays("id\tcreated\n25\t12/22/2026", now).size, 1);
+  assert.deepEqual([...currentCreationDays("id,created\\n25,2026-12-22\\n30,2026-11-12", now).keys()], [25]);
   for (const input of [undefined, "", "id,updated\n1,2026-12-01", "id,created,cost\n12,2026-12-31,10", "id,created\n3,2026-12-31,3"]) {
     assert.equal(currentCreationDays(input, now).size, 0);
   }
