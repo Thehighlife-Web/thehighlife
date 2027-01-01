@@ -6,8 +6,7 @@ import { productCreationDays } from "@/lib/proteus";
 // separate so a slow or unavailable creation feed can never delay the menu.
 export const revalidate = 900;
 
-async function arrivals() {
-  const dates = await productCreationDays();
+async function arrivals(dates: Map<number, number>) {
   if (!dates.size) return [];
   const now = new Date();
   const items: Arrival[] = [];
@@ -23,6 +22,8 @@ async function arrivals() {
 }
 
 export async function GET() {
-  const items = await arrivals().catch(() => []);
-  return Response.json({ items }, { headers: { "X-Robots-Tag": "noindex" } });
+  const { dates, state } = await productCreationDays(revalidate);
+  const items = await arrivals(dates).catch(() => []);
+  const preview = process.env.HL_DEPLOY_PREVIEW === "true" ? state : undefined;
+  return Response.json({ items, preview }, { headers: { "X-Robots-Tag": "noindex" } });
 }

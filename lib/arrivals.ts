@@ -12,11 +12,28 @@ const ny = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
 });
 const DAY_MS = 86_400_000;
+const months = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+
+// The product APIs and the CSV can differ in case, underscores and date format.
+// Only consider product creation fields. Package receipts and edits aren't arrivals.
+export function creationField(key: string) {
+  return /^(?:product)?(?:created(?:on|at|date|datetime|timestamp)?|datecreated|createdtime|creationdate|createdatetime|dateadded|addeddate|addedon)$/
+    .test(key.replace(/[_ -]/g, "").toLowerCase());
+}
+
+function calendarString(text: string): string {
+  const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(.*)$/.exec(text);
+  const cf = /^([a-z]{3,9}),?\s+(\d{1,2}),?\s+(\d{4})(.*)$/i.exec(text);
+  const parts = us || cf;
+  if (!parts) return text;
+  const month = cf ? months.indexOf(cf[1].slice(0, 3).toLowerCase()) + 1 : Number(parts[1]);
+  return parts[3] + "-" + String(month).padStart(2, "0") + "-" + parts[2].padStart(2, "0") + parts[4];
+}
 
 /** Use New York calendar days even across changes to daylight saving time. */
 export function arrivalDay(value: unknown): number | null {
   if (typeof value !== "string") return null;
-  const text = value.trim();
+  const text = calendarString(value.trim()).replace(/ ([-+]\d\d):?(\d\d)$/, "$1:$2");
   const iso = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d\d):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?(Z|[+-]\d\d:\d\d)?)?$/.exec(text);
   if (!iso || Number(iso[4] || 0) > 23) return null;
   const key = text.slice(0, 10);

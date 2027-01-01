@@ -18,7 +18,7 @@
  */
 
 import { menuCategoryUrl } from "./deal-map";
-import { arrivalDay } from "./arrivals";
+import { arrivalDay, creationField } from "./arrivals";
 import { terpeneOf, type Terp } from "./facets";
 import type {
   LabData,
@@ -291,13 +291,16 @@ async function fetchEnrichment(): Promise<Map<string, Enrichment>> {
  * sampled products it lacked, 4 did show terpenes on their own product page. Those
  * can only be read one product at a time, which is far too many Proteus requests.
  */
-export async function getTerpeneIds(revalidate: number): Promise<Partial<Record<Terp, number[]>>> {
-  const res = (await call(
+async function categorizedProducts(revalidate: number) {
+  return (await call(
     "products_json.cfm",
     { action: "categoryListProducts" },
     { next: { revalidate }, signal: AbortSignal.timeout(20000) },
   )) as { categories?: { products?: RawProduct[] }[] };
+}
 
+export async function getTerpeneIds(revalidate: number): Promise<Partial<Record<Terp, number[]>>> {
+  const res = await categorizedProducts(revalidate);
   const found = new Map<Terp, Set<number>>();
   for (const cat of res?.categories ?? []) {
     for (const raw of cat.products ?? []) {
@@ -494,20 +497,41 @@ async function fetchAllProducts(): Promise<Product[]> {
 
 // This feed is private. Only dates for identifying newly created products are
 // used here. Do not substitute a modification, sale, package or restock date.
-export async function productCreationDays() {
-  const result = new Map<number, number>();
-  if (!isConfigured()) return result;
-  const signal = AbortSignal.timeout(18_000);
-  for await (const rows of activePages({ next: { revalidate: 900 }, signal })) {
-    for (const raw of rows) {
-      const id = Number(raw.product_id);
-      const day = arrivalDay(decode(raw.created ?? raw.date_created ?? raw.created_at));
-      if (Number.isSafeInteger(id) && id > 0 && day !== null) {
-        result.set(id, Math.min(result.get(id) ?? day, day));
+export async function productCreationDays(revalidate: number) {
+  const dates = new Map<number, number>();
+  const state = { catalog: "unavailable", categories: "unavailable" };
+  if (!isConfigured()) return { dates, state };
+  function read(rows: RawProduct[], feed: keyof typeof state) {
+    if (!rows.length) return;
+    if (state[feed] === "unavailable") state[feed] = "no-dates";
+    for (const row of rows) {
+      const id = Number(feed === "catalog" ? row.product_id : row.id);
+      if (!Number.isSafeInteger(id) || id < 1) continue;
+      for (const key of Object.keys(row).filter(creationField)) {
+        const value = decode(row[key]);
+        if (!value) continue;
+        const day = arrivalDay(value);
+        if (day === null) {
+          if (state[feed] !== "ready") state[feed] = "unknown-format";
+          continue;
+        }
+        dates.set(id, Math.min(dates.get(id) ?? day, day));
+        state[feed] = "ready";
       }
     }
   }
-  return result;
+  // This single request shares the existing terpene filter's data cache.
+  try {
+    const res = await categorizedProducts(revalidate);
+    for (const category of res?.categories ?? []) read(category.products ?? [], "categories");
+  } catch { /* Try the full catalog below. */ }
+  if (!dates.size) {
+    const signal = AbortSignal.timeout(18_000);
+    try {
+      for await (const rows of activePages({ next: { revalidate }, signal })) read(rows, "catalog");
+    } catch { /* Leave unverified products out. */ }
+  }
+  return { dates, state };
 }
 
 export async function getMenu(): Promise<MenuResult> {

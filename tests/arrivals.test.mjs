@@ -1,9 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { arrivalDay, inArrivalWindow, asArrival, rotateArrivals } from "../lib/arrivals.ts";
+import { arrivalDay, inArrivalWindow, asArrival, rotateArrivals, creationField } from "../lib/arrivals.ts";
 import { eligibleSellers } from "../lib/topSellers.ts";
 
 const now = new Date("2027-01-02T02:30:00Z"); // still January 1 in West Babylon
+test("catalog dates can use SQL, US or ColdFusion format, and never come from stock changes", () => {
+  for (const key of ["created", "created_at", "productDateCreated", "CREATION_DATE", "createdOn"]) {
+    assert.ok(creationField(key));
+  }
+  for (const key of ["received", "last_updated", "last_sale", "package_created", "createdby", "release_date"]) {
+    assert.ok(!creationField(key));
+  }
+  for (const value of ["2026-11-13 15:09:52.467", "November, 13 2026 10:12:00", "11/13/2026", "Nov 13, 2026 20:00:00 -0500"]) {
+    assert.equal(arrivalDay(value), arrivalDay("2026-11-13"));
+  }
+});
 test("New York date range is 50 days including today, spanning the new year", () => {
   for (const [date,expected] of [["2026-11-12",false],["2026-11-13",true],["2027-01-01 00:00:00.000",true],["2027-01-02",false],["2027-01-02T02:29:00Z",true]]) {
     assert.equal(inArrivalWindow(arrivalDay(date), now),expected, date);
