@@ -18,6 +18,7 @@
  */
 
 import { menuCategoryUrl } from "./deal-map";
+import { arrivalDay } from "./arrivals";
 import { terpeneOf, type Terp } from "./facets";
 import type {
   LabData,
@@ -454,8 +455,7 @@ let cache: { at: number; result: MenuResult } | null = null;
  * across 3,419 rows). So we page by walking the product id forward, and
  * key by id as a belt-and-braces guard against any remaining overlap.
  */
-async function fetchAllProducts(): Promise<Product[]> {
-  const byId = new Map<string, Product>();
+async function* activePages(init?: RequestInit) {
   let cursor = 0;
 
   for (let guard = 0; guard < 50; guard++) {
@@ -464,14 +464,13 @@ async function fetchAllProducts(): Promise<Product[]> {
       startrow: String(cursor),
       maxrows: "1000",
       active: "1",
-    })) as RawProduct[];
+    }, init)) as RawProduct[];
 
     if (!Array.isArray(page) || page.length === 0) break;
+    yield page;
 
     let maxId = cursor;
     for (const raw of page) {
-      const p = mapProduct(raw);
-      if (p.id) byId.set(p.id, p);
       const n = Number(raw.product_id);
       if (Number.isFinite(n) && n > maxId) maxId = n;
     }
@@ -480,8 +479,35 @@ async function fetchAllProducts(): Promise<Product[]> {
     if (maxId <= cursor) break; // no forward progress — stop rather than loop forever
     cursor = maxId + 1;
   }
+}
 
+async function fetchAllProducts(): Promise<Product[]> {
+  const byId = new Map<string, Product>();
+  for await (const page of activePages()) {
+    for (const raw of page) {
+      const p = mapProduct(raw);
+      if (p.id) byId.set(p.id, p);
+    }
+  }
   return [...byId.values()];
+}
+
+// This feed is private. Only dates for identifying newly created products are
+// used here. Do not substitute a modification, sale, package or restock date.
+export async function productCreationDays() {
+  const result = new Map<number, number>();
+  if (!isConfigured()) return result;
+  const signal = AbortSignal.timeout(18_000);
+  for await (const rows of activePages({ next: { revalidate: 900 }, signal })) {
+    for (const raw of rows) {
+      const id = Number(raw.product_id);
+      const day = arrivalDay(decode(raw.created ?? raw.date_created ?? raw.created_at));
+      if (Number.isSafeInteger(id) && id > 0 && day !== null) {
+        result.set(id, Math.min(result.get(id) ?? day, day));
+      }
+    }
+  }
+  return result;
 }
 
 export async function getMenu(): Promise<MenuResult> {
