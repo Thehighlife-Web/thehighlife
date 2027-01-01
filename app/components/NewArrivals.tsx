@@ -104,8 +104,7 @@ function Slideshow({ items, menu, discard }: { items: Arrival[]; menu: string; d
           <div className={css.stage} data-even={position % 2 === 1}
             onPointerEnter={event => { if (event.pointerType === "mouse") setHovering(true); }}
             onPointerLeave={() => setHovering(false)}>
-            <a className={css.slide}
-              href={menu + "#view=products&brand=" + product.brandId}
+            <div className={css.slide}
               onFocus={() => setPaused(true)}
               onTouchStart={event => {
                 const point = event.touches[0];
@@ -122,7 +121,7 @@ function Slideshow({ items, menu, discard }: { items: Arrival[]; menu: string; d
                   move(delta < 0 ? 1 : -1);
                 }
               }}
-              onClick={event => {
+              onClickCapture={event => {
                 if (swiped.current && event.detail > 0) event.preventDefault();
                 swiped.current = false;
               }}>
@@ -150,8 +149,17 @@ function Slideshow({ items, menu, discard }: { items: Arrival[]; menu: string; d
                   <path fill="var(--hl-green)" d="M48 1Q49 11 58 13Q49 15 48 25Q46 15 38 13Q46 11 48 1Z"/>
                 </svg>
               </div>
-              <span className={css.cta}>Shop {product.brand} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
-            </a>
+              <div className={css.actions}>
+                <a className={css.product} href={menu + "#view=product&pid=" + product.id + "&cat=0"}
+                  aria-label={"Shop Product, " + product.brand + " " + product.title}>
+                  Shop Product
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                </a>
+                <a className={css.all} href={menu + "#view=products&whatsnew=1&sort=newest"}>
+                  View All New
+                </a>
+              </div>
+            </div>
             {total > 1 && (
               <div className={css.controls}>
                 <button type="button" aria-label={paused ? "Play slideshow" : "Pause slideshow"} onClick={() => setPaused(!paused)}>
