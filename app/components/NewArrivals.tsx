@@ -137,18 +137,21 @@ function Slideshow({ items, menu, discard }: { items: Arrival[]; menu: string; d
                   </span>
                 </div>
               </div>
-              <div key={product.id} className={css.pack}>
-                {/* The shop supplies its own 400px CDN renditions and variable artwork. */}
-                <div className={css.print}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={product.photo} alt="" width={400} height={400}
-                    draggable="false" referrerPolicy="no-referrer" onError={() => discard(product.id)} />
+              <a className={css.artwork} href={menu + "#view=products&brand=" + product.brandId}
+                aria-label={"View all " + product.brand + " products"} draggable="false">
+                <div key={product.id} className={css.pack}>
+                  {/* The shop supplies its own 400px CDN renditions and variable artwork. */}
+                  <div className={css.print}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={product.photo} alt="" width={400} height={400}
+                      draggable="false" referrerPolicy="no-referrer" onError={() => discard(product.id)} />
+                  </div>
+                  <svg aria-hidden="true" viewBox="0 0 60 60" className={css.shine}>
+                    <path d="M22 4Q25 25 42 28Q25 32 22 54Q19 32 2 28Q19 25 22 4Z"/>
+                    <path fill="var(--hl-green)" d="M48 1Q49 11 58 13Q49 15 48 25Q46 15 38 13Q46 11 48 1Z"/>
+                  </svg>
                 </div>
-                <svg aria-hidden="true" viewBox="0 0 60 60" className={css.shine}>
-                  <path d="M22 4Q25 25 42 28Q25 32 22 54Q19 32 2 28Q19 25 22 4Z"/>
-                  <path fill="var(--hl-green)" d="M48 1Q49 11 58 13Q49 15 48 25Q46 15 38 13Q46 11 48 1Z"/>
-                </svg>
-              </div>
+              </a>
               <div className={css.actions}>
                 <a className={css.product} href={menu + "#view=product&pid=" + product.id + "&cat=0"}
                   aria-label={"Shop Product, " + product.brand + " " + product.title}>

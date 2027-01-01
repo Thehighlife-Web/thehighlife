@@ -63,6 +63,8 @@
   align-items: stretch;
 }
 .actions a {
+  position: relative;
+  z-index: 2;
   padding: .85em 1.35em;
   display: inline-flex;
   gap: .65em;
@@ -77,11 +79,7 @@
   box-shadow: 0 3px #071319;
 }
 .product { color: #071319; background: var(--hl-green); }
-/* The artwork opens the item. The second link and controls sit above it. */
-.product::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .actions .all {
-  position: relative;
-  z-index: 2;
   color: white;
   background: #04172aeb;
   border-color: #f6fffa;
@@ -99,10 +97,16 @@
   stroke-linejoin: round;
   fill: none;
 }
-.pack {
+.artwork {
   grid-area: 1 / 2 / 3 / 3;
-  position: relative;
   justify-self: center;
+}
+/* Extend the brand link over the banner, below both buttons and the controls. */
+.artwork::before { content: ""; position: absolute; inset: 0; z-index: 1; }
+.artwork:focus-visible { outline: 3px solid white; outline-offset: 6px; }
+.pack {
+  position: relative;
+  z-index: 1;
   width: clamp(11.5rem, 21.5cqw, 21rem);
   aspect-ratio: 1;
   rotate: 5deg;
@@ -190,7 +194,8 @@
     min-height: 30rem;
   }
   .heading { font-size: clamp(1.7rem,10.3cqw,3.25rem); }
-  .pack { grid-area: 2 / 1; width: clamp(8.4rem,42cqw,11.2rem); margin-block: .5rem .6rem; }
+  .artwork { grid-area: 2 / 1; margin-block: .5rem .6rem; }
+  .pack { width: clamp(8.4rem,42cqw,11.2rem); }
   .copy { min-height: 8.75rem; display: grid; align-items: center; }
   .title { font-size: clamp(1.45rem,7.2cqw,2rem); }
   .pricing { justify-content: center; }

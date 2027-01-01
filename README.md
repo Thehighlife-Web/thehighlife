@@ -64,7 +64,8 @@ Have compliance review new deal wording before it goes live.
 The homepage uses the public West Babylon Proteus What’s New list, refreshed
 every 15 minutes. No CSV or separate date filter is needed. The slideshow
 rotates through brands and skips sold-out, unpriced and unphotographed items.
-Each photo and Shop Product button opens that specific product. View All New
-opens the existing What’s New list, newest first. Tiles show the public price, including
+The slide artwork opens the brand’s full menu. Shop Product opens the featured
+item. View All New opens the existing What’s New list, newest first.
+Tiles show the public price, including
 a lower SKU sale price when available. Personal and multi-buy discounts are
 excluded. If the feed is unavailable or empty, the section stays hidden.
