@@ -61,12 +61,10 @@ Have compliance review new deal wording before it goes live.
 
 ### New Arrivals slideshow
 
-Set `PROTEUS_ARRIVALS_CSV` on the server to a two-column CSV with the header
-`id,created` and the original product creation dates from Proteus. Use date
-format `YYYY-MM-DD` or the exported SQL timestamp. Keep the export out of Git.
-Refresh that list when adding products and redeploy for environment changes.
-
-The carousel joins these IDs to the public West Babylon menu every 15 minutes,
-keeps only in-stock products with photos, and ages out items after 50 New York
-calendar days including today. If no dates are supplied or nothing qualifies, the
-homepage skips the slideshow. The public What’s New list has no creation dates.
+The homepage uses the public West Babylon Proteus What’s New list, refreshed
+every 15 minutes. No CSV or separate date filter is needed. The slideshow
+rotates through brands and skips sold-out, unpriced and unphotographed items.
+Each tile opens the full brand on the menu using its Proteus brand ID. Items
+without a brand link are skipped. The tile shows the public price, including
+a lower SKU sale price when available. Personal and multi-buy discounts are
+excluded. If the feed is unavailable or empty, the section stays hidden.

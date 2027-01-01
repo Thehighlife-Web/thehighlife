@@ -1,22 +1,21 @@
-import { asArrival, currentCreationDays, rotateArrivals, type Arrival } from "@/lib/arrivals";
-import { loadDealMap } from "@/lib/deal-map";
+import { asArrival, rotateArrivals, type Arrival } from "@/lib/arrivals";
+import { eligibleSellers, MENU_API, type SellerProduct } from "@/lib/topSellers";
 
-// Share the menu's public GET cache. The West Babylon product feeds expose
-// no entry dates. Never substitute restock, sale dates or descending IDs.
+// Match West Babylon’s What’s New tab. Cache this public request across visitors.
 export const revalidate = 900;
+const url = MENU_API + "?action=products&whatsnew=1&sortby=newest&page=1&limit=5000&accountId=1204&locationId=1";
 
-async function arrivals() {
-  const dates = currentCreationDays(process.env.PROTEUS_ARRIVALS_CSV, new Date());
-  if (!dates.size) return [];
-  const items: Arrival[] = [];
-  // Only items in the public West Babylon menu, in stock and with a real photo.
-  await loadDealMap(revalidate, (row, category) => {
-    if (!dates.has(Number(row.id))) return;
-    const item = asArrival(row, category);
-    if (item) items.push(item);
+async function arrivals(): Promise<Arrival[]> {
+  const response = await fetch(url, {
+    next: { revalidate },
+    credentials: "omit",
+    signal: AbortSignal.timeout(10000),
   });
-  items.sort((a, b) => dates.get(b.id)! - dates.get(a.id)! || b.id - a.id);
-  return rotateArrivals(items);
+  if (!response.ok) return [];
+  const feed = await response.json();
+  if (feed?.success !== true || feed.authenticated !== false || !Array.isArray(feed.products)) return [];
+  const rows = eligibleSellers<SellerProduct>(feed.products, Infinity);
+  return rotateArrivals(rows.map(asArrival).filter((item): item is Arrival => item !== null));
 }
 
 export async function GET() {

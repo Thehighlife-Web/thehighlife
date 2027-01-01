@@ -46,6 +46,17 @@
 }
 .title { font: 800 clamp(1.55rem,3.4cqw,3.4rem)/1.05 var(--hl-body); letter-spacing: -.04em; text-wrap: balance; }
 .details { font: 600 clamp(.95rem,1.5cqw,1.38rem)/1.4 var(--hl-body); }
+.pricing {
+  display: flex;
+  align-items: baseline;
+  gap: .6em;
+  margin-top: .35rem;
+  color: #90ffb7;
+  font: 850 clamp(1.7rem,2.85cqw,2.75rem)/1.1 var(--hl-body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+}
+.pricing del { font-size: .62em; font-weight: 600; color: #e4f0ff; text-decoration-thickness: .09em; }
 .cta {
   background: var(--hl-green);
   padding: .8em 1.65em;
@@ -60,7 +71,7 @@
   box-shadow: 0 3px #071319;
 }
 .slide:hover .cta { background: #acffce; }
-.cta svg, .controls svg { width: 1.22em; height: 1.22em; }
+.cta svg, .controls svg { width: 1.22em; height: 1.22em; flex-shrink: 0; }
 .cta svg, .controls button:not(:first-child) svg {
   stroke: currentColor;
   stroke-width: 2.6;
@@ -159,8 +170,9 @@
   }
   .heading { font-size: clamp(1.7rem,10.3cqw,3.25rem); }
   .pack { grid-area: 2 / 1; width: clamp(8.4rem,42cqw,11.2rem); margin-block: .5rem .6rem; }
-  .copy { min-height: 6.3rem; display: grid; align-items: center; }
+  .copy { min-height: 8.75rem; display: grid; align-items: center; }
   .title { font-size: clamp(1.45rem,7.2cqw,2rem); }
-  .cta { justify-self: center; }
+  .pricing { justify-content: center; }
+  .cta { justify-self: center; max-width: 100%; padding-inline: 1.25em; text-wrap: balance; }
   .controls { bottom: 1rem; right: 50%; }
 }

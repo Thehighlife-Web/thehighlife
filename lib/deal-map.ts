@@ -27,7 +27,7 @@ export function menuCategoryUrl(cat: number) {
   return `${BASE}?action=products&cat=${cat}&sortby=popular&page=1&limit=5000&${PARAMS}`;
 }
 
-export async function loadDealMap(revalidate: number, visit?: (product: Product, category: number) => void): Promise<DealMap> {
+export async function loadDealMap(revalidate: number): Promise<DealMap> {
   const get = async (url: string) => {
     const res = await fetch(url, { next: { revalidate }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!res.ok) throw new Error(`Proteus ${res.status}`);
@@ -68,7 +68,6 @@ export async function loadDealMap(revalidate: number, visit?: (product: Product,
           // Extra candidates let the live lookup replace recent sellouts.
           for (const row of eligibleSellers(data.products, 20)) candidates.add(Number(row.id));
           for (const row of eligibleSellers(data.products, Infinity)) {
-            visit?.(row, cat);
             for (const facet of facetsOf(row)) {
               const ids = facets.get(facet);
               if (ids) ids.add(Number(row.id));

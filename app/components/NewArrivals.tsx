@@ -6,6 +6,7 @@ import { PromotionNotice, useAgeConfirmed } from "./StorePromotion";
 import css from "./NewArrivals.module.css";
 
 const pad = (index: number) => String(index).padStart(2, "0");
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const delay = 7000;
 const refresh = 15 * 60 * 1000;
 
@@ -57,6 +58,10 @@ function Slideshow({ items, menu, discard }: { items: Arrival[]; menu: string; d
   const product = items[position];
 
   useEffect(() => {
+    // This section mounts after the age gate, after the browser's initial anchor jump.
+    if (window.location.hash === "#new-arrivals") {
+      host.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
     let inView = false;
     const changed = () => setVisible(inView && !document.hidden);
     const observer = new IntersectionObserver(([entry]) => {
@@ -100,7 +105,7 @@ function Slideshow({ items, menu, discard }: { items: Arrival[]; menu: string; d
             onPointerEnter={event => { if (event.pointerType === "mouse") setHovering(true); }}
             onPointerLeave={() => setHovering(false)}>
             <a className={css.slide}
-              href={menu + "#view=product&pid=" + product.id + "&cat=" + product.category}
+              href={menu + "#view=products&brand=" + product.brandId}
               onFocus={() => setPaused(true)}
               onTouchStart={event => {
                 const point = event.touches[0];
@@ -127,6 +132,10 @@ function Slideshow({ items, menu, discard }: { items: Arrival[]; menu: string; d
                   <span className={css.brand}>{product.brand}</span>
                   <strong className={css.title}>{product.title}</strong>
                   <span className={css.details}>{product.details}</span>
+                  <span className={css.pricing}>
+                    <span>{money.format(product.price)}</span>
+                    {product.was != null && <del aria-label={"Previously " + money.format(product.was)}>{money.format(product.was)}</del>}
+                  </span>
                 </div>
               </div>
               <div key={product.id} className={css.pack}>
@@ -141,7 +150,7 @@ function Slideshow({ items, menu, discard }: { items: Arrival[]; menu: string; d
                   <path fill="var(--hl-green)" d="M48 1Q49 11 58 13Q49 15 48 25Q46 15 38 13Q46 11 48 1Z"/>
                 </svg>
               </div>
-              <span className={css.cta}>View on menu <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
+              <span className={css.cta}>Shop {product.brand} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
             </a>
             {total > 1 && (
               <div className={css.controls}>
