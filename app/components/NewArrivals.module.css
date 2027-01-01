@@ -8,6 +8,7 @@
 .stage {
   --sky: url("/images/storefront/arrival-sky.webp");
   position: relative;
+  isolation: isolate;
   background: linear-gradient(106deg,#001437bd 0%,#00132b6e 47%,transparent 69%), var(--sky) center / cover #063b86;
 }
 .stage[data-even="true"] { --sky: url("/images/storefront/arrival-dusk.webp"); }
@@ -19,11 +20,9 @@
   gap: 1.5cqw 3cqw;
   padding: 2.9cqw 7% 3.4cqw 5.1%;
   min-height: max(23rem, 32cqw);
-  text-decoration: none;
   color: white;
   touch-action: pan-y pinch-zoom;
 }
-.slide:focus-visible { outline-offset: -6px !important; }
 .heading {
   font: 400 clamp(2rem, 6.25cqw, 6.1rem)/1.02 var(--hl-display);
   margin: 0;
@@ -57,22 +56,43 @@
   letter-spacing: -.03em;
 }
 .pricing del { font-size: .62em; font-weight: 600; color: #e4f0ff; text-decoration-thickness: .09em; }
-.cta {
-  background: var(--hl-green);
-  padding: .8em 1.65em;
+.actions {
+  display: flex;
+  gap: clamp(.6rem, 1cqw, 1rem);
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+.actions a {
+  padding: .85em 1.35em;
   display: inline-flex;
-  gap: .75em;
-  justify-self: start;
+  gap: .65em;
+  justify-content: center;
   align-items: center;
-  font: 850 clamp(.95rem,1.4cqw,1.28rem)/1.15 var(--hl-body);
-  color: #071319;
+  min-height: 46px;
+  font: 850 clamp(.84rem,1.24cqw,1.15rem)/1.15 var(--hl-body);
+  white-space: nowrap;
+  text-decoration: none;
   border: 2px solid #071319;
   border-radius: 3rem;
   box-shadow: 0 3px #071319;
 }
-.slide:hover .cta { background: #acffce; }
-.cta svg, .controls svg { width: 1.22em; height: 1.22em; flex-shrink: 0; }
-.cta svg, .controls button:not(:first-child) svg {
+.product { color: #071319; background: var(--hl-green); }
+/* The artwork opens the item. The second link and controls sit above it. */
+.product::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.actions .all {
+  position: relative;
+  z-index: 2;
+  color: white;
+  background: #04172aeb;
+  border-color: #f6fffa;
+  text-transform: uppercase;
+  letter-spacing: .025em;
+}
+.product:hover { background: #acffce; }
+.actions .all:hover { background: #f6fffa; color: #071319; }
+.actions a:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+.actions svg, .controls svg { width: 1.22em; height: 1.22em; flex-shrink: 0; }
+.actions svg, .controls button:not(:first-child) svg {
   stroke: currentColor;
   stroke-width: 2.6;
   stroke-linecap: round;
@@ -118,6 +138,7 @@
 }
 .controls {
   position: absolute;
+  z-index: 2;
   bottom: 2.5cqw;
   right: 22.4%;
   transform: translateX(50%);
@@ -173,6 +194,17 @@
   .copy { min-height: 8.75rem; display: grid; align-items: center; }
   .title { font-size: clamp(1.45rem,7.2cqw,2rem); }
   .pricing { justify-content: center; }
-  .cta { justify-self: center; max-width: 100%; padding-inline: 1.25em; text-wrap: balance; }
+  .actions {
+    width: min(100%, 22rem);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+  .actions a { padding-inline: .35rem; font-size: clamp(.76rem, 4cqw, .95rem); }
+  .actions .all { font-size: clamp(.72rem, 3.65cqw, .89rem); }
+  .actions svg { display: none; }
   .controls { bottom: 1rem; right: 50%; }
+}
+@container (max-width: 255px) {
+  .actions { grid-template-columns: 1fr; }
 }
