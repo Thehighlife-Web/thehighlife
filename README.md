@@ -58,3 +58,15 @@ Have compliance review new deal wording before it goes live.
   before first paint, so if scripts or storage fail, the gate stays up.
 - `AGENTS.md` — this is Next.js 16; read `node_modules/next/dist/docs/` before
   assuming an API works the way older versions did.
+
+### New Arrivals slideshow
+
+Set `PROTEUS_ARRIVALS_CSV` on the server to a two-column CSV with the header
+`id,created` and the original product creation dates from Proteus. Use date
+format `YYYY-MM-DD` or the exported SQL timestamp. Keep the export out of Git.
+Refresh that list when adding products and redeploy for environment changes.
+
+The carousel joins these IDs to the public West Babylon menu every 15 minutes,
+keeps only in-stock products with photos, and ages out items after 50 New York
+calendar days including today. If no dates are supplied or nothing qualifies, the
+homepage skips the slideshow. The public What’s New list has no creation dates.

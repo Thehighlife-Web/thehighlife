@@ -18,7 +18,6 @@
  */
 
 import { menuCategoryUrl } from "./deal-map";
-import { arrivalDay, creationField } from "./arrivals";
 import { terpeneOf, type Terp } from "./facets";
 import type {
   LabData,
@@ -291,16 +290,13 @@ async function fetchEnrichment(): Promise<Map<string, Enrichment>> {
  * sampled products it lacked, 4 did show terpenes on their own product page. Those
  * can only be read one product at a time, which is far too many Proteus requests.
  */
-async function categorizedProducts(revalidate: number) {
-  return (await call(
+export async function getTerpeneIds(revalidate: number): Promise<Partial<Record<Terp, number[]>>> {
+  const res = (await call(
     "products_json.cfm",
     { action: "categoryListProducts" },
     { next: { revalidate }, signal: AbortSignal.timeout(20000) },
   )) as { categories?: { products?: RawProduct[] }[] };
-}
 
-export async function getTerpeneIds(revalidate: number): Promise<Partial<Record<Terp, number[]>>> {
-  const res = await categorizedProducts(revalidate);
   const found = new Map<Terp, Set<number>>();
   for (const cat of res?.categories ?? []) {
     for (const raw of cat.products ?? []) {
@@ -458,7 +454,8 @@ let cache: { at: number; result: MenuResult } | null = null;
  * across 3,419 rows). So we page by walking the product id forward, and
  * key by id as a belt-and-braces guard against any remaining overlap.
  */
-async function* activePages(init?: RequestInit) {
+async function fetchAllProducts(): Promise<Product[]> {
+  const byId = new Map<string, Product>();
   let cursor = 0;
 
   for (let guard = 0; guard < 50; guard++) {
@@ -467,13 +464,14 @@ async function* activePages(init?: RequestInit) {
       startrow: String(cursor),
       maxrows: "1000",
       active: "1",
-    }, init)) as RawProduct[];
+    })) as RawProduct[];
 
     if (!Array.isArray(page) || page.length === 0) break;
-    yield page;
 
     let maxId = cursor;
     for (const raw of page) {
+      const p = mapProduct(raw);
+      if (p.id) byId.set(p.id, p);
       const n = Number(raw.product_id);
       if (Number.isFinite(n) && n > maxId) maxId = n;
     }
@@ -482,56 +480,8 @@ async function* activePages(init?: RequestInit) {
     if (maxId <= cursor) break; // no forward progress — stop rather than loop forever
     cursor = maxId + 1;
   }
-}
 
-async function fetchAllProducts(): Promise<Product[]> {
-  const byId = new Map<string, Product>();
-  for await (const page of activePages()) {
-    for (const raw of page) {
-      const p = mapProduct(raw);
-      if (p.id) byId.set(p.id, p);
-    }
-  }
   return [...byId.values()];
-}
-
-// This feed is private. Only dates for identifying newly created products are
-// used here. Do not substitute a modification, sale, package or restock date.
-export async function productCreationDays(revalidate: number) {
-  const dates = new Map<number, number>();
-  const state = { catalog: "unavailable", categories: "unavailable" };
-  if (!isConfigured()) return { dates, state };
-  function read(rows: RawProduct[], feed: keyof typeof state) {
-    if (!rows.length) return;
-    if (state[feed] === "unavailable") state[feed] = "no-dates";
-    for (const row of rows) {
-      const id = Number(feed === "catalog" ? row.product_id : row.id);
-      if (!Number.isSafeInteger(id) || id < 1) continue;
-      for (const key of Object.keys(row).filter(creationField)) {
-        const value = decode(row[key]);
-        if (!value) continue;
-        const day = arrivalDay(value);
-        if (day === null) {
-          if (state[feed] !== "ready") state[feed] = "unknown-format";
-          continue;
-        }
-        dates.set(id, Math.min(dates.get(id) ?? day, day));
-        state[feed] = "ready";
-      }
-    }
-  }
-  // This single request shares the existing terpene filter's data cache.
-  try {
-    const res = await categorizedProducts(revalidate);
-    for (const category of res?.categories ?? []) read(category.products ?? [], "categories");
-  } catch { /* Try the full catalog below. */ }
-  if (!dates.size) {
-    const signal = AbortSignal.timeout(18_000);
-    try {
-      for await (const rows of activePages({ next: { revalidate }, signal })) read(rows, "catalog");
-    } catch { /* Leave unverified products out. */ }
-  }
-  return { dates, state };
 }
 
 export async function getMenu(): Promise<MenuResult> {

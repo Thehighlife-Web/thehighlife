@@ -12,9 +12,9 @@ const ny = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
 });
 const DAY_MS = 86_400_000;
-const months = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+const months = "january february march april may june july august september october november december".split(" ");
 
-// The product APIs and the CSV can differ in case, underscores and date format.
+// Export headings can differ in case, spacing and underscores.
 // Only consider product creation fields. Package receipts and edits aren't arrivals.
 export function creationField(key: string) {
   return /^(?:product)?(?:created(?:on|at|date|datetime|timestamp)?|datecreated|createdtime|creationdate|createdatetime|dateadded|addeddate|addedon)$/
@@ -26,7 +26,7 @@ function calendarString(text: string): string {
   const cf = /^([a-z]{3,9}),?\s+(\d{1,2}),?\s+(\d{4})(.*)$/i.exec(text);
   const parts = us || cf;
   if (!parts) return text;
-  const month = cf ? months.indexOf(cf[1].slice(0, 3).toLowerCase()) + 1 : Number(parts[1]);
+  const month = cf ? months.findIndex(m => m === cf[1].toLowerCase() || m.slice(0, 3) === cf[1].toLowerCase()) + 1 : Number(parts[1]);
   return parts[3] + "-" + String(month).padStart(2, "0") + "-" + parts[2].padStart(2, "0") + parts[4];
 }
 
@@ -47,6 +47,38 @@ export function arrivalDay(value: unknown): number | null {
 export function inArrivalWindow(day: number, now: Date): boolean {
   const today = Date.parse(ny.format(now)) / DAY_MS;
   return day <= today && day > today - 50;
+}
+
+// Private, two-column Proteus export. Deliberately reject full POS exports,
+// ambiguous headers, invalid rows and IDs with conflicting dates.
+export function currentCreationDays(csv: string | undefined, now: Date): Map<number, number> {
+  const days = new Map<number, number>();
+  if (!csv?.trim()) return days;
+  const [header, ...rows] = csv.trim().split(/\r?\n/);
+  const pair = /^\s*(?:"([^"]*)"|([^",\t]*))\s*[,\t]\s*(?:"([^"]*)"|([^",\t]*))\s*$/;
+  function fields(line: string) {
+    const m = pair.exec(line);
+    return m ? [(m[1] ?? m[2]).trim(), (m[3] ?? m[4]).trim()] : [];
+  }
+  const names = fields(header);
+  const idCol = names.findIndex(k => /^(?:product[ _-]?)?id$/i.test(k));
+  const dateCol = names.findIndex(creationField);
+  if (idCol < 0 || dateCol < 0) return days;
+  const conflicts = new Set<number>();
+  for (const row of rows) {
+    const values = fields(row);
+    if (!/^\d+$/.test(values[idCol])) continue;
+    const id = Number(values[idCol]);
+    if (!Number.isSafeInteger(id) || id < 1 || conflicts.has(id)) continue;
+    const day = arrivalDay(values[dateCol]);
+    if (day === null || !inArrivalWindow(day, now) || (days.has(id) && days.get(id) !== day)) {
+      days.delete(id);
+      conflicts.add(id);
+    } else {
+      days.set(id, day);
+    }
+  }
+  return days;
 }
 
 type Listing = {
