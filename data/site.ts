@@ -24,12 +24,14 @@ export const clarityId = "zoj21txk5e";
  */
 export const gaId = "G-PH4NLJ1L7X";
 
-/**
- * Elfsight Google Reviews widget id for the homepage reviews section
- * (app/components/Reviews.tsx). Layout, theme, which stars show and any hidden
- * reviews are set in the Elfsight dashboard. Set to "" to hide the section.
- */
-export const elfsightReviewsId = "b3f076b7-5481-4b9b-8c8b-8305fa726f10";
+// Google Maps listing for The High Life, 1300 Wellwood Ave, West Babylon.
+// Keep direct links usable even when the Places service is unavailable.
+export const googlePlaceId = "ChIJb2q4vukr6IkRDX3Do6EQWU8";
+const mapsPlace = "0x89e82be9beb86a6f:0x4f5910a1a3c37d0d";
+export const reviewLinks = {
+  read: `https://www.google.com/maps/place//data=!4m4!3m3!1s${mapsPlace}!9m1!1b1`,
+  write: `https://www.google.com/maps/place//data=!4m3!3m2!1s${mapsPlace}!12e1`,
+};
 
 const ADDRESS_1 = "1300 Wellwood Ave";
 const ADDRESS_2 = "West Babylon, NY 11704";

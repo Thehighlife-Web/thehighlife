@@ -10,8 +10,9 @@ import { PROTEUS_STOCK_KIOSK, PROTEUS_KIOSK_URL } from "./data/proteus-stock";
  * responses, so they work on any host.
  */
 
-/** Site is hidden from search engines until SITE_PUBLIC=true. See README. */
-const PREVIEW = process.env.SITE_PUBLIC !== "true";
+// A review build can contain design examples, even when production is indexed.
+const reviewBuild = ["deploy-preview", "branch-deploy"].includes(process.env.CONTEXT ?? "");
+const PREVIEW = reviewBuild || process.env.SITE_PUBLIC !== "true";
 
 // Framing headers protect the 21+ gate from being embedded/hidden by another
 // site. Split out so the signage route can opt OUT of them.
@@ -28,7 +29,7 @@ const baseSecurity = [
 const nextConfig: NextConfig = {
   // Freeze the non-sensitive deploy type at build time for static and dynamic routes.
   env: {
-    HL_DEPLOY_PREVIEW: String(["deploy-preview", "branch-deploy"].includes(process.env.CONTEXT ?? "")),
+    HL_DEPLOY_PREVIEW: String(reviewBuild),
   },
   // Proteus deal artwork on the homepage (components/Deals.tsx). The originals are
   // full-size PNGs averaging ~1.8MB each (33 deals ≈ 57MB); next/image serves them
