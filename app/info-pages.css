@@ -82,8 +82,9 @@ main.hl-info {
 }
 
 /* Keep jump targets and keyboard focus below the measured fixed navigation. */
-.hl-info :is(#rewards, #member-discounts, a, button, summary),
+.hl-info :is(#rewards, #member-discounts, .faq-item[id], a, button, summary),
 .hl-footer a { scroll-margin-top: calc(var(--hl-header, 10.5rem) + .75rem); }
+.hl-info .faq-item:target { border-color: var(--hl-accent, var(--hl-green)); }
 .hl-info .rewards .reveal,
 .hl-info .hours.reveal { opacity: 1; transform: none; }
 .hl-info .member-nobreak { white-space: normal; }

@@ -4,6 +4,7 @@ import PromoBanner from "./components/PromoBanner";
 import StorePromotion from "./components/StorePromotion";
 import HeaderClearance from "./components/HeaderClearance";
 import StorefrontHero from "./components/StorefrontHero";
+import PriceMatch from "./components/PriceMatch";
 import { Marquee, DealsBand } from "./components/Deals";
 import LiveShelf from "./components/LiveShelf";
 import Categories from "./components/Categories";
@@ -26,7 +27,10 @@ export default function Page() {
       <main className="hl-home below-header" id="top">
         <StorePromotion home />
         <PromoBanner />
-        <StorefrontHero />
+        <div className="hl-hero-group">
+          <StorefrontHero />
+          <PriceMatch home />
+        </div>
         <Categories />
         <Marquee />
         <DealsBand />

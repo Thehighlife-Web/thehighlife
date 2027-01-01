@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/faq" },
 };
 
-type QA = { q: string; a: string };
+type QA = { id?: string; q: string; a: string };
 type Group = { h: string; items: QA[] };
 
 /**
@@ -75,8 +75,9 @@ const groups: Group[] = [
         a: "Yes. The High Life offers ongoing promotions, grand opening specials, and our “Every Day Is 4/20” daily deals program featuring rotating offers on top cannabis products. Promotions may vary based on availability and New York compliance guidelines.",
       },
       {
-        q: "Does The High Life have a best price guarantee?",
-        a: "Yes. If you find the same advertised cannabis product for a lower price, The High Life will match the price and provide a $4.20 credit toward your next purchase, because premium cannabis should come with honest pricing.",
+        id: "price-match",
+        q: "Do you match prices at other Long Island dispensaries?",
+        a: "Yes. Show us a lower advertised price for the same product at any other licensed dispensary on Long Island and we’ll match it. We’ll also give you a $4.20 credit toward your next purchase.",
       },
       {
         q: "Can I pay with a credit card at The High Life?",
@@ -152,7 +153,7 @@ export default function FaqPage() {
                      (and without) hydration, the keyboard and screen-reader
                      behaviour is the browser's own, and every answer sits in the
                      HTML where crawlers read it even while collapsed. */
-                  <details className="faq-item" key={item.q}>
+                  <details className="faq-item" key={item.q} id={item.id} open={item.id === "price-match"}>
                     <summary>
                       <span className="faq-q">{item.q}</span>
                       <span className="faq-mark" aria-hidden="true" />

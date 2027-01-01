@@ -29,7 +29,7 @@ html[data-theme="light"] .hl-home {
   color: var(--hl-ink);
   background: linear-gradient(#e3f2ff, #f8fcff 43rem, var(--bg) 78rem);
 }
-html[data-theme="light"] .hl-hero { box-shadow: 0 .65rem 1.8rem #0b529819; }
+html[data-theme="light"] .hl-hero-group { box-shadow: 0 .65rem 1.8rem #0b529819; }
 html[data-theme="light"] .hl-category-art {
   background: linear-gradient(157deg, #2287ef, #77cdfd 96%);
   box-shadow: inset 0 0 0 1px #0a579e26;
