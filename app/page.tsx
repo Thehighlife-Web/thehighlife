@@ -8,6 +8,7 @@ import PriceMatch from "./components/PriceMatch";
 import { Marquee, DealsBand } from "./components/Deals";
 import LiveShelf from "./components/LiveShelf";
 import Categories from "./components/Categories";
+import NewArrivals from "./components/NewArrivals";
 import Rewards from "./components/Rewards";
 import Reviews from "./components/Reviews";
 import Stats from "./components/Stats";
@@ -32,6 +33,7 @@ export default function Page() {
           <PriceMatch home />
         </div>
         <Categories />
+        <NewArrivals />
         <Marquee />
         <DealsBand />
         <LiveShelf />

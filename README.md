@@ -58,3 +58,13 @@ Have compliance review new deal wording before it goes live.
   before first paint, so if scripts or storage fail, the gate stays up.
 - `AGENTS.md` — this is Next.js 16; read `node_modules/next/dist/docs/` before
   assuming an API works the way older versions did.
+
+### New Arrivals slideshow
+
+The homepage uses the public West Babylon Proteus What’s New list, refreshed
+every 15 minutes. No CSV or separate date filter is needed. The slideshow
+rotates through brands and skips sold-out, unpriced and unphotographed items.
+Each tile opens the full brand on the menu using its Proteus brand ID. Items
+without a brand link are skipped. The tile shows the public price, including
+a lower SKU sale price when available. Personal and multi-buy discounts are
+excluded. If the feed is unavailable or empty, the section stays hidden.
