@@ -56,6 +56,7 @@ function Slideshow({ items, menu, discard }: { items: Arrival[]; menu: string; d
   const total = items.length;
   const position = index % total;
   const product = items[position];
+  const brandUrl = menu + "#view=products&brand=" + product.brandId;
 
   useEffect(() => {
     // This section mounts after the age gate, after the browser's initial anchor jump.
@@ -137,7 +138,7 @@ function Slideshow({ items, menu, discard }: { items: Arrival[]; menu: string; d
                   </span>
                 </div>
               </div>
-              <a className={css.artwork} href={menu + "#view=products&brand=" + product.brandId}
+              <a className={css.artwork} href={brandUrl}
                 aria-label={"View all " + product.brand + " products"} draggable="false">
                 <div key={product.id} className={css.pack}>
                   {/* The shop supplies its own 400px CDN renditions and variable artwork. */}
@@ -153,8 +154,8 @@ function Slideshow({ items, menu, discard }: { items: Arrival[]; menu: string; d
                 </div>
               </a>
               <div className={css.actions}>
-                <a className={css.product} href={menu + "#view=product&pid=" + product.id + "&cat=0"}
-                  aria-label={"Shop Product, " + product.brand + " " + product.title}>
+                <a className={css.product} href={brandUrl}
+                  aria-label={"Shop Product, view all " + product.brand + " products"}>
                   Shop Product
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
                 </a>
